@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1233" />
+<title>月亮为什么跟着我走？ · 好好的夜空小实验</title>
+<style>
+  :root { --gold:#ffd66b; --gold2:#ffb938; --ink:#fff8e7; --navy:#0b1233; --panel:rgba(20,28,70,.78); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
+  html, body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; }
+  body {
+    font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    color:var(--ink); background:#070b24; user-select:none; -webkit-user-select:none;
+    touch-action:manipulation;
+  }
+  button { font-family:inherit; cursor:pointer; border:none; color:inherit; }
+  #app { position:fixed; inset:0; display:flex; flex-direction:column; padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px); }
+
+  /* ---------- top bar ---------- */
+  #topbar { display:flex; align-items:center; gap:8px; padding:6px 10px 4px; }
+  #topbar .home { text-decoration:none; font-size:22px; background:var(--panel); border-radius:14px; padding:4px 9px; line-height:1.2; }
+  #topbar h1 { flex:1; margin:0; font-size:clamp(15px,4.4vw,21px); font-weight:800; text-align:center; color:#ffe9a8; text-shadow:0 2px 8px rgba(255,200,80,.35); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #tips-btn { background:var(--panel); border:2px solid rgba(255,214,107,.45); border-radius:14px; padding:6px 10px; font-size:14px; font-weight:700; color:#ffe9a8; white-space:nowrap; }
+
+  /* ---------- tabs ---------- */
+  #tabs { display:flex; gap:8px; padding:2px 10px 6px; }
+  .tab { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.12); border-radius:18px; padding:6px 4px 5px;
+    font-size:clamp(12px,3.6vw,16px); font-weight:800; color:#cfd6ff; transition:transform .12s, background .2s; min-height:54px; }
+  .tab .e { font-size:clamp(20px,6vw,26px); line-height:1; }
+  .tab.on { background:linear-gradient(180deg,#ffe08a,#ffbf45); color:#5a3400; border-color:#fff1bf; box-shadow:0 4px 0 #c9861a, 0 6px 18px rgba(255,190,70,.35); }
+  .tab:active { transform:translateY(2px); }
+
+  /* ---------- stage ---------- */
+  #stage-wrap { position:relative; flex:1 1 auto; min-height:0; margin:0 8px; border-radius:22px; overflow:hidden;
+    box-shadow:0 0 0 3px rgba(255,214,107,.28), 0 10px 30px rgba(0,0,0,.45); background:#0b1233; }
+  canvas { display:block; width:100%; height:100%; touch-action:none; }
+  #bubble-row { display:flex; justify-content:center; padding:6px 10px 0; min-height:0; }
+  #bubble-row.hide { display:none; }
+  #bubble { position:relative; max-width:100%; min-height:22px;
+    background:rgba(255,252,240,.95); color:#3b2a55; border-radius:18px; padding:9px 14px; font-size:clamp(14px,4vw,18px); font-weight:800;
+    line-height:1.35; text-align:center; box-shadow:0 4px 0 rgba(160,120,40,.35), 0 8px 20px rgba(0,0,0,.3); pointer-events:none;
+    transition:transform .25s cubic-bezier(.2,1.4,.4,1), opacity .25s; }
+  #bubble.pop { animation:bpop .35s ease; }
+  @keyframes bpop { 0%{transform:scale(.85)} 60%{transform:scale(1.04)} 100%{transform:scale(1)} }
+  
+  #legend { position:absolute; top:8px; left:8px; display:none; flex-direction:column; gap:4px; pointer-events:none; }
+  #legend.on { display:flex; }
+  #legend span { background:rgba(10,16,45,.7); border-radius:10px; padding:3px 8px; font-size:13px; font-weight:800; }
+  #legend .g { color:#7dff9a; } #legend .y { color:#ffd66b; }
+
+  /* ---------- quiz overlay ---------- */
+  #quiz { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:flex-start; padding:10px 10px 12px; gap:8px; }
+  #stage-wrap.quiz-mode #quiz { display:flex; }
+  #quiz-progress { display:flex; gap:8px; }
+  #quiz-progress i { width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.12); display:flex; align-items:center; justify-content:center; font-style:normal; font-size:18px; }
+  #quiz-progress i.done { background:transparent; }
+  #quiz-q { display:flex; align-items:center; gap:8px; background:rgba(255,252,240,.95); color:#3b2a55; border-radius:18px; padding:8px 12px;
+    font-size:clamp(15px,4.3vw,20px); font-weight:800; line-height:1.35; max-width:96%; box-shadow:0 4px 0 rgba(160,120,40,.35); }
+  #quiz-q .say { flex-shrink:0; font-size:26px; background:#ffe08a; border-radius:50%; width:42px; height:42px; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 0 #d99a1e; }
+  #quiz-opts { display:flex; gap:12px; width:100%; flex:1 1 auto; min-height:0; align-items:stretch; justify-content:center; margin-top:2px; }
+  .qopt { flex:1; max-width:260px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    background:linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,240,205,.96)); color:#3b2a55; border-radius:24px; border:4px solid #ffe08a;
+    padding:8px; box-shadow:0 6px 0 #c9861a, 0 10px 24px rgba(0,0,0,.35); transition:transform .12s; min-height:0; }
+  .qopt .pic { font-size:clamp(46px,15vw,84px); line-height:1; filter:drop-shadow(0 6px 6px rgba(0,0,0,.15)); }
+  .qopt .lbl { font-size:clamp(14px,4vw,19px); font-weight:800; text-align:center; line-height:1.25; }
+  .qopt:active { transform:translateY(4px); box-shadow:0 2px 0 #c9861a; }
+  .qopt.right { border-color:#5ee08a; animation:hop .6s ease; background:linear-gradient(180deg,#eafff0,#c8f7d6); }
+  .qopt.wrong { animation:shake .45s ease; border-color:#ffb0b0; }
+  @keyframes hop { 0%,100%{transform:translateY(0)} 40%{transform:translateY(-16px) scale(1.05)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px) rotate(-2deg)} 75%{transform:translateX(8px) rotate(2deg)} }
+  #quiz-fb { min-height:26px; font-size:clamp(14px,4vw,18px); font-weight:800; color:#ffe9a8; text-align:center; text-shadow:0 2px 6px rgba(0,0,0,.6); }
+
+  /* ---------- controls ---------- */
+  #controls { padding:6px 10px 8px; display:flex; flex-direction:column; gap:6px; }
+  .ctl-row { display:flex; gap:8px; align-items:stretch; }
+  .big { flex:1; min-height:62px; border-radius:22px; font-size:clamp(17px,5vw,22px); font-weight:900; color:#fff;
+    background:linear-gradient(180deg,#6f8cff,#4b63e0); box-shadow:0 5px 0 #2d3f9e, 0 8px 18px rgba(0,0,0,.35); transition:transform .08s, box-shadow .08s;
+    display:flex; align-items:center; justify-content:center; gap:6px; padding:6px 8px; touch-action:none; }
+  .big:active, .big.held { transform:translateY(4px); box-shadow:0 1px 0 #2d3f9e; }
+  .big.gold { background:linear-gradient(180deg,#ffe08a,#ffbf45); color:#5a3400; box-shadow:0 5px 0 #c9861a, 0 8px 18px rgba(0,0,0,.3); }
+  .big.gold:active, .big.gold.held { box-shadow:0 1px 0 #c9861a; }
+  .big.mint { background:linear-gradient(180deg,#7ff0b0,#3fcf86); color:#0d4a2c; box-shadow:0 5px 0 #22945c, 0 8px 18px rgba(0,0,0,.3); }
+  .big.mint:active { box-shadow:0 1px 0 #22945c; }
+  .big.pink { background:linear-gradient(180deg,#ffb0d8,#f06fb0); color:#5a0f38; box-shadow:0 5px 0 #b8407f, 0 8px 18px rgba(0,0,0,.3); }
+  .big.pink:active { box-shadow:0 1px 0 #b8407f; }
+  .big.on-state { outline:4px solid #fff6cf; outline-offset:-4px; }
+  .mid { flex:1; min-height:50px; border-radius:18px; font-size:clamp(14px,4.1vw,18px); font-weight:800;
+    background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.18); color:#eef1ff; display:flex; align-items:center; justify-content:center; gap:4px; padding:4px 6px; }
+  .mid:active { transform:translateY(2px); }
+  .mid.on-state { background:linear-gradient(180deg,#b9ffd0,#6fe3a0); color:#0d4a2c; border-color:#eafff2; }
+  .mid.auto-on { background:linear-gradient(180deg,#ffe08a,#ffbf45); color:#5a3400; border-color:#fff1bf; }
+  .ctl-panel { display:none; flex-direction:column; gap:6px; }
+  .ctl-panel.on { display:flex; }
+  .slider-wrap { display:flex; align-items:center; padding:0 6px; min-height:44px; }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:18px; border-radius:999px; background:linear-gradient(90deg,#6f8cff,#ffd66b); outline:none; touch-action:none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:46px; height:46px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff6cf, #ffc94a 60%, #f0a51e); border:4px solid #fff; box-shadow:0 4px 10px rgba(0,0,0,.4); }
+  input[type=range]::-moz-range-thumb { width:42px; height:42px; border-radius:50%; background:#ffc94a; border:4px solid #fff; }
+
+  /* ---------- splash ---------- */
+  #splash { position:fixed; inset:0; z-index:5000; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px;
+    background:radial-gradient(circle at 50% 30%, #2a3478 0%, #141b4a 45%, #070b24 100%); transition:opacity .5s ease, transform .5s ease; overflow:hidden; }
+  #splash.hidden { opacity:0; pointer-events:none; transform:scale(1.05); }
+  .sp-moon { font-size:min(150px,38vw); line-height:1; filter:drop-shadow(0 0 30px rgba(255,214,107,.8)); animation:floaty 3s ease-in-out infinite; }
+  @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+  .sp-kid { font-size:min(70px,18vw); margin-top:-10px; animation:bob 1.2s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-6px) rotate(3deg)} }
+  .sp-title { font-size:clamp(28px,8vw,46px); font-weight:900; margin:14px 0 6px; color:#ffe9a8; text-shadow:0 4px 0 #8a5a10, 0 8px 24px rgba(255,200,80,.4); }
+  .sp-sub { font-size:clamp(15px,4.2vw,19px); color:#cfd6ff; margin:0 0 26px; font-weight:700; }
+  #start-btn { border-radius:999px; padding:18px 46px; font-size:clamp(24px,7vw,32px); font-weight:900; color:#5a3400;
+    background:linear-gradient(180deg,#ffe9a0,#ffbf45); box-shadow:0 7px 0 #c9861a, 0 14px 30px rgba(255,190,70,.45); animation:pulse 1.6s ease-in-out infinite; }
+  #start-btn:active { transform:translateY(5px); box-shadow:0 2px 0 #c9861a; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+  .sp-star { position:absolute; color:#fff6cf; opacity:.8; animation:tw 2s ease-in-out infinite; pointer-events:none; }
+
+  /* ---------- modals ---------- */
+  .modal { position:fixed; inset:0; z-index:4000; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(4,6,20,.7); }
+  .modal.on { display:flex; }
+  .card { width:100%; max-width:520px; max-height:90vh; overflow:auto; background:#fffaf0; color:#3b2a55; border-radius:26px; padding:20px 18px 18px; box-shadow:0 10px 40px rgba(0,0,0,.5); border:4px solid #ffe08a; }
+  .card h2 { margin:0 0 10px; font-size:22px; text-align:center; color:#7a4a10; }
+  .card .tip { background:#fff2d6; border-radius:16px; padding:10px 12px; margin:8px 0; font-size:16px; line-height:1.5; }
+  .card .tip b { color:#b5651d; }
+  .card .close { display:block; width:100%; margin-top:12px; border-radius:999px; padding:13px; font-size:19px; font-weight:900; color:#5a3400; background:linear-gradient(180deg,#ffe9a0,#ffbf45); box-shadow:0 5px 0 #c9861a; }
+
+  #celebrate { position:fixed; inset:0; z-index:4500; display:none; align-items:center; justify-content:center; pointer-events:none; }
+  #celebrate.on { display:flex; }
+  #celebrate .msg { pointer-events:auto; text-align:center; background:rgba(255,250,240,.97); color:#7a4a10; border-radius:28px; padding:22px 26px; border:5px solid #ffd66b; box-shadow:0 12px 40px rgba(0,0,0,.5); animation:hop .8s ease; max-width:90vw; }
+  #celebrate .big-emoji { font-size:64px; line-height:1; }
+  #celebrate h2 { margin:8px 0 4px; font-size:clamp(26px,7vw,36px); }
+  #celebrate p { margin:0 0 14px; font-size:17px; color:#5b3f80; font-weight:700; }
+  #celebrate .row { display:flex; gap:10px; justify-content:center; }
+  #celebrate button { border-radius:999px; padding:12px 20px; font-size:18px; font-weight:900; color:#5a3400; background:linear-gradient(180deg,#ffe9a0,#ffbf45); box-shadow:0 4px 0 #c9861a; }
+  #celebrate button.alt { background:linear-gradient(180deg,#cfe0ff,#8fb0ff); color:#1d2f70; box-shadow:0 4px 0 #5a78d0; }
+  #fx { position:fixed; inset:0; pointer-events:none; z-index:4600; }
+
+  /* landscape phones: compact top */
+  @media (orientation:landscape) and (max-height:520px) {
+    .qopt { flex-direction:row; gap:12px; max-width:none; }
+    .qopt .pic { font-size:clamp(34px,11vh,64px); }
+    #quiz { padding:6px 10px 6px; gap:5px; }
+    #bubble { padding:5px 12px; }
+    #ctl-lab.on { flex-direction:row; }
+    #ctl-lab .big { min-height:44px; }
+    #ctl-lab #btn-pull { min-width:46%; }
+    #topbar { padding:2px 10px 1px; }
+    #tabs { padding:1px 10px 4px; }
+    #bubble-row { padding-top:4px; }
+    #topbar { padding:3px 10px 2px; }
+    .tab { flex-direction:row; min-height:40px; gap:6px; padding:3px 6px; }
+    .big { min-height:50px; }
+    .mid { min-height:42px; }
+    #bubble { font-size:14px; padding:6px 12px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <a class="home" href="../" aria-label="回到小游戏乐园">🏠</a>
+    <h1>🌙 月亮为什么跟着我走？</h1>
+    <button id="tips-btn" type="button">👩 妈妈贴士</button>
+  </div>
+  <div id="tabs">
+    <button class="tab on" type="button" data-mode="walk"><span class="e">🚶</span><span>一起散步</span></button>
+    <button class="tab" type="button" data-mode="lab"><span class="e">🔭</span><span>变远看看</span></button>
+    <button class="tab" type="button" data-mode="quiz"><span class="e">⭐</span><span>小月亮挑战</span></button>
+  </div>
+  <div id="stage-wrap">
+    <canvas id="cv"></canvas>
+    <div id="legend"><span class="g">- - 👀→🌳 看小树</span><span class="y">- - 👀→🌙 看月亮</span></div>
+    <div id="quiz">
+      <div id="quiz-progress"><i>⭐</i><i>⭐</i><i>⭐</i></div>
+      <div id="quiz-q"><button class="say" id="quiz-say" type="button" aria-label="再听一遍题目">🔊</button><span id="quiz-text"></span></div>
+      <div id="quiz-opts">
+        <button class="qopt" type="button" data-i="0"><span class="pic"></span><span class="lbl"></span></button>
+        <button class="qopt" type="button" data-i="1"><span class="pic"></span><span class="lbl"></span></button>
+      </div>
+      <div id="quiz-fb"></div>
+    </div>
+  </div>
+  <div id="bubble-row"><div id="bubble">按住 ← → 走一走，或者在画面上滑一滑！</div></div>
+  <div id="controls">
+    <div class="ctl-panel on" id="ctl-walk">
+      <div class="ctl-row">
+        <button class="big" id="btn-left" type="button">← 往左走</button>
+        <button class="big" id="btn-right" type="button">往右走 →</button>
+      </div>
+      <div class="ctl-row">
+        <button class="mid" id="btn-auto" type="button">🚶 慢慢走</button>
+        <button class="mid" id="btn-sight" type="button">👀 看看视线</button>
+      </div>
+    </div>
+    <div class="ctl-panel" id="ctl-lab">
+      <div class="ctl-row">
+        <button class="big" id="lab-left" type="button">←</button>
+        <div class="slider-wrap"><input id="lab-slider" type="range" min="-100" max="100" value="0" step="1" aria-label="拖动好好左右走" /></div>
+        <button class="big" id="lab-right" type="button">→</button>
+      </div>
+      <div class="ctl-row">
+        <button class="big pink" id="btn-pull" type="button">🚀 把月亮拉近试试！</button>
+      </div>
+    </div>
+    <div class="ctl-panel" id="ctl-quiz">
+      <div class="ctl-row">
+        <button class="mid" id="quiz-replay" type="button">🔊 再听一遍题目</button>
+        <button class="mid" id="quiz-restart" type="button">🔁 从头再玩</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="splash">
+  <div class="sp-moon">🌙</div>
+  <div class="sp-kid">👦🏻</div>
+  <div class="sp-title">月亮为什么<br/>跟着我走？</div>
+  <p class="sp-sub">和好好一起去夜空里找答案 ✨</p>
+  <button id="start-btn" type="button">开始玩 ✨</button>
+</div>
+
+<div class="modal" id="tips-modal">
+  <div class="card">
+    <h2>👩 妈妈小贴士 · 晚上散步时玩一玩</h2>
+    <div class="tip">1️⃣ <b>手指对准近处</b>：让好好伸出一根手指，对准路边的一棵树或路灯。往前走几步，再看手指——要转过去才能继续指着它。“小树近，眼睛要转一大圈！”</div>
+    <div class="tip">2️⃣ <b>手指对准月亮</b>：再把手指对准天上的月亮，往前走、往后走，手指几乎不用动。“月亮好远好远，怎么走都在头顶上，就像一直跟着我们！”</div>
+    <div class="tip">3️⃣ <b>比一比远近</b>：指一指远处的高楼或山顶，它也几乎不动，和月亮一样。告诉好好：“不是月亮长了脚，是它离我们超级远！”</div>
+    <div class="tip">💬 <b>三岁也能懂的话</b>：“近的东西，一走就跑到后面；远的东西，走好久还在那里。” 回家后可以在游戏里点「🔭 变远看看」，把月亮拉近，看它也会跑走。</div>
+    <button class="close" id="tips-close" type="button">知道啦 💛</button>
+  </div>
+</div>
+
+<div id="celebrate">
+  <div class="msg">
+    <div class="big-emoji">🌟🧑🏻‍🔬🌟</div>
+    <h2>好好真棒！小小科学家！</h2>
+    <p>月亮跟着走，因为它离我们超级远！</p>
+    <div class="row">
+      <button id="cel-again" type="button">🔁 再玩一次</button>
+      <button class="alt" id="cel-walk" type="button">🚶 去散步</button>
+    </div>
+  </div>
+</div>
+<canvas id="fx"></canvas>
+
+<script>
+(function () {
+  "use strict";
+  /* =====================================================================
+     Audio: mobile-reliable engine (same approach as the Big Muzzy games)
+     - Web Audio API is the PRIMARY path for both SFX and MP3 voice clips;
+       once unlocked by the first tap it can play from timers.
+     - Unlock = create/resume AudioContext + start a silent buffer inside the
+       user gesture (iOS), plus unlock a shared <audio> element for fallback.
+     - MP3 voices are fetched and decoded into AudioBuffers; <audio> is fallback.
+     ===================================================================== */
+  var Sound = (function () {
+    var ctx = null, master = null, noiseBuf = null;
+    var bufs = {}, loading = {};
+    var voiceSrc = null, voiceEl = null, voiceToken = 0;
+    var gestureSeen = false;
+    var SILENT_WAV = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
+    var el = document.createElement("audio");
+    el.preload = "auto"; el.setAttribute("playsinline", ""); el.setAttribute("webkit-playsinline", "");
+    el.style.display = "none";
+    var CLIPS = ["welcome","mode_walk","mode_lab","mode_quiz","sight_on","sight_off","walk_left","walk_right","lab_move","moon_near","moon_far","q1","q2","q3","ok1","ok2","ok3","retry","finish"];
+
+    function ensureCtx() {
+      try {
+        if (!ctx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+          master = ctx.createGain(); master.gain.value = 0.9;
+          if (ctx.createDynamicsCompressor) {
+            var comp = ctx.createDynamicsCompressor();
+            try { comp.threshold.value = -10; comp.ratio.value = 6; } catch (e) {}
+            master.connect(comp); comp.connect(ctx.destination);
+          } else master.connect(ctx.destination);
+        }
+      } catch (e) { ctx = null; }
+      return ctx;
+    }
+    function running() { return !!ctx && ctx.state === "running"; }
+    function resume() {
+      var c = ensureCtx();
+      if (c && c.state !== "running" && c.state !== "closed" && c.resume) { try { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+      return c;
+    }
+    var htmlUnlocked = false, htmlTries = 0;
+    function unlockHtml() {
+      if (htmlUnlocked || htmlTries >= 3) return;
+      try {
+        htmlTries++;
+        el.src = SILENT_WAV;
+        var p = el.play();
+        if (p && p.then) p.then(function () { htmlUnlocked = true; try { el.pause(); } catch (e) {} }, function () {});
+        else htmlUnlocked = true;
+      } catch (e) {}
+    }
+    function unlock(inGesture) {
+      if (inGesture !== false) {
+        gestureSeen = true;
+        try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch (e) {}
+      }
+      var c = resume();
+      if (c) { try { var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch (e) {} }
+      unlockHtml();
+      if (document.body && !el.parentNode) document.body.appendChild(el);
+      preloadAll();
+      return c;
+    }
+    ["touchstart", "touchend", "pointerdown", "mousedown", "click", "keydown"].forEach(function (ev) {
+      document.addEventListener(ev, function () { unlock(true); }, { passive: true, capture: true });
+    });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && gestureSeen) resume(); });
+
+    function decode(ab) {
+      return new Promise(function (resolve, reject) {
+        var c = ensureCtx();
+        if (!c) { reject(new Error("no ctx")); return; }
+        try {
+          var p = c.decodeAudioData(ab, function (buf) { resolve(buf); }, function (err) { reject(err); });
+          if (p && p.then) p.then(resolve, reject);
+        } catch (e) { reject(e); }
+      });
+    }
+    function load(name) {
+      if (bufs[name]) return Promise.resolve(bufs[name]);
+      if (loading[name]) return loading[name];
+      if (!window.fetch) return Promise.reject(new Error("no fetch"));
+      loading[name] = fetch("./audio/" + name + ".mp3").then(function (r) {
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.arrayBuffer();
+      }).then(decode).then(function (buf) { bufs[name] = buf; return buf; }, function (err) { loading[name] = null; throw err; });
+      return loading[name];
+    }
+    function preloadAll() { CLIPS.forEach(function (n) { load(n).catch(function () {}); }); }
+
+    function stopVoice() {
+      voiceToken++;
+      if (voiceSrc) { try { voiceSrc.onended = null; voiceSrc.stop(0); } catch (e) {} voiceSrc = null; }
+      if (voiceEl) { try { voiceEl.pause(); } catch (e) {} }
+    }
+    function speakFallback(text) {
+      try {
+        if (!text || !window.speechSynthesis) return;
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "zh-CN"; u.rate = 0.9; u.pitch = 1.15;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    function playHtml(name, token, text) {
+      try {
+        if (!voiceEl) { voiceEl = new Audio(); voiceEl.preload = "auto"; voiceEl.setAttribute("playsinline", ""); voiceEl.setAttribute("webkit-playsinline", ""); }
+        voiceEl.src = "./audio/" + name + ".mp3";
+        try { voiceEl.load(); } catch (e) {}
+        var p = voiceEl.play();
+        if (p && p.catch) p.catch(function () { if (token === voiceToken) speakFallback(text); });
+      } catch (e) { speakFallback(text); }
+    }
+    // Play a voice clip; stops any clip currently speaking.
+    function say(name, text) {
+      stopVoice();
+      var token = voiceToken;
+      resume();
+      if (running() || ensureCtx()) {
+        load(name).then(function (buf) {
+          if (token !== voiceToken) return;
+          var c = ensureCtx();
+          if (!running()) {
+            // context not running yet: wait briefly for resume, else use <audio>
+            var tries = 0;
+            (function wait() {
+              if (token !== voiceToken) return;
+              if (running()) start(buf); else if (++tries < 12) setTimeout(wait, 50); else playHtml(name, token, text);
+            })();
+            return;
+          }
+          start(buf);
+          function start(b) {
+            try {
+              var s = c.createBufferSource(); s.buffer = b;
+              var g = c.createGain(); g.gain.value = 1.0;
+              s.connect(g); g.connect(master);
+              s.onended = function () { if (voiceSrc === s) voiceSrc = null; };
+              s.start(0); voiceSrc = s;
+            } catch (e) { playHtml(name, token, text); }
+          }
+        }).catch(function () { if (token === voiceToken) playHtml(name, token, text); });
+      } else playHtml(name, token, text);
+    }
+    function speaking() { return !!voiceSrc || !!(voiceEl && !voiceEl.paused); }
+
+    /* ---------- synth SFX ---------- */
+    function env(g, t, vol, attack, dur) {
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    }
+    function osc(type, freq, t, dur, vol, o) {
+      o = o || {};
+      var c = ctx, s = c.createOscillator(), g = c.createGain();
+      s.type = type; s.frequency.setValueAtTime(freq, t);
+      if (o.to) s.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur));
+      env(g, t, vol, o.attack || 0.008, dur);
+      s.connect(g); g.connect(master);
+      s.start(t); s.stop(t + dur + 0.05);
+    }
+    function noise(t, dur, vol, f0, f1) {
+      var c = ctx;
+      if (!noiseBuf) {
+        noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      var s = c.createBufferSource(); s.buffer = noiseBuf;
+      var f = c.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 1.1;
+      f.frequency.setValueAtTime(f0, t);
+      if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      var g = c.createGain(); env(g, t, vol, 0.01, dur);
+      s.connect(f); f.connect(g); g.connect(master);
+      s.start(t); s.stop(t + dur + 0.05);
+    }
+    function bell(freq, t, dur, vol) {
+      osc("sine", freq, t, dur, vol, { attack: 0.004 });
+      osc("sine", freq * 2.76, t, dur * 0.45, vol * 0.28, { attack: 0.003 });
+      osc("sine", freq * 5.4, t, dur * 0.2, vol * 0.1, { attack: 0.002 });
+    }
+    function ready() { resume(); return running(); }
+    var sfx = {
+      click: function () { if (!ready()) return; var t = ctx.currentTime; osc("triangle", 880, t, 0.08, 0.12, { to: 1200 }); },
+      pop: function () { if (!ready()) return; var t = ctx.currentTime; osc("sine", 420, t, 0.12, 0.22, { to: 900 }); },
+      step: function (run) {
+        if (!ready()) return; var t = ctx.currentTime;
+        noise(t, 0.07, run ? 0.22 : 0.15, 380, 160);
+        osc("sine", run ? 150 : 120, t, 0.08, 0.12, { to: 70 });
+      },
+      whoosh: function () { if (!ready()) return; var t = ctx.currentTime; noise(t, 0.35, 0.18, 1800, 300); },
+      sparkle: function () {
+        if (!ready()) return; var t = ctx.currentTime + 0.01;
+        [1318.5, 1568, 2093, 2637].forEach(function (f, i) { bell(f, t + i * 0.06, 0.5, 0.12); });
+      },
+      chime: function () {
+        if (!ready()) return false; var t = ctx.currentTime + 0.02;
+        [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach(function (f, i) { bell(f, t + i * 0.11, i === 4 ? 0.9 : 0.4, 0.2); });
+        return true;
+      },
+      correct: function () {
+        if (!ready()) return; var t = ctx.currentTime + 0.01;
+        [659.25, 783.99, 987.77, 1318.51].forEach(function (f, i) { bell(f, t + i * 0.09, 0.55, 0.2); });
+      },
+      gentle: function () { if (!ready()) return; var t = ctx.currentTime; osc("sine", 520, t, 0.18, 0.14, { to: 440 }); osc("sine", 440, t + 0.18, 0.22, 0.12, { to: 392 }); },
+      rocket: function () {
+        if (!ready()) return; var t = ctx.currentTime;
+        noise(t, 1.1, 0.22, 200, 2400);
+        osc("sawtooth", 180, t, 1.0, 0.06, { to: 720 });
+      },
+      fanfare: function () {
+        if (!ready()) return; var t = ctx.currentTime + 0.02;
+        var seq = [[523.25,0],[659.25,.12],[783.99,.24],[1046.5,.36],[783.99,.52],[1046.5,.64],[1318.5,.78]];
+        seq.forEach(function (n) { bell(n[0], t + n[1], 0.6, 0.2); osc("triangle", n[0] / 2, t + n[1], 0.35, 0.06); });
+        [1568, 2093, 2637, 3136].forEach(function (f, i) { bell(f, t + 1.0 + i * 0.07, 0.7, 0.1); });
+      }
+    };
+    return { unlock: unlock, say: say, stopVoice: stopVoice, sfx: sfx, running: running, speaking: speaking, preload: preloadAll,
+      state: function () { return ctx ? ctx.state : "none"; } };
+  })();
+  window.MoonSound = Sound;
+
+  /* =====================================================================
+     Helpers
+     ===================================================================== */
+  var $ = function (id) { return document.getElementById(id); };
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function mod(a, n) { return ((a % n) + n) % n; }
+  function hash(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  var cv = $("cv"), ctx = cv.getContext("2d");
+  var W = 300, H = 300, DPR = 1;
+  var fx = $("fx"), fxc = fx.getContext("2d");
+  var FW = 0, FH = 0;
+
+  function resize() {
+    var r = cv.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+    W = Math.max(50, r.width); H = Math.max(50, r.height);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    FW = window.innerWidth; FH = window.innerHeight;
+    fx.width = Math.round(FW * DPR); fx.height = Math.round(FH * DPR);
+    fxc.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", function () { setTimeout(resize, 250); });
+
+  /* =====================================================================
+     Drawing: sky, moon, stars, characters
+     ===================================================================== */
+  var stars = [];
+  for (var si = 0; si < 90; si++) stars.push({ x: hash(si * 3 + 1), y: hash(si * 3 + 2) * 0.75, s: 0.6 + hash(si * 3 + 3) * 1.8, p: hash(si * 7) * 6.28 });
+
+  function drawSky(c, w, h, horizon) {
+    var g = c.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#070b26"); g.addColorStop(0.55, "#16205a"); g.addColorStop(1, "#2d3a7a");
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+  }
+  function drawStars(c, w, h, t, offX, alphaMax) {
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      var x = mod(s.x * w - offX, w), y = s.y * h;
+      var tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.7 + s.p));
+      c.globalAlpha = tw * (alphaMax || 1);
+      c.fillStyle = i % 5 === 0 ? "#ffe9a8" : "#ffffff";
+      c.beginPath(); c.arc(x, y, s.s, 0, 6.2832); c.fill();
+      if (s.s > 2) { c.fillRect(x - s.s * 2.4, y - 0.5, s.s * 4.8, 1); c.fillRect(x - 0.5, y - s.s * 2.4, 1, s.s * 4.8); }
+    }
+    c.globalAlpha = 1;
+  }
+  // Smiling golden moon. mood: 0 normal smile, 1 big happy
+  function drawMoon(c, x, y, r, t, opts) {
+    opts = opts || {};
+    c.save();
+    var glow = c.createRadialGradient(x, y, r * 0.6, x, y, r * 2.6);
+    glow.addColorStop(0, "rgba(255,222,120,.55)"); glow.addColorStop(0.5, "rgba(255,210,100,.18)"); glow.addColorStop(1, "rgba(255,210,100,0)");
+    c.fillStyle = glow; c.beginPath(); c.arc(x, y, r * 2.6, 0, 6.2832); c.fill();
+    var body = c.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
+    body.addColorStop(0, "#fff6cf"); body.addColorStop(0.6, "#ffe08a"); body.addColorStop(1, "#f6bf4a");
+    c.fillStyle = body; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill();
+    c.fillStyle = "rgba(214,150,40,.22)";
+    [[-0.45, -0.35, 0.16], [0.42, -0.42, 0.12], [-0.1, 0.55, 0.13], [0.55, 0.3, 0.09], [-0.6, 0.25, 0.08]].forEach(function (k) {
+      c.beginPath(); c.arc(x + k[0] * r, y + k[1] * r, k[2] * r, 0, 6.2832); c.fill();
+    });
+    // face
+    var blink = (t % 4.2) > 4.0;
+    c.fillStyle = "#5a3a12";
+    [-0.32, 0.32].forEach(function (ex) {
+      c.beginPath();
+      if (blink) { c.lineWidth = r * 0.06; c.strokeStyle = "#5a3a12"; c.moveTo(x + ex * r - r * 0.1, y - r * 0.08); c.lineTo(x + ex * r + r * 0.1, y - r * 0.08); c.stroke(); }
+      else { c.ellipse(x + ex * r, y - r * 0.1, r * 0.085, r * 0.12, 0, 0, 6.2832); c.fill();
+        c.fillStyle = "#fff"; c.beginPath(); c.arc(x + ex * r + r * 0.03, y - r * 0.14, r * 0.035, 0, 6.2832); c.fill(); c.fillStyle = "#5a3a12"; }
+    });
+    c.fillStyle = "rgba(255,130,120,.45)";
+    c.beginPath(); c.ellipse(x - r * 0.5, y + r * 0.1, r * 0.13, r * 0.08, 0, 0, 6.2832); c.fill();
+    c.beginPath(); c.ellipse(x + r * 0.5, y + r * 0.1, r * 0.13, r * 0.08, 0, 0, 6.2832); c.fill();
+    c.strokeStyle = "#5a3a12"; c.lineWidth = Math.max(2, r * 0.07); c.lineCap = "round";
+    c.beginPath();
+    if (opts.happy) { c.arc(x, y + r * 0.08, r * 0.3, 0.15 * Math.PI, 0.85 * Math.PI); }
+    else { c.arc(x, y + r * 0.05, r * 0.26, 0.18 * Math.PI, 0.82 * Math.PI); }
+    c.stroke();
+    c.restore();
+  }
+
+  /* Cute 好好: round head, black hair, rosy cheeks, blue pajamas.
+     o: {facing:-1|1, phase, walking, run, happy, scale, lookX(-1..1 look direction)} */
+  function drawKid(c, x, groundY, o) {
+    o = o || {};
+    var s = o.scale || 1, f = o.facing || 1;
+    var ph = o.phase || 0;
+    var swing = o.walking ? Math.sin(ph) : 0;
+    var bob = o.walking ? Math.abs(Math.sin(ph)) * 3 * s : Math.sin((o.t || 0) * 2) * 0.8 * s;
+    c.save();
+    c.translate(x, groundY - bob);
+    // shadow
+    c.fillStyle = "rgba(0,0,0,.28)"; c.beginPath(); c.ellipse(0, bob + 2, 26 * s, 6 * s, 0, 0, 6.2832); c.fill();
+    c.scale(f, 1);
+    var legLen = 18 * s, bodyH = 30 * s, bodyW = 30 * s;
+    var hipY = -legLen;
+    // legs
+    c.lineCap = "round";
+    [-1, 1].forEach(function (side) {
+      var a = swing * side * (o.run ? 0.75 : 0.55);
+      var lx = Math.sin(a) * legLen, ly = hipY + Math.cos(a) * legLen;
+      c.strokeStyle = "#3b4fb8"; c.lineWidth = 9 * s;
+      c.beginPath(); c.moveTo(side * 7 * s, hipY + 2 * s); c.lineTo(lx + side * 7 * s, ly); c.stroke();
+      // shoe
+      c.fillStyle = "#ff6b6b";
+      c.beginPath(); c.ellipse(lx + side * 7 * s + 3 * s, ly + 1 * s, 7 * s, 4 * s, 0, 0, 6.2832); c.fill();
+    });
+    // arms
+    [-1, 1].forEach(function (side) {
+      var a = -swing * side * 0.6;
+      var ax = Math.sin(a) * 16 * s, ay = hipY - bodyH + 10 * s + Math.cos(a) * 16 * s;
+      c.strokeStyle = side < 0 ? "#5b78e6" : "#6f8cff"; c.lineWidth = 8 * s;
+      c.beginPath(); c.moveTo(side * bodyW * 0.45, hipY - bodyH + 9 * s); c.lineTo(side * bodyW * 0.5 + ax * 0.6, ay); c.stroke();
+      c.fillStyle = "#ffd9b3"; c.beginPath(); c.arc(side * bodyW * 0.5 + ax * 0.6, ay, 4.5 * s, 0, 6.2832); c.fill();
+    });
+    // body
+    var bg = c.createLinearGradient(0, hipY - bodyH, 0, hipY);
+    bg.addColorStop(0, "#7f9bff"); bg.addColorStop(1, "#5b78e6");
+    c.fillStyle = bg;
+    roundRect(c, -bodyW / 2, hipY - bodyH, bodyW, bodyH + 4 * s, 10 * s); c.fill();
+    c.fillStyle = "#ffe08a"; c.beginPath(); c.arc(0, hipY - bodyH * 0.55, 3.2 * s, 0, 6.2832); c.fill(); // star button
+    // scarf
+    c.fillStyle = "#ff8a5c"; roundRect(c, -bodyW * 0.42, hipY - bodyH - 2 * s, bodyW * 0.84, 7 * s, 3 * s); c.fill();
+    // head
+    var hy = hipY - bodyH - 21 * s, hr = 22 * s;
+    c.fillStyle = "#ffdcb8";
+    c.beginPath(); c.arc(-hr * 0.95, hy + 2 * s, 4.5 * s, 0, 6.2832); c.fill(); // ear
+    c.beginPath(); c.arc(0, hy, hr, 0, 6.2832); c.fill();
+    // hair
+    c.fillStyle = "#2b2118";
+    c.beginPath(); c.arc(0, hy - 2 * s, hr * 1.02, Math.PI * 0.95, Math.PI * 2.08); c.fill();
+    c.beginPath(); c.moveTo(-hr, hy - 4 * s); c.quadraticCurveTo(-hr * 0.4, hy - hr * 0.55, hr * 0.2, hy - hr * 0.5); c.quadraticCurveTo(hr * 0.6, hy - hr * 0.75, hr * 1.0, hy - hr * 0.15); c.lineTo(hr, hy - hr); c.lineTo(-hr, hy - hr); c.closePath(); c.fill();
+    c.beginPath(); c.arc(-hr * 0.15, hy - hr * 0.95, 5 * s, 0, 6.2832); c.fill(); // tuft
+    // face (profile-ish: features shifted toward facing)
+    var look = (o.lookX || 0) * 2 * s;
+    var fx0 = 5 * s;
+    var blink = ((o.t || 0) % 3.7) > 3.55;
+    c.fillStyle = "#2b2118";
+    [fx0 - 7 * s, fx0 + 8 * s].forEach(function (ex) {
+      if (blink) { c.strokeStyle = "#2b2118"; c.lineWidth = 2 * s; c.beginPath(); c.moveTo(ex - 3 * s, hy + 1 * s); c.lineTo(ex + 3 * s, hy + 1 * s); c.stroke(); }
+      else {
+        c.beginPath(); c.ellipse(ex, hy + 1 * s, 3 * s, 3.8 * s, 0, 0, 6.2832); c.fill();
+        c.fillStyle = "#fff"; c.beginPath(); c.arc(ex + 1 * s + look * 0.4, hy - 0.5 * s, 1.2 * s, 0, 6.2832); c.fill(); c.fillStyle = "#2b2118";
+      }
+    });
+    c.fillStyle = "rgba(255,120,120,.5)";
+    c.beginPath(); c.ellipse(fx0 - 11 * s, hy + 8 * s, 4.5 * s, 2.8 * s, 0, 0, 6.2832); c.fill();
+    c.beginPath(); c.ellipse(fx0 + 13 * s, hy + 8 * s, 4.5 * s, 2.8 * s, 0, 0, 6.2832); c.fill();
+    c.strokeStyle = "#b5543a"; c.lineWidth = 2 * s; c.lineCap = "round";
+    c.beginPath();
+    if (o.happy) { c.arc(fx0 + 1 * s, hy + 7 * s, 6 * s, 0.15 * Math.PI, 0.85 * Math.PI); }
+    else { c.arc(fx0 + 1 * s, hy + 8 * s, 4.5 * s, 0.2 * Math.PI, 0.8 * Math.PI); }
+    c.stroke();
+    c.restore();
+    // return eye position (approx) in world coords
+    var eyeY = groundY - bob - legLen - bodyH - 21 * s;
+    return { x: x + f * 8 * s, y: eyeY };
+  }
+  function roundRect(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+
+  /* =====================================================================
+     Mode 1: 一起散步 (side view parallax)
+     ===================================================================== */
+  var walk = {
+    cam: 0, vel: 0, dir: 0, holdDir: 0, auto: 0 /*0 off,1 slow,2 fast*/, facing: 1,
+    phase: 0, sight: false, stepAcc: 0, dist: 0, lastSpoke: 0, movedSinceSpeak: 0, dragLast: null, dragging: false,
+    happy: 0
+  };
+  var FG_SPACING = 150; // px between foreground objects (world units == px at scale 1)
+  var FG_TYPES = ["lamp", "tree", "bush", "cat", "mailbox", "tree", "lamp", "bush", "tree", "mailbox"];
+
+  function walkLayout() {
+    var groundY = H * (H < 300 ? 0.8 : 0.84);
+    var kidScale = clamp(Math.min(W / 380, H / 420), 0.5, 1.35);
+    return { groundY: groundY, kidX: W * 0.5, kidScale: kidScale, moonR: clamp(Math.min(W * 0.13, H * 0.12), 18, 70), fgScale: clamp(Math.min(W / 380, H / 400), 0.42, 1.4) };
+  }
+  function fgType(i) { return FG_TYPES[mod(i, FG_TYPES.length)]; }
+  // x position on screen of foreground object i
+  function fgX(i, L) { return L.kidX + (i * FG_SPACING - walk.cam); }
+
+  function drawWalk(t, dt) {
+    var L = walkLayout();
+    var gy = L.groundY;
+    drawSky(ctx, W, H, gy);
+    // stars: extremely far -> almost fixed
+    drawStars(ctx, W, H * 0.8, t, walk.cam * 0.012, 1);
+    // moon: super far, stays above 好好, drifts a tiny bit
+    var moonX = W * 0.5 - walk.cam * 0.018 + Math.sin(t * 0.6) * 3;
+    var moonY = Math.max(L.moonR * 1.35 + 4, H * (H < 300 ? 0.27 : 0.2));
+    walk.moonPos = { x: moonX, y: moonY, r: L.moonR };
+
+    // far hills (very slow)
+    ctx.fillStyle = "#1d2a63";
+    hillBand(walk.cam * 0.07, gy - H * 0.2, H * 0.09, 260, 0);
+    // mid hills
+    ctx.fillStyle = "#243474";
+    hillBand(walk.cam * 0.16, gy - H * 0.13, H * 0.07, 190, 3);
+
+    // midground: houses (medium speed)
+    var midFactor = 0.42, midSpacing = 170;
+    var midCam = walk.cam * midFactor;
+    var i0 = Math.floor((midCam - L.kidX) / midSpacing) - 1, i1 = Math.ceil((midCam + W - L.kidX) / midSpacing) + 1;
+    var houseBase = gy - H * 0.045;
+    for (var i = i0; i <= i1; i++) {
+      var hx = L.kidX + i * midSpacing - midCam + (hash(i + 50) - 0.5) * 40;
+      drawHouse(hx, houseBase, (0.75 + hash(i + 9) * 0.35) * Math.min(1, L.fgScale / 0.75 + 0.1), i, t);
+    }
+    // mid ground strip
+    ctx.fillStyle = "#1b2550"; ctx.fillRect(0, houseBase - 2, W, gy - houseBase + 4);
+
+    // moon drawn after the far houses so it always glows in front of distant rooftops
+    drawMoon(ctx, moonX, moonY, L.moonR, t, { happy: walk.happy > 0 });
+
+    // road
+    var rg = ctx.createLinearGradient(0, gy - 4, 0, H);
+    rg.addColorStop(0, "#3a3f6b"); rg.addColorStop(1, "#23264a");
+    ctx.fillStyle = rg; ctx.fillRect(0, gy, W, H - gy);
+    ctx.fillStyle = "#4b5185"; ctx.fillRect(0, gy, W, 4);
+    // road dashes (foreground speed)
+    ctx.fillStyle = "rgba(255,230,160,.35)";
+    var dashSp = 70, dOff = mod(walk.cam, dashSp);
+    for (var dx = -dashSp; dx < W + dashSp; dx += dashSp) ctx.fillRect(dx - dOff + L.kidX % dashSp, gy + (H - gy) * 0.62, 30, 4);
+
+    // foreground objects behind? draw all, sorted: objects are on the road edge
+    var f0 = Math.floor((walk.cam - L.kidX) / FG_SPACING) - 1, f1 = Math.ceil((walk.cam + W - L.kidX) / FG_SPACING) + 1;
+    for (var k = f0; k <= f1; k++) drawFg(fgType(k), fgX(k, L), gy + 6, k, t, L, true);
+    // kid (always visible, in front of trees and lamps)
+
+    var moving = Math.abs(walk.vel) > 4;
+    var eye = drawKid(ctx, L.kidX, gy + 4, { facing: walk.facing, phase: walk.phase, walking: moving, run: Math.abs(walk.vel) > 150, happy: walk.happy > 0 || moving, t: t, scale: L.kidScale });
+    walk.eye = eye;
+
+    for (var k2 = f0; k2 <= f1; k2++) drawFg(fgType(k2), fgX(k2, L), gy + 6, k2, t, L, false);
+
+    // sightlines
+    if (walk.sight) drawSightlines(L, t);
+  }
+  function hillBand(off, baseY, amp, wl, seed) {
+    ctx.beginPath(); ctx.moveTo(0, H);
+    for (var x = 0; x <= W + 8; x += 8) {
+      var wx = x + off;
+      var y = baseY - amp * (0.5 + 0.5 * Math.sin(wx / wl * 6.2832 + seed)) - amp * 0.3 * Math.sin(wx / (wl * 0.37) + seed * 2);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  }
+  function drawHouse(x, base, s, i, t) {
+    var w = 70 * s, h = 52 * s;
+    ctx.save();
+    // glow
+    var gl = ctx.createRadialGradient(x, base - h * 0.5, 5, x, base - h * 0.5, w * 1.3);
+    gl.addColorStop(0, "rgba(255,200,110,.18)"); gl.addColorStop(1, "rgba(255,200,110,0)");
+    ctx.fillStyle = gl; ctx.fillRect(x - w * 1.3, base - h * 2, w * 2.6, h * 2.4);
+    ctx.fillStyle = i % 2 ? "#e8c9a0" : "#d9b48c";
+    ctx.fillRect(x - w / 2, base - h, w, h);
+    ctx.fillStyle = "#a8503c";
+    ctx.beginPath(); ctx.moveTo(x - w / 2 - 6 * s, base - h); ctx.lineTo(x, base - h - 30 * s); ctx.lineTo(x + w / 2 + 6 * s, base - h); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#8c6a4a"; ctx.fillRect(x + w * 0.22, base - h - 26 * s, 8 * s, 16 * s);
+    var lit = hash(i * 3 + 1) > 0.25;
+    ctx.fillStyle = lit ? "#ffd874" : "#5a5f8a";
+    ctx.fillRect(x - w * 0.34, base - h * 0.72, 16 * s, 16 * s);
+    ctx.fillStyle = hash(i * 3 + 2) > 0.4 ? "#ffd874" : "#5a5f8a";
+    ctx.fillRect(x + w * 0.12, base - h * 0.72, 16 * s, 16 * s);
+    ctx.fillStyle = "#7a4d33"; ctx.fillRect(x - 7 * s, base - 20 * s, 14 * s, 20 * s);
+    ctx.restore();
+  }
+  function drawFg(type, x, base, i, t, L, tall) {
+    var s = L.fgScale;
+    ctx.save();
+    var isTall = (type === "lamp" || type === "tree");
+    if (isTall !== tall) { ctx.restore(); return; }
+    if (type === "lamp") {
+      var gl = ctx.createRadialGradient(x + 0, base - 150 * s, 4, x, base - 140 * s, 110 * s);
+      gl.addColorStop(0, "rgba(255,220,130,.45)"); gl.addColorStop(1, "rgba(255,220,130,0)");
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, base - 145 * s, 110 * s, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "rgba(255,220,130,.14)";
+      ctx.beginPath(); ctx.moveTo(x - 8 * s, base - 140 * s); ctx.lineTo(x - 60 * s, base); ctx.lineTo(x + 60 * s, base); ctx.lineTo(x + 8 * s, base - 140 * s); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#2a2d4d"; ctx.fillRect(x - 4 * s, base - 150 * s, 8 * s, 150 * s);
+      ctx.fillRect(x - 12 * s, base - 6 * s, 24 * s, 6 * s);
+      ctx.fillStyle = "#ffe39a"; ctx.beginPath(); ctx.moveTo(x - 14 * s, base - 150 * s); ctx.lineTo(x - 9 * s, base - 170 * s); ctx.lineTo(x + 9 * s, base - 170 * s); ctx.lineTo(x + 14 * s, base - 150 * s); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#2a2d4d"; ctx.fillRect(x - 11 * s, base - 176 * s, 22 * s, 6 * s);
+    } else if (type === "tree") {
+      ctx.fillStyle = "#6b4428"; ctx.fillRect(x - 7 * s, base - 60 * s, 14 * s, 60 * s);
+      var cols = ["#2f7d4f", "#36905a", "#287046"];
+      [[0, -110, 40], [-26, -85, 32], [26, -85, 32], [0, -78, 36]].forEach(function (b, j) {
+        ctx.fillStyle = cols[j % 3]; ctx.beginPath(); ctx.arc(x + b[0] * s, base + b[1] * s, b[2] * s, 0, 6.2832); ctx.fill();
+      });
+      // a couple of little fruits / stars
+      ctx.fillStyle = "#ff7b6b"; ctx.beginPath(); ctx.arc(x - 14 * s, base - 95 * s, 4 * s, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "#ffd66b"; ctx.beginPath(); ctx.arc(x + 18 * s, base - 105 * s, 3.5 * s, 0, 6.2832); ctx.fill();
+    } else if (type === "bush") {
+      ctx.fillStyle = "#2c7a4b";
+      [[-18, -14, 18], [0, -22, 22], [20, -14, 17]].forEach(function (b) { ctx.beginPath(); ctx.arc(x + b[0] * s, base + b[1] * s, b[2] * s, 0, 6.2832); ctx.fill(); });
+      ctx.fillStyle = "#ff8fb1"; [[-12, -24], [8, -30], [20, -16]].forEach(function (p) { ctx.beginPath(); ctx.arc(x + p[0] * s, base + p[1] * s, 3.5 * s, 0, 6.2832); ctx.fill(); });
+    } else if (type === "cat") {
+      // sleeping cat on a little cushion
+      ctx.fillStyle = "#c96b8a"; ctx.beginPath(); ctx.ellipse(x, base - 5 * s, 34 * s, 8 * s, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "#f0a35a"; ctx.beginPath(); ctx.ellipse(x, base - 16 * s, 26 * s, 13 * s, 0, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 20 * s, base - 22 * s, 12 * s, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x + 12 * s, base - 30 * s); ctx.lineTo(x + 15 * s, base - 40 * s); ctx.lineTo(x + 21 * s, base - 32 * s); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x + 22 * s, base - 33 * s); ctx.lineTo(x + 28 * s, base - 40 * s); ctx.lineTo(x + 31 * s, base - 29 * s); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#5a3410"; ctx.lineWidth = 1.8 * s;
+      ctx.beginPath(); ctx.arc(x + 17 * s, base - 22 * s, 3 * s, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x + 25 * s, base - 22 * s, 3 * s, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+      ctx.strokeStyle = "#f0a35a"; ctx.lineWidth = 6 * s; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x - 22 * s, base - 14 * s); ctx.quadraticCurveTo(x - 36 * s, base - 26 * s + Math.sin(t * 1.5) * 2 * s, x - 26 * s, base - 30 * s); ctx.stroke();
+      // zzz
+      ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.font = "bold " + Math.round(13 * s) + "px sans-serif";
+      var zz = mod(t * 0.6, 1);
+      ctx.globalAlpha = 1 - zz; ctx.fillText("z", x + 30 * s, base - 42 * s - zz * 18 * s);
+      ctx.font = "bold " + Math.round(17 * s) + "px sans-serif";
+      ctx.fillText("Z", x + 38 * s, base - 52 * s - zz * 18 * s); ctx.globalAlpha = 1;
+    } else if (type === "mailbox") {
+      ctx.fillStyle = "#5a4a3a"; ctx.fillRect(x - 3 * s, base - 40 * s, 6 * s, 40 * s);
+      ctx.fillStyle = "#e2554f";
+      roundRect(ctx, x - 18 * s, base - 66 * s, 36 * s, 28 * s, 12 * s); ctx.fill();
+      ctx.fillStyle = "#8f2d2a"; ctx.fillRect(x - 10 * s, base - 56 * s, 20 * s, 3 * s);
+      ctx.fillStyle = "#ffd66b"; ctx.fillRect(x + 16 * s, base - 80 * s, 3 * s, 16 * s); ctx.fillRect(x + 19 * s, base - 80 * s, 9 * s, 7 * s);
+    }
+    ctx.restore();
+  }
+
+  // nearest foreground tree (or lamp if none) to the kid
+  function nearestTarget(L) {
+    var best = null, bestD = 1e9;
+    var c0 = Math.round(walk.cam / FG_SPACING);
+    for (var pass = 0; pass < 2 && best === null; pass++) {
+      for (var k = c0 - 4; k <= c0 + 4; k++) {
+        var ty = fgType(k);
+        if (pass === 0 ? ty !== "tree" : !(ty === "tree" || ty === "lamp")) continue;
+        var x = fgX(k, L);
+        if (x < -40 || x > W + 40) continue;
+        var d = Math.abs(x - L.kidX);
+        if (d < bestD) { bestD = d; best = { i: k, x: x, type: ty }; }
+      }
+    }
+    return best;
+  }
+  function dashedLine(c, x1, y1, x2, y2, color, t, width) {
+    c.save();
+    c.strokeStyle = color; c.lineWidth = width; c.lineCap = "round";
+    c.shadowColor = color; c.shadowBlur = 10;
+    c.setLineDash([10, 9]); c.lineDashOffset = -t * 30;
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+    c.restore();
+  }
+  function drawSightlines(L, t) {
+    var e = walk.eye; if (!e) return;
+    var tg = nearestTarget(L);
+    if (tg) {
+      var ty = tg.type === "tree" ? L.groundY + 6 - 95 : L.groundY + 6 - 150;
+      dashedLine(ctx, e.x, e.y, tg.x, ty, "#5dff8a", t, 4);
+      ctx.save(); ctx.strokeStyle = "rgba(93,255,138,.9)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(tg.x, ty, 16, 0, 6.2832); ctx.stroke(); ctx.restore();
+    }
+    var m = walk.moonPos;
+    dashedLine(ctx, e.x, e.y - 4, m.x, m.y + m.r * 0.9, "#ffd66b", t, 4);
+    // angle arcs near the eyes: show how tilted each sightline is
+  }
+
+  function updateWalk(dt, t) {
+    var target = 0;
+    var runBoost = walk.auto === 2 ? 1.9 : 1;
+    if (walk.holdDir) target = walk.holdDir * 120;
+    else if (walk.dragging) target = walk.dragVel || 0;
+    else if (walk.auto) target = (walk.facing || 1) * 70 * runBoost;
+    else if (walk.tapVel) { target = walk.tapVel; walk.tapVel *= Math.pow(0.08, dt); if (Math.abs(walk.tapVel) < 3) walk.tapVel = 0; }
+    if (walk.holdDir && walk.auto === 2) target *= 1.9;
+    var k = 1 - Math.pow(0.002, dt);
+    walk.vel = lerp(walk.vel, target, walk.dragging ? 0.6 : k);
+    if (Math.abs(walk.vel) < 0.5 && !target) walk.vel = 0;
+    var dx = walk.vel * dt;
+    walk.cam += dx;
+    if (Math.abs(walk.vel) > 3) {
+      walk.facing = walk.vel > 0 ? 1 : -1;
+      var speed = Math.abs(walk.vel);
+      walk.phase += dt * (6 + speed * 0.035);
+      walk.stepAcc += Math.abs(dx);
+      var stride = speed > 150 ? 46 : 36;
+      if (walk.stepAcc > stride) { walk.stepAcc = 0; Sound.sfx.step(speed > 150); }
+      walk.movedSinceSpeak += Math.abs(dx);
+      if (walk.movedSinceSpeak > 420 && t - walk.lastSpoke > 9 && !Sound.speaking()) {
+        walk.movedSinceSpeak = 0; walk.lastSpoke = t;
+        if (walk.facing > 0) { sayBubble("看！路灯和小树往后面跑，月亮还一直在好好头顶上！", "walk_right"); }
+        else { sayBubble("哇！小树嗖一下跑到后面去了，月亮还稳稳陪着好好呢！", "walk_left"); }
+        walk.happy = 2.5;
+      }
+    }
+    if (walk.happy > 0) walk.happy -= dt;
+  }
+
+  /* =====================================================================
+     Mode 2: 变远看看 (top-down lab)
+     ===================================================================== */
+  var lab = { pos: 0, target: 0, holdDir: 0, near: 0 /*0..1 moon closeness*/, nearTarget: 0, facing: 1, phase: 0, moved: 0, lastSpoke: 0, spokeOnce: false, rocket: 0 };
+  function labLayout() {
+    var side = H < 300 && W > H * 1.6;
+    var roadY = H * 0.8;
+    return { roadY: roadY, cx: W * 0.5, range: Math.min(W * 0.36, 330), kidScale: clamp(Math.min(W / 400, H / 440), 0.5, 1.2), short: H < 300 };
+  }
+  function labKidX(L) { return L.cx + lab.pos * L.range; }
+  function labMoonPos(L) {
+    // far: high up, small-ish; near: just above the road
+    var farY = Math.max(24, H * (L.short ? 0.2 : 0.14)), nearY = L.roadY - H * (L.short ? 0.3 : 0.2);
+    var y = lerp(farY, nearY, lab.near);
+    var x = lerp(L.cx, L.cx + Math.min(W * 0.2, 170), lab.near);
+    var r = lerp(clamp(Math.min(W, H) * 0.085, L.short ? 15 : 22, 46), clamp(Math.min(W, H) * 0.07, L.short ? 14 : 20, 38), lab.near);
+    return { x: x, y: y, r: r };
+  }
+  function labTreePos(L) { return { x: L.cx - Math.min(W * 0.17, 150), y: L.roadY - H * (L.short ? 0.24 : 0.17), r: clamp(Math.min(W, H) * 0.06, L.short ? 12 : 18, 32) }; }
+
+  function drawTopKid(c, x, y, s, facing, phase, walking, t) {
+    // top-down 好好: round head with hair, seen from above, little feet
+    c.save(); c.translate(x, y);
+    c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(0, 4 * s, 24 * s, 18 * s, 0, 0, 6.2832); c.fill();
+    var sw = walking ? Math.sin(phase) * 5 * s : 0;
+    c.fillStyle = "#ff6b6b";
+    c.beginPath(); c.ellipse(-8 * s, 14 * s + sw, 5 * s, 7 * s, 0, 0, 6.2832); c.fill();
+    c.beginPath(); c.ellipse(8 * s, 14 * s - sw, 5 * s, 7 * s, 0, 0, 6.2832); c.fill();
+    c.fillStyle = "#6f8cff"; c.beginPath(); c.ellipse(0, 4 * s, 18 * s, 14 * s, 0, 0, 6.2832); c.fill();
+    c.fillStyle = "#ffdcb8"; c.beginPath(); c.arc(0, -4 * s, 17 * s, 0, 6.2832); c.fill();
+    c.fillStyle = "#2b2118"; c.beginPath(); c.arc(0, -2 * s, 17.5 * s, 0, 6.2832); c.fill();
+    // little highlight on hair
+    c.fillStyle = "rgba(255,255,255,.12)"; c.beginPath(); c.ellipse(-5 * s, -8 * s, 6 * s, 3 * s, -0.5, 0, 6.2832); c.fill();
+    // nose pointing up (toward the sky/objects above), turns with facing slightly
+    c.fillStyle = "#ffdcb8"; c.beginPath(); c.arc(facing * 2 * s, -20 * s, 3.5 * s, 0, 6.2832); c.fill();
+    c.restore();
+  }
+
+  function drawLab(t, dt) {
+    var L = labLayout();
+    drawSky(ctx, W, H, L.roadY);
+    drawStars(ctx, W, H, t, 0, 0.9);
+    // deep space label area
+    var M = labMoonPos(L), T = labTreePos(L);
+    var kx = labKidX(L), ky = L.roadY - 6;
+
+    // distance marker for moon
+    ctx.save();
+    ctx.font = "bold " + Math.round(clamp(W * 0.038, 12, 17)) + "px sans-serif";
+    ctx.textAlign = "center";
+    // path (road) glowing
+    ctx.fillStyle = "#2a2f5e"; roundRect(ctx, W * 0.04, L.roadY - 16, W * 0.92, 40, 20); ctx.fill();
+    ctx.strokeStyle = "rgba(255,214,107,.75)"; ctx.lineWidth = 3; ctx.shadowColor = "#ffd66b"; ctx.shadowBlur = 12;
+    roundRect(ctx, W * 0.04, L.roadY - 16, W * 0.92, 40, 20); ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.setLineDash([12, 12]); ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(W * 0.08, L.roadY + 4); ctx.lineTo(W * 0.92, L.roadY + 4); ctx.stroke(); ctx.setLineDash([]);
+
+    // grass patch under tree
+    ctx.fillStyle = "#245c3c"; ctx.beginPath(); ctx.ellipse(T.x, T.y + T.r * 0.9, T.r * 1.5, T.r * 0.6, 0, 0, 6.2832); ctx.fill();
+
+    // beams
+    var beamTree = "#5dff8a", beamMoon = "#ffd66b";
+    dashedLine(ctx, kx, ky - 10, T.x, T.y, beamTree, t, 4);
+    dashedLine(ctx, kx, ky - 10, M.x, M.y, beamMoon, t, 4);
+
+    // reference "straight ahead" faint line from kid upward
+    ctx.save(); ctx.setLineDash([3, 7]); ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(kx, ky - 10); ctx.lineTo(kx, ky - H * 0.32); ctx.stroke(); ctx.restore();
+
+    // angle arcs between straight-ahead and each beam
+    var aT = Math.atan2(T.x - kx, (ky - 10) - T.y); // angle from vertical
+    var aM = Math.atan2(M.x - kx, (ky - 10) - M.y);
+    drawAngleArc(kx, ky - 10, Math.min(H * 0.1, 46), aT, beamTree);
+    drawAngleArc(kx, ky - 10, Math.min(H * 0.2, 92), aM, beamMoon);
+
+    // tree (top view)
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.arc(T.x + 3, T.y + 4, T.r * 1.15, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "#2f7d4f"; ctx.beginPath(); ctx.arc(T.x, T.y, T.r * 1.15, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "#3a9a60"; ctx.beginPath(); ctx.arc(T.x - T.r * 0.2, T.y - T.r * 0.2, T.r * 0.8, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "#6b4428"; ctx.beginPath(); ctx.arc(T.x, T.y, T.r * 0.22, 0, 6.2832); ctx.fill();
+    ctx.restore();
+
+    // moon
+    if (lab.near > 0.05) {
+      // rocket trail when pulled
+      ctx.save(); ctx.globalAlpha = lab.near * 0.8;
+      ctx.strokeStyle = "#ff9f6b"; ctx.lineWidth = 3; ctx.setLineDash([6, 8]);
+      ctx.beginPath(); ctx.moveTo(L.cx, Math.max(40, H * 0.14) + M.r); ctx.lineTo(M.x, M.y - M.r * 1.1); ctx.stroke();
+      ctx.restore();
+    }
+    drawMoon(ctx, M.x, M.y, M.r, t, { happy: lab.near > 0.5 });
+
+    // kid
+    var moving = Math.abs(lab.pos - lab.target) > 0.002 || lab.holdDir;
+    drawTopKid(ctx, kx, ky, L.kidScale * 1.05, lab.facing, lab.phase, moving, t);
+
+    // labels
+    ctx.fillStyle = "#b9ffd0"; ctx.textAlign = "center";
+    labelPill(ctx, "🌳 近处的小树", T.x, T.y - T.r * 1.15 - 16, "#b9ffd0");
+    labelPill(ctx, lab.near > 0.5 ? "🌙 被拉近的月亮" : "🌙 超级远的月亮", M.x, Math.min(H - 10, M.y + M.r * 1.5 + 18), "#ffe9a8");
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold " + Math.round(clamp(W * 0.036, 12, 16)) + "px sans-serif";
+    ctx.restore();
+  }
+  function labelPill(c, text, x, y, color) {
+    c.save();
+    c.font = "bold " + Math.round(clamp(W * 0.038, 12, 17)) + "px sans-serif";
+    var w = c.measureText(text).width + 16;
+    x = clamp(x, w / 2 + 4, W - w / 2 - 4);
+    c.fillStyle = "rgba(8,12,38,.72)"; roundRect(c, x - w / 2, y - 13, w, 24, 12); c.fill();
+    c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, x, y);
+    c.restore();
+  }
+  function drawAngleArc(x, y, r, a, color) {
+    if (Math.abs(a) < 0.02) return;
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.globalAlpha = 0.9;
+    ctx.beginPath();
+    // canvas angle: vertical up is -PI/2; a>0 means to the right
+    var start = -Math.PI / 2, end = -Math.PI / 2 + a;
+    ctx.arc(x, y, r, Math.min(start, end), Math.max(start, end));
+    ctx.stroke();
+    ctx.restore();
+  }
+  function updateLab(dt, t) {
+    if (lab.holdDir) lab.target = clamp(lab.target + lab.holdDir * dt * 0.9, -1, 1);
+    var prev = lab.pos;
+    lab.pos = lerp(lab.pos, lab.target, 1 - Math.pow(0.0005, dt));
+    var d = lab.pos - prev;
+    if (Math.abs(d) > 0.0004) {
+      lab.facing = d > 0 ? 1 : -1;
+      lab.phase += dt * 10;
+      lab.stepAcc = (lab.stepAcc || 0) + Math.abs(d);
+      if (lab.stepAcc > 0.12) { lab.stepAcc = 0; Sound.sfx.step(false); }
+      lab.moved += Math.abs(d);
+      if (lab.moved > 0.9 && t - lab.lastSpoke > 10 && !Sound.speaking()) {
+        lab.moved = 0; lab.lastSpoke = t;
+        if (lab.near > 0.5) sayBubble("月亮被拉近了，它也嗖一下跑到后面去啦！", null);
+        else sayBubble("小树太近啦，眼睛要转好大一圈！月亮超级远，怎么走都在头顶上！", "lab_move");
+      }
+    }
+    var pn = lab.near;
+    lab.near = lerp(lab.near, lab.nearTarget, 1 - Math.pow(0.02, dt));
+    if (Math.abs(lab.near - lab.nearTarget) < 0.003) lab.near = lab.nearTarget;
+    $("lab-slider").value = Math.round(lab.target * 100);
+  }
+
+  /* =====================================================================
+     Mode 3: 小月亮挑战
+     ===================================================================== */
+  var QUIZ = [
+    { key: "q1", text: "好好往前走时，谁会很快跑到后面去？", opts: [{ pic: "🌳", lbl: "近近的小树" }, { pic: "🌙", lbl: "远远的月亮" }], ans: 0, ok: "ok1", okText: "对啦！近近的小树，会很快跑到后面去！" },
+    { key: "q2", text: "月亮真的长了小脚，在跟着好好跑吗？", opts: [{ pic: "🦶", lbl: "长脚在跑" }, { pic: "🌌", lbl: "没有，是它离我们超级远！" }], ans: 1, ok: "ok2", okText: "对啦！月亮没有小脚，是因为它离我们超级远！" },
+    { key: "q3", text: "如果好好坐火箭，飞到离月亮很近的地方，再走路时月亮会怎样？", opts: [{ pic: "💨", lbl: "也会跑到后面去" }, { pic: "🧲", lbl: "还是不动" }], ans: 0, ok: "ok3", okText: "对啦！离月亮很近的时候，走路时月亮也会跑到后面去！" }
+  ];
+  var quiz = { i: 0, solved: [false, false, false], locked: false, finished: false, bg: 0 };
+  function showQuestion(speak) {
+    var q = QUIZ[quiz.i];
+    $("quiz-text").textContent = "第" + ["一", "二", "三"][quiz.i] + "题！" + q.text;
+    var btns = document.querySelectorAll(".qopt");
+    for (var j = 0; j < 2; j++) {
+      btns[j].querySelector(".pic").textContent = q.opts[j].pic;
+      btns[j].querySelector(".lbl").textContent = q.opts[j].lbl;
+      btns[j].className = "qopt";
+    }
+    $("quiz-fb").textContent = "";
+    quiz.locked = false;
+    updateProgress();
+    if (speak) setTimeout(function () { if (mode === "quiz" && !quiz.locked) Sound.say(q.key, q.text); }, 250);
+  }
+  function updateProgress() {
+    var its = $("quiz-progress").children;
+    for (var j = 0; j < 3; j++) { its[j].textContent = quiz.solved[j] ? "🌟" : (j === quiz.i ? "❔" : "⭐"); its[j].style.opacity = quiz.solved[j] || j === quiz.i ? 1 : 0.5; }
+  }
+  function answerQuiz(idx, btn) {
+    if (quiz.locked || quiz.finished) return;
+    var q = QUIZ[quiz.i];
+    if (idx === q.ans) {
+      quiz.locked = true;
+      btn.classList.add("right");
+      quiz.solved[quiz.i] = true; updateProgress();
+      Sound.sfx.correct();
+      $("quiz-fb").textContent = "🌟 " + q.okText;
+      burstAt(btn, 18);
+      setTimeout(function () { Sound.say(q.ok, q.okText); }, 500);
+      setTimeout(function () {
+        if (mode !== "quiz") return;
+        if (quiz.i < 2) { quiz.i++; showQuestion(true); }
+        else finishQuiz();
+      }, 5200);
+    } else {
+      btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
+      Sound.sfx.gentle();
+      $("quiz-fb").textContent = "💭 再想一想，点点另一个看看！";
+      Sound.say("retry", "再想一想，点点另一个看看！");
+    }
+  }
+  function finishQuiz() {
+    quiz.finished = true;
+    Sound.sfx.fanfare();
+    starShower(140);
+    $("celebrate").classList.add("on");
+    setTimeout(function () { Sound.say("finish", "好好真棒！小小科学家！"); }, 900);
+  }
+  function resetQuiz(speak) {
+    quiz.i = 0; quiz.solved = [false, false, false]; quiz.finished = false; quiz.locked = false;
+    $("celebrate").classList.remove("on");
+    showQuestion(speak);
+  }
+  function drawQuizBg(t) {
+    drawSky(ctx, W, H, H);
+    drawStars(ctx, W, H, t, quiz.bg, 1);
+    quiz.bg += 0.15;
+    drawMoon(ctx, W * 0.86, H * 0.12, clamp(Math.min(W, H) * 0.07, 18, 36), t, { happy: true });
+  }
+
+  /* =====================================================================
+     Particles (stars / sparkles) on fx canvas
+     ===================================================================== */
+  var parts = [];
+  function burstAt(el, n) {
+    var r = el.getBoundingClientRect();
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * 6.2832, sp = 80 + Math.random() * 220;
+      parts.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, life: 1.2, max: 1.2, s: 8 + Math.random() * 12, rot: Math.random() * 6, e: ["⭐", "✨", "🌟"][i % 3] });
+    }
+  }
+  function starShower(n) {
+    for (var i = 0; i < n; i++) {
+      parts.push({ x: Math.random() * FW, y: -20 - Math.random() * FH * 0.8, vx: (Math.random() - 0.5) * 60, vy: 120 + Math.random() * 220, life: 4 + Math.random() * 2, max: 6, s: 12 + Math.random() * 18, rot: Math.random() * 6, e: ["⭐", "🌟", "✨", "🌙"][i % 4], g: 20 });
+    }
+  }
+  function drawParts(dt) {
+    fxc.clearRect(0, 0, FW, FH);
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.life -= dt;
+      if (p.life <= 0 || p.y > FH + 40) { parts.splice(i, 1); continue; }
+      p.vy += (p.g || 260) * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += dt * 3;
+      fxc.save(); fxc.globalAlpha = clamp(p.life / 0.8, 0, 1); fxc.translate(p.x, p.y); fxc.rotate(p.rot * 0.3);
+      fxc.font = Math.round(p.s) + "px sans-serif"; fxc.textAlign = "center"; fxc.textBaseline = "middle";
+      fxc.fillText(p.e, 0, 0); fxc.restore();
+    }
+  }
+
+  /* =====================================================================
+     UI wiring
+     ===================================================================== */
+  var mode = "walk", started = false, time = 0;
+  var bubble = $("bubble");
+  function setBubble(text) { bubble.textContent = text; bubble.classList.remove("pop"); void bubble.offsetWidth; bubble.classList.add("pop"); }
+  function sayBubble(text, clip) { setBubble(text); if (clip) Sound.say(clip); }
+
+  var MODE_BUBBLE = {
+    walk: "按住 ← → 走一走，或者在画面上滑一滑！",
+    lab: "拖动下面的圆圆，或者按 ← →，让好好左右走！",
+    quiz: ""
+  };
+  function setMode(m, speak) {
+    mode = m;
+    var tabs = document.querySelectorAll(".tab");
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("on", tabs[i].getAttribute("data-mode") === m);
+    ["walk", "lab", "quiz"].forEach(function (k) { $("ctl-" + k).classList.toggle("on", k === m); });
+    $("stage-wrap").classList.toggle("quiz-mode", m === "quiz");
+    walk.holdDir = 0; lab.holdDir = 0;
+    if (m !== "quiz") setBubble(MODE_BUBBLE[m]);
+    $("bubble-row").classList.toggle("hide", m === "quiz");
+    $("legend").classList.toggle("on", m === "walk" && walk.sight);
+    Sound.sfx.pop();
+    if (speak && started) {
+      Sound.stopVoice();
+      if (m === "quiz") { if (quiz.finished) resetQuiz(false); showQuestion(false); setTimeout(function () { Sound.say("mode_quiz"); setTimeout(function () { if (mode === "quiz") Sound.say(QUIZ[quiz.i].key); }, 5900); }, 150); }
+      else Sound.say("mode_" + m);
+    }
+    setTimeout(resize, 30);
+  }
+  var tabs = document.querySelectorAll(".tab");
+  for (var ti = 0; ti < tabs.length; ti++) (function (b) { b.addEventListener("click", function () { setMode(b.getAttribute("data-mode"), true); }); })(tabs[ti]);
+
+  // press-and-hold + tap for direction buttons
+  function bindHold(btn, onDown, onUp) {
+    var active = false, downAt = 0;
+    function down(e) {
+      if (active) return; active = true; downAt = Date.now();
+      btn.classList.add("held");
+      try { if (e.pointerId !== undefined && btn.setPointerCapture) btn.setPointerCapture(e.pointerId); } catch (x) {}
+      onDown();
+      if (e.cancelable && e.type === "touchstart") e.preventDefault();
+    }
+    function up() {
+      if (!active) return; active = false; btn.classList.remove("held");
+      onUp(Date.now() - downAt);
+    }
+    if (window.PointerEvent) {
+      btn.addEventListener("pointerdown", down);
+      btn.addEventListener("pointerup", up);
+      btn.addEventListener("pointercancel", up);
+      btn.addEventListener("lostpointercapture", up);
+    } else {
+      btn.addEventListener("touchstart", down, { passive: false });
+      btn.addEventListener("touchend", up); btn.addEventListener("touchcancel", up);
+      btn.addEventListener("mousedown", down); btn.addEventListener("mouseup", up); btn.addEventListener("mouseleave", up);
+    }
+    btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+  function walkPress(dir) {
+    walk.holdDir = dir; walk.facing = dir; walk.auto = 0; updateAutoBtn();
+    Sound.unlock(true);
+  }
+  function walkRelease(dir, heldMs) {
+    if (walk.holdDir === dir) walk.holdDir = 0;
+    if (heldMs < 220) walk.tapVel = dir * 170; // a tap = a few cute steps
+  }
+  bindHold($("btn-left"), function () { walkPress(-1); }, function (ms) { walkRelease(-1, ms); });
+  bindHold($("btn-right"), function () { walkPress(1); }, function (ms) { walkRelease(1, ms); });
+
+  function updateAutoBtn() {
+    var b = $("btn-auto");
+    b.textContent = walk.auto === 0 ? "🚶 慢慢走" : (walk.auto === 1 ? "🏃 跑快一点" : "⏸️ 停下来");
+    b.classList.toggle("auto-on", walk.auto !== 0);
+  }
+  $("btn-auto").addEventListener("click", function () {
+    walk.auto = (walk.auto + 1) % 3;
+    if (walk.auto !== 0 && !walk.facing) walk.facing = 1;
+    updateAutoBtn(); Sound.sfx.click();
+    if (walk.auto === 1) setBubble("好好自己慢慢走啦，看看月亮吧～");
+    if (walk.auto === 2) setBubble("跑快一点！小树嗖嗖地往后面跑！");
+  });
+  $("btn-sight").addEventListener("click", function () {
+    walk.sight = !walk.sight;
+    $("btn-sight").classList.toggle("on-state", walk.sight);
+    $("legend").classList.toggle("on", walk.sight && mode === "walk");
+    Sound.sfx.sparkle();
+    if (walk.sight) sayBubble("绿色线看小树🌳，金色线看月亮🌙。走一走，哪条线会转呢？", "sight_on");
+    else { setBubble(MODE_BUBBLE.walk); Sound.say("sight_off"); }
+  });
+
+  // drag / swipe on the scene (walk mode), drag kid in lab mode
+  var ptr = null;
+  cv.addEventListener("pointerdown", function (e) {
+    if (mode === "quiz") return;
+    ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, lastX: e.clientX, lastT: performance.now(), moved: 0 };
+    try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+    if (mode === "walk") { walk.dragging = true; walk.dragVel = 0; walk.auto = 0; updateAutoBtn(); }
+    if (mode === "lab") labDrag(e);
+  });
+  function labDrag(e) {
+    var r = cv.getBoundingClientRect(), L = labLayout();
+    var x = e.clientX - r.left;
+    lab.target = clamp((x - L.cx) / L.range, -1, 1);
+  }
+  cv.addEventListener("pointermove", function (e) {
+    if (!ptr || e.pointerId !== ptr.id) return;
+    if (mode === "walk") {
+      var now = performance.now(), dtp = Math.max(8, now - ptr.lastT) / 1000;
+      var dxs = e.clientX - ptr.lastX;
+      ptr.moved += Math.abs(dxs);
+      // dragging the scene to the left = 好好 walks to the right
+      var v = clamp(-dxs / dtp * 1.0, -320, 320);
+      walk.dragVel = lerp(walk.dragVel || 0, v, 0.6);
+      ptr.lastX = e.clientX; ptr.lastT = now;
+    } else if (mode === "lab") labDrag(e);
+  });
+  function ptrEnd(e) {
+    if (!ptr || (e && e.pointerId !== ptr.id)) return;
+    if (mode === "walk") {
+      walk.dragging = false;
+      if (ptr.moved < 8) { // tap on scene: moon says hi
+        var r = cv.getBoundingClientRect();
+        var m = walk.moonPos;
+        if (m && Math.hypot(ptr.x - r.left - m.x, ptr.y - r.top - m.y) < m.r * 1.8) { Sound.sfx.sparkle(); setBubble("月亮笑眯眯：好好，我一直陪着你呀！"); walk.happy = 2; }
+        else Sound.sfx.pop();
+      } else {
+        walk.tapVel = walk.dragVel * 0.8; // glide a little
+      }
+      walk.dragVel = 0;
+    }
+    ptr = null;
+  }
+  cv.addEventListener("pointerup", ptrEnd);
+  cv.addEventListener("pointercancel", ptrEnd);
+
+  // lab controls
+  bindHold($("lab-left"), function () { lab.holdDir = -1; }, function (ms) { lab.holdDir = 0; if (ms < 220) lab.target = clamp(lab.target - 0.34, -1, 1); });
+  bindHold($("lab-right"), function () { lab.holdDir = 1; }, function (ms) { lab.holdDir = 0; if (ms < 220) lab.target = clamp(lab.target + 0.34, -1, 1); });
+  $("lab-slider").addEventListener("input", function () { lab.target = (+this.value) / 100; });
+  $("btn-pull").addEventListener("click", function () {
+    var b = $("btn-pull");
+    if (lab.nearTarget < 0.5) {
+      lab.nearTarget = 1; b.textContent = "🌌 回到超级远的天上"; b.classList.remove("pink"); b.classList.add("mint");
+      Sound.sfx.rocket();
+      sayBubble("月亮被拉近啦！走路时，它也会嗖一下跑到后面去！", "moon_near");
+    } else {
+      lab.nearTarget = 0; b.textContent = "🚀 把月亮拉近试试！"; b.classList.add("pink"); b.classList.remove("mint");
+      Sound.sfx.sparkle();
+      sayBubble("月亮回到超级远的天上，又稳稳地陪着好好啦！", "moon_far");
+    }
+  });
+
+  // quiz
+  var qopts = document.querySelectorAll(".qopt");
+  for (var qi = 0; qi < qopts.length; qi++) (function (b) { b.addEventListener("click", function () { answerQuiz(+b.getAttribute("data-i"), b); }); })(qopts[qi]);
+  function replayQ() { Sound.sfx.click(); Sound.say(QUIZ[quiz.i].key); }
+  $("quiz-say").addEventListener("click", replayQ);
+  $("quiz-replay").addEventListener("click", replayQ);
+  $("quiz-restart").addEventListener("click", function () { Sound.sfx.click(); resetQuiz(true); });
+  $("cel-again").addEventListener("click", function () { Sound.sfx.click(); resetQuiz(true); });
+  $("cel-walk").addEventListener("click", function () { $("celebrate").classList.remove("on"); setMode("walk", true); });
+
+  // tips
+  $("tips-btn").addEventListener("click", function () { Sound.sfx.click(); $("tips-modal").classList.add("on"); });
+  $("tips-close").addEventListener("click", function () { Sound.sfx.click(); $("tips-modal").classList.remove("on"); });
+  $("tips-modal").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("on"); });
+
+  // splash start: unlocks audio inside the gesture, plays chime + welcome
+  function startGame() {
+    if (started) return;
+    started = true;
+    Sound.unlock(true);
+    Sound.sfx.chime();
+    setTimeout(function () { Sound.say("welcome", "你好呀好好！今晚我们和月亮一起去散步吧！"); }, 650);
+    $("splash").classList.add("hidden");
+    setTimeout(function () { $("splash").style.display = "none"; resize(); }, 550);
+    resize();
+  }
+  $("start-btn").addEventListener("click", startGame);
+  $("splash").addEventListener("click", startGame);
+
+  // splash stars
+  (function () {
+    var sp = $("splash");
+    for (var i = 0; i < 26; i++) {
+      var s = document.createElement("span");
+      s.className = "sp-star"; s.textContent = i % 4 === 0 ? "✦" : "·";
+      s.style.left = (hash(i + 11) * 100) + "%"; s.style.top = (hash(i + 77) * 100) + "%";
+      s.style.fontSize = (10 + hash(i + 5) * 18) + "px"; s.style.animationDelay = (hash(i) * 2) + "s";
+      sp.appendChild(s);
+    }
+  })();
+
+  /* =====================================================================
+     Main loop
+     ===================================================================== */
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    time += dt;
+    ctx.clearRect(0, 0, W, H);
+    if (mode === "walk") { updateWalk(dt, time); drawWalk(time, dt); }
+    else if (mode === "lab") { updateLab(dt, time); drawLab(time, dt); }
+    else drawQuizBg(time);
+    drawParts(dt);
+    requestAnimationFrame(frame);
+  }
+  resize();
+  updateAutoBtn();
+  showQuestion(false);
+  requestAnimationFrame(frame);
+  // warm the voice cache early (decoding needs no gesture)
+  window.addEventListener("load", function () { Sound.preload(); });
+})();
+</script>
+</body>
+</html>
