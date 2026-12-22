@@ -79,7 +79,11 @@
     }
     document.body.appendChild(pill);
   }
+  // 好好妈妈 asked (17:41) to remove on-screen "播放开场提示音" style text, so the
+  // fallback hint is disabled: when autoplay is blocked, the first tap anywhere plays the prompt.
+  var SHOW_PILL = false;
   function showPill() {
+    if (!SHOW_PILL) return;
     if (introStarted) return;
     if (!document.body) { document.addEventListener("DOMContentLoaded", showPill); return; }
     makePill(); if (pill && !introStarted) pill.style.display = "block";
