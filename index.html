@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>好好的小游戏乐园</title>
+<style>
+  :root { --bg: #fff6e5; --card: #ffffff; --ink: #3a2e2a; --accent: #ff8a3d; --accent2: #4aa3ff; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: radial-gradient(circle at 10% 10%, #ffe7c2 0, transparent 40%),
+                radial-gradient(circle at 90% 20%, #d6ecff 0, transparent 40%),
+                var(--bg);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 32px 18px 48px;
+  }
+  header { text-align: center; margin-bottom: 26px; }
+  header .emoji { font-size: 56px; line-height: 1; }
+  h1 { font-size: 30px; margin: 10px 0 6px; }
+  header p { margin: 0; font-size: 17px; color: #7a6a62; }
+  main { width: 100%; max-width: 560px; display: grid; gap: 16px; }
+  a.game {
+    display: flex; align-items: center; gap: 16px;
+    background: var(--card); border-radius: 22px; padding: 18px 20px;
+    text-decoration: none; color: inherit;
+    box-shadow: 0 6px 0 rgba(255, 138, 61, .25), 0 10px 24px rgba(0,0,0,.06);
+    border: 3px solid #ffe0c2;
+    transition: transform .12s ease;
+  }
+  a.game:active { transform: translateY(3px); }
+  a.game .icon { font-size: 46px; line-height: 1; }
+  a.game .info { flex: 1; }
+  a.game .title { font-size: 21px; font-weight: 700; margin-bottom: 4px; }
+  a.game .desc { font-size: 15px; color: #7a6a62; }
+  a.game .go {
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 16px;
+    padding: 10px 16px; border-radius: 999px; white-space: nowrap;
+  }
+  footer { margin-top: 34px; font-size: 14px; color: #a3938a; text-align: center; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="emoji">🌈</div>
+    <h1>好好的小游戏乐园</h1>
+    <p>点一点下面的卡片，就开始玩啦！</p>
+  </header>
+  <main>
+    <a class="game" href="./big-muzzy-1/">
+      <div class="icon">🦖</div>
+      <div class="info">
+        <div class="title">Big Muzzy 英语互动小游戏</div>
+        <div class="desc">第 1 课 · 带英文原声发音</div>
+      </div>
+      <div class="go">开始玩 ▶</div>
+    </a>
+  </main>
+  <footer>每天进步一点点 ⭐</footer>
+</body>
+</html>
