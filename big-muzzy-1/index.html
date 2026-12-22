@@ -373,71 +373,223 @@ document.getElementById("splash-img").src = IMG_DATA.big_muzzy;
 
 /* ================= AUDIO & SFX ENGINE ================= */
 const AudioEngine = (function () {
-  const el = new Audio();
+  var el = document.createElement("audio");
   el.preload = "auto";
-  let playToken = 0;
-  let ctx = null;
+  el.setAttribute("playsinline", "");
+  el.setAttribute("webkit-playsinline", "");
+  el.style.display = "none";
+  if (document.body) document.body.appendChild(el);
+  else document.addEventListener("DOMContentLoaded", function () { if (!el.parentNode && document.body) document.body.appendChild(el); });
+
+  var playToken = 0;
+  var ctx = null;
+  var ctxUnlocked = false;
+  var activeSrc = null;
+  var bufCache = {};
+  var _lastKeys = [];
+
+  function setAudioSession() {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (e) {}
+  }
 
   function ensureCtx() {
-    if (!ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) ctx = new AC();
-    }
-    if (ctx && ctx.state === "suspended") ctx.resume().catch(function () {});
+    setAudioSession();
+    try {
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && (ctx.state === "suspended" || ctx.state === "interrupted")) {
+        ctx.resume().catch(function () {});
+      }
+    } catch (e) {}
+    return ctx;
   }
 
   function unlock() {
-    ensureCtx();
-    try {
-      el.src = AUDIO_DATA.great_1;
-      el.volume = 0.01;
-      const p = el.play();
-      if (p) p.then(function () { el.pause(); el.currentTime = 0; el.volume = 1; }).catch(function () { el.volume = 1; });
-    } catch (e) {}
+    var c = ensureCtx();
+    if (c && !ctxUnlocked) {
+      ctxUnlocked = true;
+      try {
+        var b = c.createBuffer(1, 1, 22050);
+        var s = c.createBufferSource();
+        s.buffer = b;
+        s.connect(c.destination);
+        s.start(0);
+      } catch (e) {}
+    }
+  }
+
+  document.addEventListener("touchstart", unlock, { passive: true });
+  document.addEventListener("pointerdown", unlock, { passive: true });
+  document.addEventListener("click", unlock, { passive: true });
+
+  function stopWebAudio() {
+    if (activeSrc) {
+      try { activeSrc.onended = null; activeSrc.stop(0); } catch (e) {}
+      try { activeSrc.disconnect(); } catch (e) {}
+      activeSrc = null;
+    }
   }
 
   function stop() {
     playToken++;
-    try { el.pause(); el.currentTime = 0; } catch (e) {}
+    stopWebAudio();
+    try {
+      el.onended = null;
+      el.onerror = null;
+      el.pause();
+    } catch (e) {}
   }
 
-  function playOne(key, token) {
-    return new Promise(function (resolve) {
-      if (token !== playToken) return resolve();
-      const src = AUDIO_DATA[key];
-      if (!src) return resolve();
-      el.volume = 1;
-      el.onended = function () { resolve(); };
-      el.onerror = function () { resolve(); };
-      el.src = src;
-      const p = el.play();
-      if (p) p.catch(function () { resolve(); });
+  function dataUriToArrayBuffer(uri) {
+    var idx = uri.indexOf(",");
+    var b64 = idx >= 0 ? uri.slice(idx + 1) : uri;
+    var bin = atob(b64);
+    var len = bin.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  function decodeBuffer(c, ab) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var p = c.decodeAudioData(ab, function (buf) { resolve(buf); }, function (err) { reject(err); });
+        if (p && typeof p.then === "function") p.then(resolve, reject);
+      } catch (e) { reject(e); }
     });
   }
 
-  async function playSeq(keys) {
+  function loadWebAudioBuffer(url) {
+    if (bufCache[url]) return Promise.resolve(bufCache[url]);
+    var c = ensureCtx();
+    if (!c) return Promise.reject(new Error("no AudioContext"));
+    var abPromise;
+    if (url.indexOf("data:") === 0) {
+      try { abPromise = Promise.resolve(dataUriToArrayBuffer(url)); }
+      catch (e) { return Promise.reject(e); }
+    } else {
+      abPromise = fetch(url).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.arrayBuffer();
+      });
+    }
+    return abPromise.then(function (ab) {
+      return decodeBuffer(c, ab);
+    }).then(function (buf) {
+      bufCache[url] = buf;
+      return buf;
+    });
+  }
+
+  function playViaWebAudio(url, tk) {
+    return new Promise(function (resolve) {
+      if (tk !== playToken) return resolve();
+      var c = ensureCtx();
+      if (!c) return resolve();
+      var done = false;
+      function fin() { if (!done) { done = true; resolve(); } }
+      var timer = setTimeout(fin, 15000);
+      loadWebAudioBuffer(url).then(function (buf) {
+        if (tk !== playToken) { clearTimeout(timer); return fin(); }
+        if (c.state === "suspended" || c.state === "interrupted") {
+          c.resume().catch(function () {});
+        }
+        stopWebAudio();
+        var src = c.createBufferSource();
+        src.buffer = buf;
+        src.connect(c.destination);
+        activeSrc = src;
+        src.onended = function () {
+          if (activeSrc === src) activeSrc = null;
+          clearTimeout(timer);
+          fin();
+        };
+        src.start(0);
+      }).catch(function () {
+        clearTimeout(timer);
+        fin();
+      });
+    });
+  }
+
+  function resolveUrl(key) {
+    return (typeof AUDIO_DATA !== "undefined" && AUDIO_DATA[key]) ? AUDIO_DATA[key] : null;
+  }
+
+  function playOne(key, tk) {
+    return new Promise(function (resolve) {
+      if (tk !== playToken) return resolve();
+      var url = resolveUrl(key);
+      if (!url) return resolve();
+      ensureCtx();
+      stopWebAudio();
+      var done = false;
+      var fellBack = false;
+      function fin() { if (!done) { done = true; clearTimeout(timer); resolve(); } }
+      var timer = setTimeout(fin, 15000);
+      function fallback() {
+        if (done || fellBack || tk !== playToken) return fin();
+        fellBack = true;
+        try { el.onended = null; el.onerror = null; el.pause(); } catch (e) {}
+        playViaWebAudio(url, tk).then(fin);
+      }
+      el.muted = false;
+      el.volume = 1;
+      el.onended = fin;
+      el.onerror = fallback;
+      try {
+        el.src = url;
+        var p = el.play();
+        if (p && typeof p.then === "function") {
+          p.catch(fallback);
+        }
+      } catch (e) {
+        fallback();
+      }
+    });
+  }
+
+  async function playSeq(keys, remember) {
+    keys = (keys || []).filter(Boolean);
+    if (!keys.length) return;
+    if (remember !== false) {
+      _lastKeys = keys.slice();
+      if (typeof lastKeys !== "undefined") lastKeys = keys.slice();
+    }
     stop();
-    const token = ++playToken;
-    for (let i = 0; i < keys.length; i++) {
-      if (token !== playToken) break;
-      await playOne(keys[i], token);
-      if (token !== playToken) break;
-      await new Promise(function (r) { setTimeout(r, 120); });
+    var tk = ++playToken;
+    for (var i = 0; i < keys.length; i++) {
+      if (tk !== playToken) break;
+      await playOne(keys[i], tk);
+      if (tk !== playToken) break;
+      if (i < keys.length - 1) {
+        await new Promise(function (r) { setTimeout(r, 120); });
+      }
     }
   }
 
   function tone(freq, dur, type, vol, delay) {
-    ensureCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime + (delay || 0);
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = type || "sine";
-    osc.frequency.setValueAtTime(freq, now);
-    g.gain.setValueAtTime(vol || 0.14, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(now); osc.stop(now + dur);
+    var c = ensureCtx();
+    if (!c) return;
+    try {
+      var now = c.currentTime + (delay || 0);
+      var osc = c.createOscillator();
+      var g = c.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(vol || 0.14, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    } catch (e) {}
   }
 
   return {
@@ -445,6 +597,14 @@ const AudioEngine = (function () {
     stop: stop,
     play: function (key) { return playSeq([key]); },
     playSeq: playSeq,
+    replay: function () {
+      var k = _lastKeys.length ? _lastKeys : (typeof lastKeys !== "undefined" ? lastKeys : []);
+      if (k.length) playSeq(k, false);
+    },
+    setLast: function (keys) {
+      _lastKeys = (keys || []).slice();
+      if (typeof lastKeys !== "undefined") lastKeys = _lastKeys.slice();
+    },
     sfxPop: function () { tone(560, 0.09, "sine", 0.12, 0); },
     sfxTick: function () { tone(780, 0.035, "triangle", 0.08, 0); },
     sfxWin: function () {
