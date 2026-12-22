@@ -91,6 +91,13 @@
   .mid:active { transform:translateY(2px); }
   .mid.on-state { background:linear-gradient(180deg,#b9ffd0,#6fe3a0); color:#0d4a2c; border-color:#eafff2; }
   .mid.auto-on { background:linear-gradient(180deg,#ffe08a,#ffbf45); color:#5a3400; border-color:#fff1bf; }
+  .dist-btn { flex:1; min-height:54px; border-radius:20px; font-size:clamp(14px,4vw,18px); font-weight:900;
+    background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.18); color:#dbe2ff;
+    display:flex; align-items:center; justify-content:center; gap:4px; padding:6px 4px; transition:transform .08s, box-shadow .12s, background .2s; }
+  .dist-btn:active { transform:translateY(3px); }
+  .dist-btn.pink.on { background:linear-gradient(180deg,#ffb0d8,#f06fb0); color:#5a0f38; border-color:#ffe3f1; box-shadow:0 4px 0 #b8407f, 0 6px 16px rgba(240,111,176,.35); }
+  .dist-btn.blue.on { background:linear-gradient(180deg,#9ec5ff,#5b8ef5); color:#0f245a; border-color:#e2eeff; box-shadow:0 4px 0 #3159b5, 0 6px 16px rgba(91,142,245,.35); }
+  .dist-btn.gold.on { background:linear-gradient(180deg,#ffe08a,#ffbf45); color:#5a3400; border-color:#fff1bf; box-shadow:0 4px 0 #c9861a, 0 6px 16px rgba(255,190,70,.35); }
   .ctl-panel { display:none; flex-direction:column; gap:6px; }
   .ctl-panel.on { display:flex; }
   .slider-wrap { display:flex; align-items:center; padding:0 6px; min-height:44px; }
@@ -142,7 +149,8 @@
     #bubble { padding:5px 12px; }
     #ctl-lab.on { flex-direction:row; }
     #ctl-lab .big { min-height:44px; }
-    #ctl-lab #btn-pull { min-width:46%; }
+    #ctl-lab .dist-row { min-width:52%; }
+    #ctl-lab .dist-btn { min-height:42px; font-size:13px; }
     #topbar { padding:2px 10px 1px; }
     #tabs { padding:1px 10px 4px; }
     #bubble-row { padding-top:4px; }
@@ -197,8 +205,10 @@
         <div class="slider-wrap"><input id="lab-slider" type="range" min="-100" max="100" value="0" step="1" aria-label="拖动好好左右走" /></div>
         <button class="big" id="lab-right" type="button">→</button>
       </div>
-      <div class="ctl-row">
-        <button class="big pink" id="btn-pull" type="button">🚀 把月亮拉近试试！</button>
+      <div class="ctl-row dist-row">
+        <button class="dist-btn pink" type="button" data-dist="0">🌳 很近</button>
+        <button class="dist-btn blue" type="button" data-dist="1">☁️ 较远</button>
+        <button class="dist-btn gold on" type="button" data-dist="2">🌌 超级远</button>
       </div>
     </div>
     <div class="ctl-panel" id="ctl-quiz">
@@ -868,24 +878,59 @@
   }
 
   /* =====================================================================
-     Mode 2: 变远看看 (top-down lab)
+     Mode 2: 变远看看 (top-down lab with deep-space zoom-out)
      ===================================================================== */
-  var lab = { pos: 0, target: 0, holdDir: 0, near: 0 /*0..1 moon closeness*/, nearTarget: 0, facing: 1, phase: 0, moved: 0, lastSpoke: 0, spokeOnce: false, rocket: 0 };
+  // dist: 0 = 很近(树旁), 1 = 较远(云层上), 2 = 超级远(外太空 38万公里)
+  var lab = { pos: 0, target: 0, holdDir: 0, dist: 2, distTarget: 2, facing: 1, phase: 0, moved: 0, lastSpoke: 0, spokeOnce: false };
+  function smoothstep(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
   function labLayout() {
-    var side = H < 300 && W > H * 1.6;
-    var roadY = H * 0.8;
-    return { roadY: roadY, cx: W * 0.5, range: Math.min(W * 0.36, 330), kidScale: clamp(Math.min(W / 400, H / 440), 0.5, 1.2), short: H < 300 };
+    var d = lab.dist;
+    var u1 = smoothstep(clamp(d, 0, 1));
+    var u2 = smoothstep(clamp(d - 1, 0, 1));
+    var short = H < 300;
+    var roadY = lerp(lerp(H * 0.80, H * 0.84, u1), H * (short ? 0.86 : 0.89), u2);
+    var r0 = Math.min(W * 0.36, 330);
+    var r1 = Math.min(W * 0.22, 195);
+    var r2 = clamp(W * 0.068, 22, 42);
+    var range = lerp(lerp(r0, r1, u1), r2, u2);
+    var rw0 = W * 0.46, rw1 = Math.min(W * 0.31, 260), rw2 = range * 1.65;
+    var roadHalfW = lerp(lerp(rw0, rw1, u1), rw2, u2);
+    var roadH = lerp(lerp(40, 30, u1), 18, u2);
+    var baseKid = clamp(Math.min(W / 400, H / 440), 0.5, 1.2);
+    var kidScale = baseKid * lerp(lerp(1.05, 0.84, u1), 0.56, u2);
+    return { roadY: roadY, cx: W * 0.5, range: range, roadHalfW: roadHalfW, roadH: roadH, kidScale: kidScale, short: short, u1: u1, u2: u2 };
   }
   function labKidX(L) { return L.cx + lab.pos * L.range; }
   function labMoonPos(L) {
-    // far: high up, small-ish; near: just above the road
-    var farY = Math.max(24, H * (L.short ? 0.2 : 0.14)), nearY = L.roadY - H * (L.short ? 0.3 : 0.2);
-    var y = lerp(farY, nearY, lab.near);
-    var x = lerp(L.cx, L.cx + Math.min(W * 0.2, 170), lab.near);
-    var r = lerp(clamp(Math.min(W, H) * 0.085, L.short ? 15 : 22, 46), clamp(Math.min(W, H) * 0.07, L.short ? 14 : 20, 38), lab.near);
+    var minWH = Math.min(W, H);
+    var y0 = L.roadY - H * (L.short ? 0.28 : 0.20);
+    var y1 = Math.max(26, H * (L.short ? 0.18 : 0.14));
+    var y2 = Math.max(22, H * (L.short ? 0.12 : 0.085));
+    var y = lerp(lerp(y0, y1, L.u1), y2, L.u2);
+    var x0 = L.cx + Math.min(W * 0.20, 170);
+    var x = lerp(x0, L.cx, L.u1);
+    var rad0 = clamp(minWH * 0.075, L.short ? 14 : 20, 38);
+    var rad1 = clamp(minWH * 0.062, L.short ? 13 : 18, 32);
+    var rad2 = clamp(minWH * 0.040, L.short ? 10 : 13, 21);
+    var r = lerp(lerp(rad0, rad1, L.u1), rad2, L.u2);
     return { x: x, y: y, r: r };
   }
-  function labTreePos(L) { return { x: L.cx - Math.min(W * 0.17, 150), y: L.roadY - H * (L.short ? 0.24 : 0.17), r: clamp(Math.min(W, H) * 0.06, L.short ? 12 : 18, 32) }; }
+  function labTreePos(L) {
+    var minWH = Math.min(W, H);
+    var tx0 = L.cx - Math.min(W * 0.17, 150);
+    var tx1 = L.cx - L.range * 0.45;
+    var tx2 = L.cx - L.range * 0.36;
+    var x = lerp(lerp(tx0, tx1, L.u1), tx2, L.u2);
+    var ty0 = L.roadY - H * (L.short ? 0.24 : 0.18);
+    var ty1 = L.roadY - H * (L.short ? 0.16 : 0.12);
+    var ty2 = L.roadY - clamp(H * 0.052, 13, 22);
+    var y = lerp(lerp(ty0, ty1, L.u1), ty2, L.u2);
+    var tr0 = clamp(minWH * 0.06, L.short ? 12 : 18, 30);
+    var tr1 = clamp(minWH * 0.044, 10, 21);
+    var tr2 = clamp(minWH * 0.024, 7, 11);
+    var r = lerp(lerp(tr0, tr1, L.u1), tr2, L.u2);
+    return { x: x, y: y, r: r };
+  }
 
   function drawTopKid(c, x, y, s, facing, phase, walking, t) {
     // top-down 好好: round head with hair, seen from above, little feet
@@ -905,75 +950,200 @@
     c.restore();
   }
 
+  function drawLabSpaceBackdrop(L, t) {
+    // Deepen sky into dark outer space as u2 -> 1
+    if (L.u2 > 0.02) {
+      ctx.save();
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, "rgba(2,4,16," + (0.85 * L.u2) + ")");
+      g.addColorStop(0.62, "rgba(6,10,32," + (0.65 * L.u2) + ")");
+      g.addColorStop(1, "rgba(12,26,64," + (0.25 * L.u2) + ")");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+      // faint cosmic nebula + cute distant ringed planet for deep-space scale
+      ctx.globalAlpha = L.u2 * 0.22;
+      var ng = ctx.createRadialGradient(W * 0.26, H * 0.36, 4, W * 0.26, H * 0.36, Math.min(W, H) * 0.28);
+      ng.addColorStop(0, "#7a5cff"); ng.addColorStop(1, "rgba(122,92,255,0)");
+      ctx.fillStyle = ng; ctx.fillRect(0, 0, W, H);
+
+      // tiny ringed Saturn on the left
+      ctx.globalAlpha = L.u2 * 0.55;
+      var sx = W * 0.16, sy = H * 0.30, sr = clamp(Math.min(W, H) * 0.022, 6, 11);
+      ctx.fillStyle = "#f2c17d"; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 6.2832); ctx.fill();
+      ctx.strokeStyle = "rgba(255,230,170,.75)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(sx, sy, sr * 1.9, sr * 0.55, -0.35, 0, 6.2832); ctx.stroke();
+
+      // Earth's curved blue horizon at the bottom
+      var earthR = Math.max(W * 1.35, H * 1.6);
+      var earthCY = L.roadY + earthR - 22;
+      var atm = ctx.createRadialGradient(L.cx, earthCY, earthR - 18, L.cx, earthCY, earthR + 52);
+      atm.addColorStop(0, "rgba(70,175,255," + (0.42 * L.u2) + ")");
+      atm.addColorStop(0.55, "rgba(50,130,255," + (0.16 * L.u2) + ")");
+      atm.addColorStop(1, "rgba(50,130,255,0)");
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = atm;
+      ctx.beginPath(); ctx.arc(L.cx, earthCY, earthR + 52, Math.PI * 1.15, Math.PI * 1.85); ctx.fill();
+
+      ctx.fillStyle = "rgba(24,58,108," + (0.85 * L.u2) + ")";
+      ctx.strokeStyle = "rgba(115,205,255," + (0.75 * L.u2) + ")";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(L.cx, earthCY, earthR, Math.PI * 1.15, Math.PI * 1.85); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Soft clouds in mid-altitude (visible around dist=1, shrink near Earth at dist=2)
+    var cloudAlpha = L.u1 * (1 - L.u2 * 0.55);
+    if (cloudAlpha > 0.04) {
+      ctx.save();
+      ctx.globalAlpha = cloudAlpha * 0.35;
+      ctx.fillStyle = "#b8d4ff";
+      var cy = lerp(H * 0.44, L.roadY - H * 0.14, L.u2);
+      var cs = lerp(1.0, 0.55, L.u2);
+      var drift = Math.sin(t * 0.25) * 8;
+      [[W * 0.20 + drift, cy], [W * 0.78 - drift, cy - 12 * cs]].forEach(function (p) {
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], 16 * cs, 0, 6.2832);
+        ctx.arc(p[0] + 15 * cs, p[1] - 4 * cs, 13 * cs, 0, 6.2832);
+        ctx.arc(p[0] - 14 * cs, p[1] + 2 * cs, 11 * cs, 0, 6.2832);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+  }
+
   function drawLab(t, dt) {
     var L = labLayout();
     drawSky(ctx, W, H, L.roadY);
-    drawStars(ctx, W, H, t, 0, 0.9);
-    // deep space label area
-    var M = labMoonPos(L), T = labTreePos(L);
-    var kx = labKidX(L), ky = L.roadY - 6;
+    drawLabSpaceBackdrop(L, t);
+    drawStars(ctx, W, H, t, 0, lerp(0.85, 1.0, L.u2));
 
-    // distance marker for moon
+    var M = labMoonPos(L), T = labTreePos(L);
+    var kx = labKidX(L), ky = L.roadY - lerp(6, 3, L.u2);
+
     ctx.save();
     ctx.font = "bold " + Math.round(clamp(W * 0.038, 12, 17)) + "px sans-serif";
     ctx.textAlign = "center";
+
     // path (road) glowing
-    ctx.fillStyle = "#2a2f5e"; roundRect(ctx, W * 0.04, L.roadY - 16, W * 0.92, 40, 20); ctx.fill();
-    ctx.strokeStyle = "rgba(255,214,107,.75)"; ctx.lineWidth = 3; ctx.shadowColor = "#ffd66b"; ctx.shadowBlur = 12;
-    roundRect(ctx, W * 0.04, L.roadY - 16, W * 0.92, 40, 20); ctx.stroke(); ctx.shadowBlur = 0;
-    ctx.setLineDash([12, 12]); ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(W * 0.08, L.roadY + 4); ctx.lineTo(W * 0.92, L.roadY + 4); ctx.stroke(); ctx.setLineDash([]);
+    var rx = L.cx - L.roadHalfW, ry = L.roadY - L.roadH * 0.42;
+    ctx.fillStyle = "#2a2f5e"; roundRect(ctx, rx, ry, L.roadHalfW * 2, L.roadH, L.roadH * 0.5); ctx.fill();
+    ctx.strokeStyle = "rgba(255,214,107,.8)"; ctx.lineWidth = lerp(3, 2, L.u2); ctx.shadowColor = "#ffd66b"; ctx.shadowBlur = 10;
+    roundRect(ctx, rx, ry, L.roadHalfW * 2, L.roadH, L.roadH * 0.5); ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.setLineDash([lerp(12, 6, L.u2), lerp(12, 6, L.u2)]); ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(rx + 10, ry + L.roadH * 0.5); ctx.lineTo(rx + L.roadHalfW * 2 - 10, ry + L.roadH * 0.5); ctx.stroke(); ctx.setLineDash([]);
 
     // grass patch under tree
-    ctx.fillStyle = "#245c3c"; ctx.beginPath(); ctx.ellipse(T.x, T.y + T.r * 0.9, T.r * 1.5, T.r * 0.6, 0, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "#245c3c"; ctx.beginPath(); ctx.ellipse(T.x, T.y + T.r * 0.85, T.r * 1.5, T.r * 0.6, 0, 0, 6.2832); ctx.fill();
 
     // beams
     var beamTree = "#5dff8a", beamMoon = "#ffd66b";
-    dashedLine(ctx, kx, ky - 10, T.x, T.y, beamTree, t, 4);
-    dashedLine(ctx, kx, ky - 10, M.x, M.y, beamMoon, t, 4);
+    var eyeY = ky - lerp(10, 5, L.u2);
+    var aT = Math.atan2(T.x - kx, eyeY - T.y); // angle from vertical
+    var aM = Math.atan2(M.x - kx, eyeY - M.y);
+
+    // In zoomed-out space mode, extend the green tree sightline ray past the tiny tree so its huge swing is unmistakable!
+    if (L.u2 > 0.05) {
+      var extLen = lerp(0, clamp(H * 0.24, 58, 96), L.u2);
+      var ex = T.x + Math.sin(aT) * extLen;
+      var ey = T.y - Math.cos(aT) * extLen;
+      ctx.save();
+      ctx.globalAlpha = L.u2 * 0.85;
+      dashedLine(ctx, T.x, T.y, ex, ey, beamTree, t, 3);
+      ctx.fillStyle = beamTree;
+      ctx.translate(ex, ey);
+      ctx.rotate(aT);
+      ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(-5, 5); ctx.lineTo(5, 5); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    dashedLine(ctx, kx, eyeY, T.x, T.y, beamTree, t, lerp(4, 3, L.u2));
+    dashedLine(ctx, kx, eyeY, M.x, M.y, beamMoon, t, lerp(4, 3, L.u2));
 
     // reference "straight ahead" faint line from kid upward
-    ctx.save(); ctx.setLineDash([3, 7]); ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(kx, ky - 10); ctx.lineTo(kx, ky - H * 0.32); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.setLineDash([3, 7]); ctx.strokeStyle = "rgba(255,255,255,.32)"; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(kx, eyeY); ctx.lineTo(kx, eyeY - H * lerp(0.32, 0.45, L.u2)); ctx.stroke(); ctx.restore();
 
     // angle arcs between straight-ahead and each beam
-    var aT = Math.atan2(T.x - kx, (ky - 10) - T.y); // angle from vertical
-    var aM = Math.atan2(M.x - kx, (ky - 10) - M.y);
-    drawAngleArc(kx, ky - 10, Math.min(H * 0.1, 46), aT, beamTree);
-    drawAngleArc(kx, ky - 10, Math.min(H * 0.2, 92), aM, beamMoon);
+    drawAngleArc(kx, eyeY, Math.min(H * 0.095, lerp(44, 36, L.u2)), aT, beamTree);
+    drawAngleArc(kx, eyeY, Math.min(H * 0.19, lerp(88, 72, L.u2)), aM, beamMoon);
+
+    // vertical cosmic distance ruler on the right edge in super-far mode
+    if (L.u2 > 0.15) {
+      ctx.save();
+      ctx.globalAlpha = L.u2 * 0.85;
+      var rxLine = W - clamp(W * 0.08, 22, 36);
+      var topY = M.y + M.r + 10, botY = L.roadY - 22;
+      if (botY - topY > 70) {
+        ctx.strokeStyle = "rgba(255,233,168,.55)"; ctx.lineWidth = 2; ctx.setLineDash([4, 6]);
+        ctx.beginPath(); ctx.moveTo(rxLine, topY); ctx.lineTo(rxLine, botY); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(rxLine - 5, topY); ctx.lineTo(rxLine + 5, topY);
+        ctx.moveTo(rxLine - 5, botY); ctx.lineTo(rxLine + 5, botY);
+        ctx.stroke();
+        var midY = (topY + botY) * 0.5;
+        labelPill(ctx, "🚀 38万公里", rxLine - 28, midY, "#ffe9a8");
+      }
+      ctx.restore();
+    }
 
     // tree (top view)
     ctx.save();
-    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.arc(T.x + 3, T.y + 4, T.r * 1.15, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.arc(T.x + 2, T.y + 3, T.r * 1.15, 0, 6.2832); ctx.fill();
     ctx.fillStyle = "#2f7d4f"; ctx.beginPath(); ctx.arc(T.x, T.y, T.r * 1.15, 0, 6.2832); ctx.fill();
     ctx.fillStyle = "#3a9a60"; ctx.beginPath(); ctx.arc(T.x - T.r * 0.2, T.y - T.r * 0.2, T.r * 0.8, 0, 6.2832); ctx.fill();
     ctx.fillStyle = "#6b4428"; ctx.beginPath(); ctx.arc(T.x, T.y, T.r * 0.22, 0, 6.2832); ctx.fill();
     ctx.restore();
 
-    // moon
-    if (lab.near > 0.05) {
-      // rocket trail when pulled
-      ctx.save(); ctx.globalAlpha = lab.near * 0.8;
+    // rocket trail when moon is pulled near
+    if (L.u1 < 0.92) {
+      ctx.save(); ctx.globalAlpha = (1 - L.u1) * 0.75;
       ctx.strokeStyle = "#ff9f6b"; ctx.lineWidth = 3; ctx.setLineDash([6, 8]);
-      ctx.beginPath(); ctx.moveTo(L.cx, Math.max(40, H * 0.14) + M.r); ctx.lineTo(M.x, M.y - M.r * 1.1); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(L.cx, Math.max(36, H * 0.14) + M.r); ctx.lineTo(M.x, M.y - M.r * 1.1); ctx.stroke();
       ctx.restore();
     }
-    drawMoon(ctx, M.x, M.y, M.r, t, { happy: lab.near > 0.5 });
+    drawMoon(ctx, M.x, M.y, M.r, t, { happy: lab.dist < 0.5 });
 
-    // kid
+    // kid (subtle warm glow when zoomed out so 好好 is super easy to spot)
     var moving = Math.abs(lab.pos - lab.target) > 0.002 || lab.holdDir;
-    drawTopKid(ctx, kx, ky, L.kidScale * 1.05, lab.facing, lab.phase, moving, t);
+    if (L.u2 > 0.2) {
+      ctx.save();
+      ctx.fillStyle = "rgba(255,220,130," + (0.25 * L.u2) + ")";
+      ctx.beginPath(); ctx.arc(kx, ky, 22 * L.kidScale, 0, 6.2832); ctx.fill();
+      ctx.restore();
+    }
+    drawTopKid(ctx, kx, ky, L.kidScale, lab.facing, lab.phase, moving, t);
 
     // labels
-    ctx.fillStyle = "#b9ffd0"; ctx.textAlign = "center";
-    labelPill(ctx, "🌳 近处的小树", T.x, T.y - T.r * 1.15 - 16, "#b9ffd0");
-    labelPill(ctx, lab.near > 0.5 ? "🌙 被拉近的月亮" : "🌙 超级远的月亮", M.x, Math.min(H - 10, M.y + M.r * 1.5 + 18), "#ffe9a8");
-    ctx.fillStyle = "#ffffff"; ctx.font = "bold " + Math.round(clamp(W * 0.036, 12, 16)) + "px sans-serif";
+    if (L.u2 > 0.65) {
+      labelPill(ctx, "🌍 地球小路", L.cx, Math.min(H - 12, L.roadY + 24), "#9ed8ff");
+      labelPill(ctx, "🌳 小树", T.x - 42, T.y - 6, "#b9ffd0");
+    } else {
+      labelPill(ctx, "🌳 近处的小树", T.x, T.y - T.r * 1.15 - 16, "#b9ffd0");
+    }
+    var moonLbl = lab.dist < 0.5 ? "🌙 拉近的月亮" : (lab.dist < 1.5 ? "🌙 云层上的月亮" : "🌙 外太空的月亮");
+    labelPill(ctx, moonLbl, M.x, Math.min(H - 10, M.y + M.r * 1.45 + 16), "#ffe9a8");
+
+    // live angle comparison pills at top-left so mom & 好好 can literally see e.g. 树 65° vs 月亮 4°!
+    var degT = Math.round(Math.abs(aT) * 180 / Math.PI);
+    var degM = Math.round(Math.abs(aM) * 180 / Math.PI);
+    drawAngleBadge(10, 10, "👀→🌳 歪了 " + degT + "°", "#b9ffd0");
+    drawAngleBadge(10, 38, "👀→🌙 歪了 " + degM + "°", "#ffe9a8");
+
+    ctx.restore();
+  }
+  function drawAngleBadge(x, y, text, color) {
+    ctx.save();
+    ctx.font = "bold " + Math.round(clamp(W * 0.034, 11, 14)) + "px sans-serif";
+    var w = ctx.measureText(text).width + 14;
+    ctx.fillStyle = "rgba(8,12,38,.74)";
+    roundRect(ctx, x, y, w, 23, 11); ctx.fill();
+    ctx.fillStyle = color; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText(text, x + 7, y + 12);
     ctx.restore();
   }
   function labelPill(c, text, x, y, color) {
     c.save();
-    c.font = "bold " + Math.round(clamp(W * 0.038, 12, 17)) + "px sans-serif";
+    c.font = "bold " + Math.round(clamp(W * 0.038, 12, 16)) + "px sans-serif";
     var w = c.measureText(text).width + 16;
     x = clamp(x, w / 2 + 4, W - w / 2 - 4);
     c.fillStyle = "rgba(8,12,38,.72)"; roundRect(c, x - w / 2, y - 13, w, 24, 12); c.fill();
@@ -985,7 +1155,6 @@
     ctx.save();
     ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.globalAlpha = 0.9;
     ctx.beginPath();
-    // canvas angle: vertical up is -PI/2; a>0 means to the right
     var start = -Math.PI / 2, end = -Math.PI / 2 + a;
     ctx.arc(x, y, r, Math.min(start, end), Math.max(start, end));
     ctx.stroke();
@@ -998,19 +1167,17 @@
     var d = lab.pos - prev;
     if (Math.abs(d) > 0.0004) {
       lab.facing = d > 0 ? 1 : -1;
-      lab.phase += dt * 10;
-      lab.stepAcc = (lab.stepAcc || 0) + Math.abs(d);
-      if (lab.stepAcc > 0.12) { lab.stepAcc = 0; Sound.sfx.step(false); }
+      lab.phase += Math.abs(d) * 26;
       lab.moved += Math.abs(d);
-      if (lab.moved > 0.9 && t - lab.lastSpoke > 10 && !Sound.speaking()) {
+      if (lab.moved > 0.85 && t - lab.lastSpoke > 8 && !Sound.speaking()) {
         lab.moved = 0; lab.lastSpoke = t;
-        if (lab.near > 0.5) sayBubble("月亮被拉近了，它也嗖一下跑到后面去啦！", null);
-        else sayBubble("小树太近啦，眼睛要转好大一圈！月亮超级远，怎么走都在头顶上！", "lab_move");
+        if (lab.dist < 0.5) sayBubble("月亮被拉近了，它也嗖一下跑到后面去啦！", null);
+        else if (lab.dist < 1.5) sayBubble("月亮飞到云层上啦，看月亮的线只歪了一点点！", null);
+        else sayBubble("小树太近啦，绿线甩了好大一圈！月亮在外太空超级远，黄线几乎笔直不动！", "lab_move");
       }
     }
-    var pn = lab.near;
-    lab.near = lerp(lab.near, lab.nearTarget, 1 - Math.pow(0.02, dt));
-    if (Math.abs(lab.near - lab.nearTarget) < 0.003) lab.near = lab.nearTarget;
+    lab.dist = lerp(lab.dist, lab.distTarget, 1 - Math.pow(0.015, dt));
+    if (Math.abs(lab.dist - lab.distTarget) < 0.003) lab.dist = lab.distTarget;
     $("lab-slider").value = Math.round(lab.target * 100);
   }
 
@@ -1216,7 +1383,8 @@
   function labDrag(e) {
     var r = cv.getBoundingClientRect(), L = labLayout();
     var x = e.clientX - r.left;
-    lab.target = clamp((x - L.cx) / L.range, -1, 1);
+    var dragSpan = Math.max(L.range, W * 0.28);
+    lab.target = clamp((x - L.cx) / dragSpan, -1, 1);
   }
   cv.addEventListener("pointermove", function (e) {
     if (!ptr || e.pointerId !== ptr.id) return;
@@ -1253,18 +1421,26 @@
   bindHold($("lab-left"), function () { lab.holdDir = -1; }, function (ms) { lab.holdDir = 0; if (ms < 220) lab.target = clamp(lab.target - 0.34, -1, 1); });
   bindHold($("lab-right"), function () { lab.holdDir = 1; }, function (ms) { lab.holdDir = 0; if (ms < 220) lab.target = clamp(lab.target + 0.34, -1, 1); });
   $("lab-slider").addEventListener("input", function () { lab.target = (+this.value) / 100; });
-  $("btn-pull").addEventListener("click", function () {
-    var b = $("btn-pull");
-    if (lab.nearTarget < 0.5) {
-      lab.nearTarget = 1; b.textContent = "🌌 回到超级远的天上"; b.classList.remove("pink"); b.classList.add("mint");
-      Sound.sfx.rocket();
-      sayBubble("月亮被拉近啦！走路时，它也会嗖一下跑到后面去！", "moon_near");
-    } else {
-      lab.nearTarget = 0; b.textContent = "🚀 把月亮拉近试试！"; b.classList.add("pink"); b.classList.remove("mint");
-      Sound.sfx.sparkle();
-      sayBubble("月亮回到超级远的天上，又稳稳地陪着好好啦！", "moon_far");
+  var distBtns = document.querySelectorAll(".dist-btn");
+  function setLabDist(level) {
+    lab.distTarget = level;
+    for (var i = 0; i < distBtns.length; i++) {
+      distBtns[i].classList.toggle("on", +distBtns[i].getAttribute("data-dist") === level);
     }
-  });
+    if (level === 0) {
+      Sound.sfx.rocket();
+      sayBubble("月亮被拉近到小树旁啦！走路时，它也会嗖一下跑到后面去！", "moon_near");
+    } else if (level === 1) {
+      Sound.sfx.pop();
+      sayBubble("月亮飞到云层上面了，看月亮的视线只歪了一点点！", null);
+    } else {
+      Sound.sfx.sparkle();
+      sayBubble("飞到外太空啦！地球上的小路变得好小，看月亮的线几乎笔直不动！", "moon_far");
+    }
+  }
+  for (var di = 0; di < distBtns.length; di++) (function (b) {
+    b.addEventListener("click", function () { setLabDist(+b.getAttribute("data-dist")); });
+  })(distBtns[di]);
 
   // quiz
   var qopts = document.querySelectorAll(".qopt");
