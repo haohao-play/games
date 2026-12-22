@@ -564,7 +564,7 @@ function renderHome(playWelcome) {
   html += '</div>';
   app.innerHTML = html;
   window.scrollTo(0, 0);
-  if (playWelcome) later(function () { AudioEngine.play(LESSON.welcome); }, 300);
+  if (playWelcome && !(window.HaohaoSound && HaohaoSound.introActive())) later(function () { AudioEngine.play(LESSON.welcome); }, 300);
   else lastKeys = [LESSON.welcome];
 }
 function openGame(id) {
@@ -1121,5 +1121,7 @@ renderHome(false);
   } catch (e) {}
 })();
 </script>
+<script>window.HAOHAO_SOUND = { welcome: "./audio/l4_welcome.mp3" };</script>
+<script src="../haohao-sound.js"></script>
 </body>
 </html>

@@ -917,7 +917,7 @@ function renderHome(playWelcome) {
   }
   html += '</div>';
   app.innerHTML = html;
-  if (playWelcome) { try { AudioEngine.play("welcome"); } catch (e) {} }
+  if (playWelcome && !(window.HaohaoSound && HaohaoSound.introActive())) { try { AudioEngine.play("welcome"); } catch (e) {} }
 }
 
 function openGame(id) {
@@ -1805,5 +1805,7 @@ function checkG5Grid(tid, n) {
   } catch (e) {}
 })();
 </script>
+<script>window.HAOHAO_SOUND = { welcome: "./audio/welcome.mp3" };</script>
+<script src="../haohao-sound.js"></script>
 </body>
 </html>

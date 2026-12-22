@@ -790,7 +790,7 @@ function renderHome(speak) {
   app.innerHTML = homeBarHTML() +
     '<div class="home-banner"><div><h1>Big Muzzy Class 07</h1><p>It\'s half past · a quarter to · Do you want any...?</p></div><div style="font-size:56px">⏰</div></div>' +
     '<div class="game-grid">' + cards + '</div>';
-  if (speak) AudioEngine.play("welcome"); else AudioEngine.setLast(["welcome"]);
+  if (speak && !(window.HaohaoSound && HaohaoSound.introActive())) AudioEngine.play("welcome"); else AudioEngine.setLast(["welcome"]);
 }
 function openGame(id) {
   AudioEngine.sfxPop(); AudioEngine.stop(); clearTimers();
@@ -1345,5 +1345,7 @@ function tapFood(id) {
   } catch (e) {}
 })();
 </script>
+<script>window.HAOHAO_SOUND = { welcome: "./audio/welcome.mp3" };</script>
+<script src="../haohao-sound.js"></script>
 </body>
 </html>
