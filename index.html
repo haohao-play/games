@@ -15,49 +15,121 @@
                 radial-gradient(circle at 90% 20%, #d6ecff 0, transparent 40%),
                 var(--bg);
     display: flex; flex-direction: column; align-items: center;
-    padding: 32px 18px 48px;
+    padding: 28px 16px 48px;
   }
-  header { text-align: center; margin-bottom: 26px; }
-  header .emoji { font-size: 56px; line-height: 1; }
-  h1 { font-size: 30px; margin: 10px 0 6px; }
-  header p { margin: 0; font-size: 17px; color: #7a6a62; }
-  main { width: 100%; max-width: 560px; display: grid; gap: 16px; }
+  header { text-align: center; margin-bottom: 22px; }
+  header .emoji { font-size: 52px; line-height: 1; }
+  h1 { font-size: 28px; margin: 8px 0 6px; }
+  header p { margin: 0; font-size: 16px; color: #7a6a62; }
+  main { width: 100%; max-width: 580px; display: grid; gap: 14px; }
   a.game {
-    display: flex; align-items: center; gap: 16px;
-    background: var(--card); border-radius: 22px; padding: 18px 20px;
+    display: flex; align-items: center; gap: 14px;
+    background: var(--card); border-radius: 20px; padding: 16px 18px;
     text-decoration: none; color: inherit;
-    box-shadow: 0 6px 0 rgba(255, 138, 61, .25), 0 10px 24px rgba(0,0,0,.06);
+    box-shadow: 0 5px 0 rgba(255, 138, 61, .22), 0 8px 20px rgba(0,0,0,.05);
     border: 3px solid #ffe0c2;
     transition: transform .12s ease;
   }
   a.game:active { transform: translateY(3px); }
-  a.game .icon { font-size: 46px; line-height: 1; }
-  a.game .info { flex: 1; }
-  a.game .title { font-size: 21px; font-weight: 700; margin-bottom: 4px; }
-  a.game .desc { font-size: 15px; color: #7a6a62; }
+  a.game .icon { font-size: 40px; line-height: 1; flex-shrink: 0; }
+  a.game .info { flex: 1; min-width: 0; }
+  a.game .title { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+  a.game .desc { font-size: 14px; color: #7a6a62; line-height: 1.35; }
   a.game .go {
-    background: var(--accent); color: #fff; font-weight: 700; font-size: 16px;
-    padding: 10px 16px; border-radius: 999px; white-space: nowrap;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 15px;
+    padding: 9px 14px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
   }
-  footer { margin-top: 34px; font-size: 14px; color: #a3938a; text-align: center; }
+  footer { margin-top: 32px; font-size: 14px; color: #a3938a; text-align: center; }
 </style>
 </head>
 <body>
   <header>
     <div class="emoji">🌈</div>
     <h1>好好的小游戏乐园</h1>
-    <p>点一点下面的卡片，就开始玩啦！</p>
+    <p>Big Muzzy 英语互动全系列 · 点卡片就能玩！</p>
   </header>
   <main>
     <a class="game" href="./big-muzzy-1/">
       <div class="icon">🦖</div>
       <div class="info">
-        <div class="title">Big Muzzy 英语互动小游戏</div>
-        <div class="desc">第 1 课 · 带英文原声发音</div>
+        <div class="title">Big Muzzy 第 1 课 · 打招呼与数数</div>
+        <div class="desc">认识角色 · 大小形容词 · 买东西 · 早中晚问候 · 数桃子</div>
+      </div>
+      <div class="go">开始玩 ▶</div>
+    </a>
+    <a class="game" href="./big-muzzy-2/">
+      <div class="icon">🐱</div>
+      <div class="info">
+        <div class="title">Big Muzzy 第 2 课 · 这是什么与喜好</div>
+        <div class="desc">What's this? · 我喜欢 / 不喜欢 · 你来自哪里？</div>
+      </div>
+      <div class="go">开始玩 ▶</div>
+    </a>
+    <a class="game" href="./big-muzzy-3/">
+      <div class="icon">🦶</div>
+      <div class="info">
+        <div class="title">Big Muzzy 第 3 课 · 身体与动作</div>
+        <div class="desc">我的身体 · 感受与帮忙 · 方位转盘 · 他们会做什么 · 裙子颜色</div>
+      </div>
+      <div class="go">开始玩 ▶</div>
+    </a>
+    <a class="game" href="./big-muzzy-4/">
+      <div class="icon">⏰</div>
+      <div class="info">
+        <div class="title">Big Muzzy 第 4 课 · 整点时间与一天</div>
+        <div class="desc">几点了 (o'clock) · 狮子的一天 · 你怎么了？</div>
+      </div>
+      <div class="go">开始玩 ▶</div>
+    </a>
+    <a class="game" href="./big-muzzy-5/">
+      <div class="icon">🌸</div>
+      <div class="info">
+        <div class="title">Big Muzzy 第 5 课 · 季节、星期与运动</div>
+        <div class="desc">四季转盘 · 星期点点乐 · 星期运动双转盘 · 听音找运动</div>
+      </div>
+      <div class="go">开始玩 ▶</div>
+    </a>
+    <a class="game" href="./big-muzzy-6/">
+      <div class="icon">🏆</div>
+      <div class="info">
+        <div class="title">Big Muzzy 第 6 课 · 名次与比一比</div>
+        <div class="desc">第 1～4 名领奖台 · 按顺序排一排 · 更大 / 更小 / 更高</div>
+      </div>
+      <div class="go">开始玩 ▶</div>
+    </a>
+    <a class="game" href="./big-muzzy-7/">
+      <div class="icon">🕧</div>
+      <div class="info">
+        <div class="title">Big Muzzy 第 7 课 · 半点一刻钟与购物</div>
+        <div class="desc">半点时钟 · 一刻钟 (past / to) · 购物小超市 · 食物点点乐</div>
+      </div>
+      <div class="go">开始玩 ▶</div>
+    </a>
+    <a class="game" href="./big-muzzy-8/">
+      <div class="icon">🎡</div>
+      <div class="info">
+        <div class="title">Big Muzzy 第 8 课 · 请求与招待</div>
+        <div class="desc">他被请求做什么 · 你想要一些…吗 · 我们去哪里找</div>
+      </div>
+      <div class="go">开始玩 ▶</div>
+    </a>
+    <a class="game" href="./big-muzzy-9/">
+      <div class="icon">🐟</div>
+      <div class="info">
+        <div class="title">Big Muzzy 第 9 课 · 一起出发与指路</div>
+        <div class="desc">Let's 一起去 · 直走 / 左转 / 右转 · 开小船拿小鱼</div>
+      </div>
+      <div class="go">开始玩 ▶</div>
+    </a>
+    <a class="game" href="./big-muzzy-10-12/">
+      <div class="icon">🧭</div>
+      <div class="info">
+        <div class="title">Big Muzzy 第 10–12 课 · 综合大冒险</div>
+        <div class="desc">计划 · 必须/不可以 · 东西南北 · 交通工具 · 房间放球 · 日期</div>
       </div>
       <div class="go">开始玩 ▶</div>
     </a>
   </main>
-  <footer>每天进步一点点 ⭐</footer>
+  <footer>每天玩一玩，开心说英语 ⭐</footer>
 </body>
 </html>

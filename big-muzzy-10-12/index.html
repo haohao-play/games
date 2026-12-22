@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>Big Muzzy 10-12 · 我们要去做什么？</title>
+<style>
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; padding:0; }
+  body { font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif; background:linear-gradient(180deg,#9ad8ff,#f3fbff 42%,#fff4d6); color:#234; min-height:100vh; }
+  button { font-family:inherit; border:0; cursor:pointer; }
+  #app { max-width:740px; margin:0 auto; padding:12px 12px 30px; }
+  .topbar { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  .topbar-title { flex:1; text-align:center; font-weight:800; font-size:18px; color:#1d4e89; }
+  .backlink,.btn-back { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:8px 12px; background:#fff; color:#1d4e89; text-decoration:none; border-radius:16px; font-weight:800; font-size:16px; box-shadow:0 3px 0 rgba(0,0,0,.1); }
+  .replay { min-height:48px; padding:8px 12px; background:#ffd147; color:#6a4b00; border-radius:16px; font-weight:800; font-size:16px; box-shadow:0 3px 0 #e0b22a; }
+  .star-pill { background:#fff; border-radius:999px; padding:8px 12px; font-weight:800; }
+  .banner { background:#fff; border-radius:24px; padding:14px; display:flex; gap:12px; align-items:center; box-shadow:0 8px 0 rgba(40,120,180,.12); margin-bottom:14px; }
+  .banner img { width:108px; height:108px; object-fit:contain; }
+  .banner h1 { margin:0 0 4px; font-size:26px; color:#1b6ca8; }
+  .banner p { margin:0; color:#4d6b86; }
+  .grid { display:grid; gap:12px; }
+  .card { background:#fff; border-radius:24px; padding:12px; display:flex; gap:12px; align-items:center; box-shadow:0 7px 0 rgba(30,90,140,.12); text-align:left; width:100%; }
+  .card img { width:104px; height:88px; object-fit:contain; }
+  .card h3 { margin:0; font-size:21px; color:#184e77; }
+  .card .sub { color:#5b7890; margin-top:4px; font-size:14px; }
+  .prompt { background:#fff; border-radius:20px; padding:12px 14px; text-align:center; font-size:21px; font-weight:800; color:#1b6ca8; margin-bottom:12px; box-shadow:0 5px 0 rgba(30,90,140,.1); }
+  .pics { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .pics.three { grid-template-columns:1fr 1fr; }
+  .pic { background:#fff; border-radius:22px; padding:8px; box-shadow:0 6px 0 rgba(30,90,140,.12); }
+  .pic img { width:100%; height:128px; object-fit:contain; display:block; }
+  .pic .cap { text-align:center; font-weight:800; font-size:15px; color:#245; min-height:20px; }
+  .pic.good { outline:6px solid #4cd97b; animation:pop .45s ease; }
+  .pic.bad { animation:shake .4s ease; outline:5px solid #ff8a8a; }
+  .pic.sel { outline:6px solid #4aa8ff; }
+  @keyframes pop { 0%{transform:scale(1)} 40%{transform:scale(1.06)} 100%{transform:scale(1)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  .modebar { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .modebar button { flex:1; min-height:50px; border-radius:16px; font-weight:800; font-size:15px; background:#fff; color:#1d4e89; box-shadow:0 4px 0 rgba(0,0,0,.08); min-width:90px; }
+  .modebar button.on { background:#4aa8ff; color:#fff; }
+  .row { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+  .bigbtn { min-height:76px; min-width:140px; padding:12px 16px; border-radius:22px; font-size:22px; font-weight:900; color:#fff; box-shadow:0 6px 0 rgba(0,0,0,.15); }
+  .green { background:#3ecf7a; } .red { background:#ff6b6b; } .blue { background:#4aa8ff; } .orange { background:#ff9f43; } .purple { background:#9b7bff; }
+  .mustpic { text-align:center; background:#fff; border-radius:24px; padding:8px; }
+  .mustpic img { width:min(86vw,380px); height:220px; object-fit:contain; }
+  .compass { position:relative; width:min(92vw,520px); margin:0 auto; }
+  .compass img { width:100%; display:block; }
+  .dirhit { position:absolute; width:22%; height:16%; border-radius:18px; background:rgba(255,255,255,.15); border:3px solid rgba(255,209,71,.0); }
+  .dirhit.good { background:rgba(76,217,123,.35); border-color:#2fbf63; }
+  .dirhit.bad { animation:shake .4s; background:rgba(255,100,100,.28); }
+  .roomwrap { position:relative; width:100%; border-radius:18px; overflow:hidden; box-shadow:0 6px 0 rgba(0,0,0,.1); }
+  .roomwrap img.bg { width:100%; display:block; }
+  .spot { position:absolute; width:15%; height:18%; transform:translate(-50%,-50%); border-radius:50%; background:rgba(255,255,255,.72); border:4px solid #7ec8ff; box-shadow:0 3px 0 rgba(0,0,0,.12); }
+  .spot.good { background:rgba(120,230,150,.85); border-color:#1fad55; }
+  .spot.bad { animation:shake .35s; border-color:#ff6b6b; }
+  .ball { position:absolute; width:11%; transform:translate(-50%,-50%); transition:left .55s ease, top .55s ease; pointer-events:none; z-index:2; }
+  .cal { width:min(86vw,360px); margin:8px auto; aspect-ratio:1; border-radius:50%; background:#fff; border:8px solid #7ec8ff; position:relative; box-shadow:0 6px 0 rgba(0,0,0,.08); }
+  .num { position:absolute; width:42px; height:42px; margin:-21px 0 0 -21px; border-radius:50%; background:#fff6d2; font-weight:900; font-size:18px; color:#245; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 0 rgba(0,0,0,.08); }
+  .num.on { background:#ffd147; transform:scale(1.15); }
+  .months { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .months button { min-height:52px; border-radius:14px; background:#fff; font-weight:800; font-size:15px; color:#1d4e89; box-shadow:0 3px 0 rgba(0,0,0,.08); }
+  .months button.on { background:#9b7bff; color:#fff; }
+  canvas#confetti { position:fixed; inset:0; pointer-events:none; z-index:9; }
+.daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:8px 0 4px}.daybtn{min-height:52px;border-radius:16px;background:#fff;font-weight:900;font-size:20px;color:#245;box-shadow:0 3px 0 rgba(0,0,0,.08)}.daybtn.on{background:#ffd147}</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="app"></div>
+<script>
+const app = document.getElementById("app");
+let stars = 0;
+const AudioEngine = (function () {
+  const el = new Audio(); el.preload = "auto";
+  let token = 0, ctx = null, unlocked = false;
+  function ensureCtx() {
+    if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
+    if (ctx && ctx.state === "suspended") ctx.resume().catch(function () {});
+  }
+  function unlock() {
+    ensureCtx(); if (unlocked) return; unlocked = true;
+    try {
+      el.src = "./audio/great_1.mp3"; el.volume = 0.01;
+      const p = el.play();
+      if (p) p.then(function () { el.pause(); el.currentTime = 0; el.volume = 1; }).catch(function () { el.volume = 1; });
+    } catch (e) {}
+  }
+  function stop() { token++; try { el.pause(); el.currentTime = 0; } catch (e) {} }
+  function playOne(key, my) {
+    return new Promise(function (resolve) {
+      if (my !== token) return resolve();
+      el.volume = 1; el.onended = function () { resolve(); }; el.onerror = function () { resolve(); };
+      el.src = "./audio/" + key + ".mp3";
+      const p = el.play(); if (p) p.catch(function () { resolve(); });
+    });
+  }
+  async function playSeq(keys) {
+    stop(); const my = ++token;
+    for (let i = 0; i < keys.length; i++) {
+      if (my !== token) break;
+      await playOne(keys[i], my);
+      if (my !== token) break;
+      await new Promise(function (r) { setTimeout(r, 120); });
+    }
+  }
+  function tone(freq, dur, type, vol, delay) {
+    ensureCtx(); if (!ctx) return;
+    const now = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator(); const g = ctx.createGain();
+    osc.type = type || "sine"; osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(vol || 0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + dur);
+  }
+  return {
+    unlock: unlock, stop: stop,
+    play: function (k) { return playSeq([k]); }, playSeq: playSeq,
+    sfxPop: function () { tone(560,0.09,"sine",0.12,0); },
+    sfxWin: function () { tone(523,0.14,"triangle",0.16,0); tone(659,0.14,"triangle",0.16,0.1); tone(784,0.16,"triangle",0.16,0.2); tone(1046,0.28,"triangle",0.18,0.32); },
+    sfxOops: function () { tone(280,0.14,"sine",0.14,0); tone(210,0.2,"sine",0.14,0.12); }
+  };
+})();
+document.addEventListener("pointerdown", function () { AudioEngine.unlock(); });
+
+const Confetti = (function () {
+  const c = document.getElementById("confetti"); const ctx = c.getContext("2d");
+  let parts = [], anim = null;
+  function resize() { c.width = innerWidth; c.height = innerHeight; }
+  addEventListener("resize", resize); resize();
+  function burst() {
+    const colors = ["#ff5c8a","#ffd147","#4cd97b","#4aa8ff","#9b7bff","#ff9c47"];
+    for (let i = 0; i < 60; i++) parts.push({ x:c.width*(0.2+Math.random()*0.6), y:c.height*0.3, vx:(Math.random()-0.5)*12, vy:-Math.random()*11-3, size:7+Math.random()*7, color:colors[i%colors.length], rot:Math.random()*6, vrot:(Math.random()-0.5)*0.25, life:1 });
+    if (!anim) loop();
+  }
+  function loop() {
+    ctx.clearRect(0,0,c.width,c.height);
+    parts = parts.filter(function (p) { return p.life > 0; });
+    parts.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vrot; p.life -= 0.015;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.globalAlpha = Math.max(0,p.life);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6); ctx.restore();
+    });
+    if (parts.length) anim = requestAnimationFrame(loop); else { anim = null; ctx.clearRect(0,0,c.width,c.height); }
+  }
+  return { burst: burst };
+})();
+const PRAISE = ["great_1","great_2","great_3","great_4"];
+function praise() { return PRAISE[Math.floor(Math.random()*PRAISE.length)]; }
+function addStar() { stars++; const el = document.getElementById("star-count"); if (el) el.textContent = stars; }
+
+let replayFn = function () { AudioEngine.play("welcome"); };
+let mode = "learn";
+let locked = false;
+let target = null;
+
+const GOING = [
+  { id:"get_clocks", en:"We're going to get some clocks." },
+  { id:"make_clock", en:"We're going to make a new clock." },
+  { id:"look_spaceship", en:"We're going to look in the spaceship." },
+  { id:"call_king", en:"We're going to call the king." }
+];
+const MUSTS = [
+  { id:"open", img:"open_it", ans:"mustnt", en:"You mustn't open it." },
+  { id:"goin", img:"go_in", ans:"mustnt", en:"You mustn't go in there." },
+  { id:"slower", img:"go_slower", ans:"must", en:"You must go slower." },
+  { id:"bed", img:"go_bed", ans:"must", en:"You must go to bed." }
+];
+const COMPASS = ["north","south","east","west"];
+const VEH = [
+  { id:"plane", en:"It's a plane. It's an aeroplane." },
+  { id:"boat", en:"It's a boat." },
+  { id:"train", en:"It's a train." },
+  { id:"car", en:"It's a car." },
+  { id:"bus", en:"It's a bus." },
+  { id:"bike", en:"It's a bike. It's a bicycle." }
+];
+const CORVAX = [
+  { id:"tall", img:"corvax_tall", audio:"c_tall", en:"He's very tall." },
+  { id:"green", img:"corvax_face", audio:"c_green", en:"His face is green." },
+  { id:"nose", img:"corvax_profile", audio:"c_nose", en:"He got a long nose." },
+  { id:"bad", img:"corvax_arms", audio:"c_bad", en:"He's bad." },
+  { id:"hats", img:"corvax_redhat", audio:"c_hats", en:"He wears funny hats." }
+];
+const SPOTS = [
+  { id:"sofa", x:81.5, y:69, en:"Put the ball in the middle of the sofa.", letter:"A" },
+  { id:"under", x:28.6, y:72, en:"Put the ball under the chair.", letter:"B" },
+  { id:"table", x:45.7, y:69.5, en:"Put the ball on the table.", letter:"C" },
+  { id:"door", x:66.5, y:46.5, en:"Put the ball behind the door.", letter:"D" },
+  { id:"floor", x:22.2, y:86, en:"Put the ball on the floor.", letter:"E" },
+  { id:"curtains", x:43.3, y:42.7, en:"Put the ball in front of the curtains.", letter:"F" }
+];
+const DATES = [
+  { day:7, month:10, audio:"d_0710", en:"It's the seventh of October." },
+  { day:16, month:5, audio:"d_1605", en:"It's the sixteenth of May." },
+  { day:9, month:2, audio:"d_0902", en:"It's the ninth of February." },
+  { day:2, month:4, audio:"d_0204", en:"It's the second of April." },
+  { day:14, month:11, audio:"d_1411", en:"It's the fourteenth of November." },
+  { day:3, month:9, audio:"d_0309", en:"It's the third of September." }
+];
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+function bar(title, home) {
+  if (home) return '<div class="topbar"><a class="backlink" href="../">🏠 乐园</a><div class="topbar-title">'+title+'</div><button class="replay" onclick="replayNow()">🔊 再听一遍</button></div>';
+  return '<div class="topbar"><button class="btn-back" onclick="goHome()">⬅ 返回</button><div class="topbar-title">'+title+'</div><button class="replay" onclick="replayNow()">🔊 再听一遍</button></div><div style="text-align:right;margin:-4px 0 8px"><span class="star-pill">⭐ <span id="star-count">'+stars+'</span></span></div>';
+}
+function replayNow() { AudioEngine.unlock(); AudioEngine.sfxPop(); replayFn(); }
+function goHome() { AudioEngine.sfxPop(); AudioEngine.stop(); locked = false; renderHome(); }
+
+function renderHome() {
+  replayFn = function () { AudioEngine.play("welcome"); };
+  app.innerHTML = bar("Big Muzzy 10-12", true) +
+    '<div class="banner"><img src="./img/globe.jpg" alt=""><div><h1>我们要去做什么？</h1><p>计划、规则、方向、交通、房间和日期</p></div></div>' +
+    '<div class="grid">' +
+    '<button class="card" onclick="openGame(\'going\')"><img src="./img/get_clocks.jpg" alt=""><div><h3>🗓️ 我们要去做…</h3><div class="sub">We\'re going to...</div></div></button>' +
+    '<button class="card" onclick="openGame(\'must\')"><img src="./img/go_bed.jpg" alt=""><div><h3>🚫 必须 / 不可以</h3><div class="sub">must / mustn\'t</div></div></button>' +
+    '<button class="card" onclick="openGame(\'compass\')"><img src="./img/globe.jpg" alt=""><div><h3>🧭 北和南</h3><div class="sub">North, south, east, west</div></div></button>' +
+    '<button class="card" onclick="openGame(\'veh\')"><img src="./img/train.jpg" alt=""><div><h3>🚗 这是什么？</h3><div class="sub">What\'s this? It\'s a...</div></div></button>' +
+    '<button class="card" onclick="openGame(\'story\')"><img src="./img/corvax_tall.jpg" alt=""><div><h3>🏠 科瓦克斯、小球和日期</h3><div class="sub">He\'s very tall · Put the ball · What\'s the date?</div></div></button>' +
+    '</div>';
+}
+function openGame(id) {
+  AudioEngine.unlock(); AudioEngine.sfxPop(); AudioEngine.stop();
+  locked = false; mode = "learn"; target = null;
+  if (id === "going") renderGoing(true);
+  if (id === "must") nextMust(true);
+  if (id === "compass") renderCompass(true);
+  if (id === "veh") renderVeh(true);
+  if (id === "story") { storyTab = "corvax"; renderStory(true); }
+}
+
+function renderGoing(speak) {
+  const quiz = mode === "quiz";
+  replayFn = function () { AudioEngine.play(quiz && target ? "a_"+target.id : "going_q"); };
+  let html = bar("我们要去做…", false) +
+    '<div class="modebar"><button class="'+(mode==="learn"?"on":"")+'" onclick="setGoing(\'learn\')">👆 点图听句子</button><button class="'+(quiz?"on":"")+'" onclick="setGoing(\'quiz\')">👂 听音找图</button></div>' +
+    '<div class="prompt">'+(quiz && target ? target.en : "What are we going to do?")+'</div><div class="pics">';
+  GOING.forEach(function (it) {
+    html += '<button class="pic" data-id="'+it.id+'" onclick="tapGoing(\''+it.id+'\')"><img src="./img/'+it.id+'.jpg" alt=""><div class="cap">'+it.en+'</div></button>';
+  });
+  html += '</div>';
+  app.innerHTML = html;
+  if (speak) { if (quiz) nextGoing(true); else AudioEngine.playSeq(["going_q","tap_card"]); }
+}
+function setGoing(m) { AudioEngine.sfxPop(); mode = m; locked = false; if (m==="quiz") nextGoing(true); else renderGoing(true); }
+function nextGoing(speak) { locked = false; target = GOING[Math.floor(Math.random()*GOING.length)]; renderGoing(false); if (speak) AudioEngine.play("a_"+target.id); }
+function tapGoing(id) {
+  if (locked) return;
+  const el = document.querySelector('.pic[data-id="'+id+'"]');
+  AudioEngine.sfxPop();
+  if (mode === "learn") { AudioEngine.playSeq(["going_q","a_"+id]); if (el) el.classList.add("sel"); return; }
+  if (id === target.id) {
+    locked = true; if (el) el.classList.add("good");
+    AudioEngine.sfxWin(); Confetti.burst(); addStar();
+    AudioEngine.playSeq(["a_"+id, praise()]);
+    setTimeout(function () { nextGoing(true); }, 2700);
+  } else {
+    if (el) { el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); }
+    AudioEngine.sfxOops(); AudioEngine.play("oops");
+  }
+}
+
+let mustItem = MUSTS[0];
+function nextMust(speak) {
+  locked = false;
+  mustItem = MUSTS[Math.floor(Math.random()*MUSTS.length)];
+  replayFn = function () { AudioEngine.play("a_must".replace("a_must", "must_"+mustItem.id)); };
+  app.innerHTML = bar("必须 / 不可以", false) +
+    '<div class="prompt">'+mustItem.en+'</div>' +
+    '<div class="mustpic"><img src="./img/'+mustItem.img+'.jpg" alt=""></div>' +
+    '<div class="row">' +
+    '<button class="bigbtn green" onclick="answerMust(\'must\')">✅ Must</button>' +
+    '<button class="bigbtn red" onclick="answerMust(\'mustnt\')">🚫 Mustn\'t</button>' +
+    '</div>';
+  if (speak) AudioEngine.play("must_" + mustItem.id);
+}
+function answerMust(ans) {
+  if (locked) return;
+  AudioEngine.sfxPop();
+  if (ans === mustItem.ans) {
+    locked = true;
+    AudioEngine.sfxWin(); Confetti.burst(); addStar();
+    AudioEngine.playSeq(["must_"+mustItem.id, ans === "must" ? "must" : "mustnt", praise()]);
+    setTimeout(function () { nextMust(true); }, 3000);
+  } else {
+    AudioEngine.sfxOops(); AudioEngine.play("oops");
+  }
+}
+
+let compassTarget = "north";
+function renderCompass(speak) {
+  const quiz = mode === "quiz";
+  replayFn = function () { AudioEngine.play(quiz ? "point_"+compassTarget : "compass_intro"); };
+  app.innerHTML = bar("北和南", false) +
+    '<div class="modebar"><button class="'+(mode==="learn"?"on":"")+'" onclick="setCompass(\'learn\')">👆 点方向听</button><button class="'+(quiz?"on":"")+'" onclick="setCompass(\'quiz\')">👂 听音指出</button></div>' +
+    '<div class="prompt">'+(quiz ? "Can you point to the "+compassTarget+"?" : "North, south, east, and west.")+'</div>' +
+    '<div class="compass">' +
+      '<img src="./img/globe.jpg" alt="globe">' +
+      '<button class="dirhit" data-id="north" style="left:39%;top:0" onclick="tapCompass(\'north\')" aria-label="north"></button>' +
+      '<button class="dirhit" data-id="south" style="left:39%;top:84%" onclick="tapCompass(\'south\')" aria-label="south"></button>' +
+      '<button class="dirhit" data-id="west" style="left:0;top:42%" onclick="tapCompass(\'west\')" aria-label="west"></button>' +
+      '<button class="dirhit" data-id="east" style="left:78%;top:42%" onclick="tapCompass(\'east\')" aria-label="east"></button>' +
+    '</div>';
+  if (speak) AudioEngine.play(quiz ? "point_"+compassTarget : "compass_intro");
+}
+function setCompass(m) {
+  AudioEngine.sfxPop(); mode = m; locked = false;
+  if (m === "quiz") compassTarget = COMPASS[Math.floor(Math.random()*COMPASS.length)];
+  renderCompass(true);
+}
+function tapCompass(id) {
+  if (locked) return;
+  const el = document.querySelector('.dirhit[data-id="'+id+'"]');
+  AudioEngine.sfxPop();
+  if (mode === "learn") { AudioEngine.play(id); if (el) el.classList.add("good"); return; }
+  if (id === compassTarget) {
+    locked = true; if (el) el.classList.add("good");
+    AudioEngine.sfxWin(); Confetti.burst(); addStar();
+    AudioEngine.playSeq([id, praise()]);
+    setTimeout(function () { compassTarget = COMPASS[Math.floor(Math.random()*COMPASS.length)]; locked = false; renderCompass(true); }, 2400);
+  } else {
+    if (el) { el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); }
+    AudioEngine.sfxOops(); AudioEngine.play("oops");
+  }
+}
+
+function renderVeh(speak) {
+  const quiz = mode === "quiz";
+  replayFn = function () { AudioEngine.play(quiz && target ? "a_"+target.id : "veh_intro"); };
+  let html = bar("这是什么？", false) +
+    '<div class="modebar"><button class="'+(mode==="learn"?"on":"")+'" onclick="setVeh(\'learn\')">👆 点图听</button><button class="'+(quiz?"on":"")+'" onclick="setVeh(\'quiz\')">👂 听音找车</button></div>' +
+    '<div class="prompt">'+(quiz && target ? target.en : "What's this?")+'</div><div class="pics">';
+  VEH.forEach(function (it) {
+    html += '<button class="pic" data-id="'+it.id+'" onclick="tapVeh(\''+it.id+'\')"><img src="./img/'+it.id+'.jpg" alt=""><div class="cap">'+it.en+'</div></button>';
+  });
+  html += '</div>';
+  app.innerHTML = html;
+  if (speak) { if (quiz) nextVeh(true); else AudioEngine.play("veh_intro"); }
+}
+function setVeh(m) { AudioEngine.sfxPop(); mode = m; locked = false; if (m==="quiz") nextVeh(true); else renderVeh(true); }
+function nextVeh(speak) { locked = false; target = VEH[Math.floor(Math.random()*VEH.length)]; renderVeh(false); if (speak) AudioEngine.playSeq(["whats_this","a_"+target.id]); }
+function tapVeh(id) {
+  if (locked) return;
+  const el = document.querySelector('.pic[data-id="'+id+'"]');
+  AudioEngine.sfxPop();
+  if (mode === "learn") { AudioEngine.playSeq(["whats_this","a_"+id]); if (el) el.classList.add("sel"); return; }
+  if (id === target.id) {
+    locked = true; if (el) el.classList.add("good");
+    AudioEngine.sfxWin(); Confetti.burst(); addStar();
+    AudioEngine.playSeq(["a_"+id, praise()]);
+    setTimeout(function () { nextVeh(true); }, 2800);
+  } else {
+    if (el) { el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); }
+    AudioEngine.sfxOops(); AudioEngine.play("oops");
+  }
+}
+
+let storyTab = "corvax";
+let ballTarget = SPOTS[0];
+let dateItem = DATES[0];
+let pickDay = null;
+let pickMonth = null;
+
+function renderStory(speak) {
+  let html = bar("科瓦克斯、小球和日期", false) +
+    '<div class="modebar">' +
+    '<button class="'+(storyTab==="corvax"?"on":"")+'" onclick="setStory(\'corvax\')">🟢 他很高</button>' +
+    '<button class="'+(storyTab==="ball"?"on":"")+'" onclick="setStory(\'ball\')">🎾 放小球</button>' +
+    '<button class="'+(storyTab==="date"?"on":"")+'" onclick="setStory(\'date\')">📅 今天几号</button>' +
+    '</div>';
+  if (storyTab === "corvax") html += corvaxHTML();
+  if (storyTab === "ball") html += ballHTML();
+  if (storyTab === "date") html += dateHTML();
+  app.innerHTML = html;
+  if (speak) {
+    if (storyTab === "corvax") AudioEngine.play(mode === "quiz" && target ? target.audio : "corvax_intro");
+    if (storyTab === "ball") AudioEngine.play("ball_" + ballTarget.id);
+    if (storyTab === "date") AudioEngine.play("whats_date");
+  }
+}
+function setStory(t) { AudioEngine.sfxPop(); storyTab = t; locked = false; mode = "learn"; target = null; if (t === "ball") ballTarget = SPOTS[Math.floor(Math.random()*SPOTS.length)]; if (t === "date") { dateItem = DATES[Math.floor(Math.random()*DATES.length)]; pickDay = null; pickMonth = null; } renderStory(true); }
+
+function corvaxHTML() {
+  const quiz = mode === "quiz";
+  replayFn = function () { AudioEngine.play(quiz && target ? target.audio : "corvax_intro"); };
+  let html = '<div class="modebar"><button class="'+(mode==="learn"?"on":"")+'" onclick="setCorvax(\'learn\')">👆 点图听</button><button class="'+(quiz?"on":"")+'" onclick="setCorvax(\'quiz\')">👂 听音找图</button></div>' +
+    '<div class="prompt">'+(quiz && target ? target.en : "He's Corvax.")+'</div><div class="pics">';
+  CORVAX.forEach(function (it) {
+    html += '<button class="pic" data-id="'+it.id+'" onclick="tapCorvax(\''+it.id+'\')"><img src="./img/'+it.img+'.jpg" alt=""><div class="cap">'+it.en+'</div></button>';
+  });
+  return html + '</div>';
+}
+function setCorvax(m) {
+  AudioEngine.sfxPop(); mode = m; locked = false;
+  if (m === "quiz") target = CORVAX[Math.floor(Math.random()*CORVAX.length)];
+  else target = null;
+  renderStory(true);
+}
+function tapCorvax(id) {
+  if (locked) return;
+  const it = CORVAX.find(function (x) { return x.id === id; });
+  const el = document.querySelector('.pic[data-id="'+id+'"]');
+  AudioEngine.sfxPop();
+  if (mode === "learn") { AudioEngine.play(it.audio); if (el) el.classList.add("sel"); return; }
+  if (id === target.id) {
+    locked = true; if (el) el.classList.add("good");
+    AudioEngine.sfxWin(); Confetti.burst(); addStar();
+    AudioEngine.playSeq([it.audio, praise()]);
+    setTimeout(function () { target = CORVAX[Math.floor(Math.random()*CORVAX.length)]; locked = false; renderStory(true); }, 2600);
+  } else {
+    if (el) { el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); }
+    AudioEngine.sfxOops(); AudioEngine.play("oops");
+  }
+}
+
+function ballHTML() {
+  replayFn = function () { AudioEngine.play("ball_" + ballTarget.id); };
+  let html = '<div class="prompt">'+ballTarget.en+'</div><div class="roomwrap" id="room">'+
+    '<img class="bg" src="./img/room.jpg" alt="room">';
+  SPOTS.forEach(function (s) {
+    html += '<button class="spot" data-id="'+s.id+'" style="left:'+s.x+'%;top:'+s.y+'%" onclick="tapSpot(\''+s.id+'\')" aria-label="'+s.letter+'"></button>';
+  });
+  html += '<img class="ball" id="ball" src="./img/ball.png" style="left:8%;top:92%" alt="ball"></div>';
+  html += '<div class="row"><button class="bigbtn blue" onclick="newBall()">➡️ 下一题</button></div>';
+  return html;
+}
+function newBall() { AudioEngine.sfxPop(); locked = false; ballTarget = SPOTS[Math.floor(Math.random()*SPOTS.length)]; renderStory(true); }
+function tapSpot(id) {
+  if (locked) return;
+  const s = SPOTS.find(function (x) { return x.id === id; });
+  const el = document.querySelector('.spot[data-id="'+id+'"]');
+  AudioEngine.sfxPop();
+  const ball = document.getElementById("ball");
+  if (ball) { ball.style.left = s.x + "%"; ball.style.top = s.y + "%"; }
+  if (id === ballTarget.id) {
+    locked = true; if (el) el.classList.add("good");
+    AudioEngine.sfxWin(); Confetti.burst(); addStar();
+    AudioEngine.playSeq(["ball_"+id, praise()]);
+    setTimeout(function () { locked = false; ballTarget = SPOTS[Math.floor(Math.random()*SPOTS.length)]; renderStory(true); }, 2800);
+  } else {
+    if (el) { el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); }
+    AudioEngine.sfxOops(); AudioEngine.playSeq(["oops", "ball_"+ballTarget.id]);
+  }
+}
+
+function dateHTML() {
+  replayFn = function () { AudioEngine.playSeq(["whats_date", dateItem.audio]); };
+  let html = '<div class="prompt">What\'s the date today?<br>'+dateItem.en+'</div>';
+  html += '<div class="daygrid" id="cal">';
+  for (let n = 1; n <= 31; n++) {
+    html += '<button class="daybtn'+(pickDay===n?" on":"")+'" onclick="tapDay('+n+')">'+n+'</button>';
+  }
+  html += '</div><div class="months">';
+  MONTHS.forEach(function (m, i) {
+    html += '<button class="'+(pickMonth===i+1?"on":"")+'" onclick="tapMonth('+(i+1)+')">'+m+'</button>';
+  });
+  html += '</div><div class="row"><button class="bigbtn orange" onclick="sayDate()">🔊 It\'s the date!</button><button class="bigbtn blue" onclick="newDate()">➡️ 下一个日期</button></div>';
+  return html;
+}
+function tapDay(n) {
+  pickDay = n; AudioEngine.sfxPop();
+  renderStory(false);
+  if (pickDay === dateItem.day && pickMonth === dateItem.month) checkDate();
+  else AudioEngine.play("ord_" + n);
+}
+function tapMonth(n) {
+  pickMonth = n; AudioEngine.sfxPop();
+  AudioEngine.play("month_" + n);
+  renderStory(false);
+  checkDate();
+}
+function checkDate() {
+  if (pickDay === dateItem.day && pickMonth === dateItem.month) {
+    AudioEngine.sfxWin(); Confetti.burst(); addStar();
+    AudioEngine.playSeq([dateItem.audio, praise()]);
+  }
+}
+function sayDate() { AudioEngine.sfxPop(); AudioEngine.playSeq(["whats_date", dateItem.audio]); }
+function newDate() {
+  AudioEngine.sfxPop();
+  dateItem = DATES[Math.floor(Math.random()*DATES.length)];
+  pickDay = null; pickMonth = null;
+  renderStory(true);
+}
+
+renderHome();
+</script>
+</body>
+</html>

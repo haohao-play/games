@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>Big Muzzy 9 · 让我们一起去！</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif; background: linear-gradient(180deg,#7fd3ff,#eaf9ff 45%,#e7f8d8); color:#234; min-height:100vh; }
+  button { font-family: inherit; border: 0; cursor: pointer; }
+  #app { max-width: 720px; margin: 0 auto; padding: 12px 12px 28px; }
+  .topbar { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  .topbar-title { flex:1; text-align:center; font-weight:800; font-size:18px; color:#1d4e89; }
+  .backlink, .btn-back { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:8px 12px; background:#fff; color:#1d4e89; text-decoration:none; border-radius:16px; font-weight:800; font-size:16px; box-shadow:0 3px 0 rgba(0,0,0,.1); }
+  .replay { min-height:48px; padding:8px 12px; background:#ffd147; color:#6a4b00; border-radius:16px; font-weight:800; font-size:16px; box-shadow:0 3px 0 #e0b22a; }
+  .star-pill { background:#fff; border-radius:999px; padding:8px 12px; font-weight:800; }
+  .banner { background:#fff; border-radius:24px; padding:14px; display:flex; gap:12px; align-items:center; box-shadow:0 8px 0 rgba(40,120,180,.12); margin-bottom:14px; }
+  .banner img { width:110px; height:110px; object-fit:contain; border-radius:50%; }
+  .banner h1 { margin:0 0 4px; font-size:26px; color:#1b6ca8; }
+  .banner p { margin:0; color:#4d6b86; }
+  .grid { display:grid; gap:12px; }
+  .card { background:#fff; border-radius:24px; padding:12px; display:flex; gap:12px; align-items:center; box-shadow:0 7px 0 rgba(30,90,140,.12); text-align:left; width:100%; }
+  .card img { width:108px; height:96px; object-fit:contain; }
+  .card h3 { margin:0; font-size:22px; color:#184e77; }
+  .card .sub { color:#5b7890; margin-top:4px; font-size:15px; }
+  .prompt { background:#fff; border-radius:20px; padding:12px 14px; text-align:center; font-size:22px; font-weight:800; color:#1b6ca8; margin-bottom:12px; box-shadow:0 5px 0 rgba(30,90,140,.1); }
+  .pics { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .pic { background:#fff; border-radius:22px; padding:8px; box-shadow:0 6px 0 rgba(30,90,140,.12); }
+  .pic img { width:100%; height:140px; object-fit:contain; display:block; }
+  .pic .cap { text-align:center; font-weight:800; font-size:16px; color:#245; }
+  .pic.good { outline:6px solid #4cd97b; animation:pop .45s ease; }
+  .pic.bad { animation:shake .4s ease; outline:5px solid #ff8a8a; }
+  .pic.sel { outline:6px solid #4aa8ff; }
+  @keyframes pop { 0%{transform:scale(1)} 40%{transform:scale(1.06)} 100%{transform:scale(1)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  .modebar { display:flex; gap:8px; margin-bottom:10px; }
+  .modebar button { flex:1; min-height:52px; border-radius:16px; font-weight:800; font-size:16px; background:#fff; color:#1d4e89; box-shadow:0 4px 0 rgba(0,0,0,.08); }
+  .modebar button.on { background:#4aa8ff; color:#fff; }
+  .dirs { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:12px; }
+  .dir { min-height:110px; border-radius:24px; background:#fff; box-shadow:0 6px 0 rgba(0,0,0,.12); font-size:20px; font-weight:900; color:#184e77; }
+  .dir .ar { display:block; font-size:46px; line-height:1; }
+  .dir.good { outline:6px solid #4cd97b; }
+  .dir.bad { animation:shake .4s; outline:5px solid #ff8a8a; }
+  .riverwrap { position:relative; width:100%; border-radius:22px; overflow:hidden; box-shadow:0 6px 0 rgba(0,0,0,.1); background:#8fd3ff; }
+  .riverwrap img.bg { width:100%; display:block; }
+  .sprite { position:absolute; transform:translate(-50%,-50%); transition: left .7s ease, top .7s ease; pointer-events:none; }
+  .boat { width:18%; }
+  .fish { width:14%; }
+  .fish.got { animation: pop .5s ease; filter: drop-shadow(0 0 8px gold); }
+  canvas#confetti { position:fixed; inset:0; pointer-events:none; z-index:9; }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="app"></div>
+<script>
+const app = document.getElementById("app");
+let stars = 0;
+const AudioEngine = (function () {
+  const el = new Audio();
+  el.preload = "auto";
+  let token = 0, ctx = null, unlocked = false;
+  function ensureCtx() {
+    if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
+    if (ctx && ctx.state === "suspended") ctx.resume().catch(function () {});
+  }
+  function unlock() {
+    ensureCtx();
+    if (unlocked) return;
+    unlocked = true;
+    try {
+      el.src = "./audio/great_1.mp3"; el.volume = 0.01;
+      const p = el.play();
+      if (p) p.then(function () { el.pause(); el.currentTime = 0; el.volume = 1; }).catch(function () { el.volume = 1; });
+    } catch (e) {}
+  }
+  function stop() { token++; try { el.pause(); el.currentTime = 0; } catch (e) {} }
+  function playOne(key, my) {
+    return new Promise(function (resolve) {
+      if (my !== token) return resolve();
+      el.volume = 1;
+      el.onended = function () { resolve(); };
+      el.onerror = function () { resolve(); };
+      el.src = "./audio/" + key + ".mp3";
+      const p = el.play();
+      if (p) p.catch(function () { resolve(); });
+    });
+  }
+  async function playSeq(keys) {
+    stop();
+    const my = ++token;
+    for (let i = 0; i < keys.length; i++) {
+      if (my !== token) break;
+      await playOne(keys[i], my);
+      if (my !== token) break;
+      await new Promise(function (r) { setTimeout(r, 140); });
+    }
+  }
+  function tone(freq, dur, type, vol, delay) {
+    ensureCtx(); if (!ctx) return;
+    const now = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator(); const g = ctx.createGain();
+    osc.type = type || "sine"; osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(vol || 0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + dur);
+  }
+  return {
+    unlock: unlock, stop: stop,
+    play: function (k) { return playSeq([k]); }, playSeq: playSeq,
+    sfxPop: function () { tone(560, 0.09, "sine", 0.12, 0); },
+    sfxWin: function () { tone(523,0.14,"triangle",0.16,0); tone(659,0.14,"triangle",0.16,0.1); tone(784,0.16,"triangle",0.16,0.2); tone(1046,0.28,"triangle",0.18,0.32); },
+    sfxOops: function () { tone(280,0.14,"sine",0.14,0); tone(210,0.2,"sine",0.14,0.12); }
+  };
+})();
+document.addEventListener("pointerdown", function () { AudioEngine.unlock(); });
+
+const Confetti = (function () {
+  const c = document.getElementById("confetti"); const ctx = c.getContext("2d");
+  let parts = [], anim = null;
+  function resize() { c.width = innerWidth; c.height = innerHeight; }
+  addEventListener("resize", resize); resize();
+  function burst() {
+    const colors = ["#ff5c8a","#ffd147","#4cd97b","#4aa8ff","#9b7bff","#ff9c47"];
+    for (let i = 0; i < 60; i++) parts.push({ x:c.width*(0.2+Math.random()*0.6), y:c.height*0.32, vx:(Math.random()-0.5)*12, vy:-Math.random()*11-3, size:7+Math.random()*7, color:colors[i%colors.length], rot:Math.random()*6, vrot:(Math.random()-0.5)*0.25, life:1 });
+    if (!anim) loop();
+  }
+  function loop() {
+    ctx.clearRect(0,0,c.width,c.height);
+    parts = parts.filter(function (p) { return p.life > 0; });
+    parts.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vrot; p.life -= 0.015;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.globalAlpha = Math.max(0,p.life);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6); ctx.restore();
+    });
+    if (parts.length) anim = requestAnimationFrame(loop); else { anim = null; ctx.clearRect(0,0,c.width,c.height); }
+  }
+  return { burst: burst };
+})();
+
+const PRAISE = ["great_1","great_2","great_3","great_4"];
+function praise() { return PRAISE[Math.floor(Math.random()*PRAISE.length)]; }
+function addStar() { stars++; const el = document.getElementById("star-count"); if (el) el.textContent = stars; }
+
+let replayFn = function () { AudioEngine.play("welcome"); };
+let screen = "home";
+let mode = "learn";
+let locked = false;
+let target = null;
+
+const LETS = [
+  { id:"go_river", img:"go_river", en:"Let's go to the river." },
+  { id:"find_corvax", img:"find_corvax", en:"Let's find Corvax." },
+  { id:"take_boat", img:"take_boat", en:"Let's take this boat." },
+  { id:"get_amanda", img:"get_amanda", en:"Let's get Amanda back." }
+];
+const DIRS = [
+  { id:"left", audio:"go_left", q:"q_left", en:"Go left.", arrow:"⬅️" },
+  { id:"straight", audio:"go_straight", q:"q_straight", en:"Go straight on.", arrow:"⬆️" },
+  { id:"right", audio:"go_right", q:"q_right", en:"Go right.", arrow:"➡️" }
+];
+
+function bar(title, home) {
+  if (home) return '<div class="topbar"><a class="backlink" href="../">🏠 乐园</a><div class="topbar-title">'+title+'</div><button class="replay" onclick="replayNow()">🔊 再听一遍</button></div>';
+  return '<div class="topbar"><button class="btn-back" onclick="goHome()">⬅ 返回</button><div class="topbar-title">'+title+'</div><button class="replay" onclick="replayNow()">🔊 再听一遍</button></div><div style="text-align:right;margin:-4px 0 8px"><span class="star-pill">⭐ <span id="star-count">'+stars+'</span></span></div>';
+}
+function replayNow() { AudioEngine.unlock(); AudioEngine.sfxPop(); replayFn(); }
+function goHome() { AudioEngine.sfxPop(); AudioEngine.stop(); screen="home"; locked=false; renderHome(false); }
+
+function renderHome() {
+  screen = "home";
+  replayFn = function () { AudioEngine.play("welcome"); };
+  app.innerHTML = bar("Big Muzzy 9", true) +
+    '<div class="banner"><img src="./img/go_river.jpg" alt=""><div><h1>让我们一起去！</h1><p>Let\'s... 听方向，开小船！</p></div></div>' +
+    '<div class="grid">' +
+    '<button class="card" onclick="openGame(\'lets\')"><img src="./img/take_boat.jpg" alt=""><div><h3>💡 让我们…</h3><div class="sub">Let\'s go / find / take / get</div></div></button>' +
+    '<button class="card" onclick="openGame(\'dirs\')"><img src="./img/river.jpg" alt=""><div><h3>⬆️ 一直往前走</h3><div class="sub">Go straight on, go left, go right</div></div></button>' +
+    '<button class="card" onclick="openGame(\'fish\')"><img src="./img/boat.png" alt=""><div><h3>🐟 怎么拿到小鱼？</h3><div class="sub">How to get the fish?</div></div></button>' +
+    '</div>';
+}
+
+function openGame(id) {
+  AudioEngine.unlock(); AudioEngine.sfxPop(); AudioEngine.stop();
+  screen = id; locked = false; mode = "learn";
+  if (id === "lets") renderLets(true);
+  if (id === "dirs") { mode = "learn"; renderDirs(true); }
+  if (id === "fish") startFish(true);
+}
+
+function renderLets(speak) {
+  const quiz = mode === "quiz";
+  replayFn = function () { AudioEngine.play(quiz && target ? "a_"+target.id : "lets"); };
+  let html = bar("让我们…", false) +
+    '<div class="modebar"><button class="'+(mode==="learn"?"on":"")+'" onclick="setLets(\'learn\')">👆 点图听句子</button><button class="'+(quiz?"on":"")+'" onclick="setLets(\'quiz\')">👂 听音找图</button></div>' +
+    '<div class="prompt">'+(quiz && target ? target.en : "Let's...")+'</div><div class="pics">';
+  LETS.forEach(function (it) {
+    html += '<button class="pic" data-id="'+it.id+'" onclick="tapLets(\''+it.id+'\')"><img src="./img/'+it.img+'.jpg" alt=""><div class="cap">'+it.en+'</div></button>';
+  });
+  html += '</div>';
+  app.innerHTML = html;
+  if (speak) { if (quiz) nextLets(true); else AudioEngine.playSeq(["welcome","tap_card"]); }
+}
+function setLets(m) { AudioEngine.sfxPop(); mode = m; locked = false; if (m==="quiz") nextLets(true); else renderLets(true); }
+function nextLets(speak) {
+  locked = false;
+  target = LETS[Math.floor(Math.random()*LETS.length)];
+  renderLets(false);
+  if (speak) AudioEngine.play("a_"+target.id);
+}
+function tapLets(id) {
+  if (locked) return;
+  const el = document.querySelector('.pic[data-id="'+id+'"]');
+  AudioEngine.sfxPop();
+  if (mode === "learn") {
+    document.querySelectorAll(".pic").forEach(function (p) { p.classList.remove("sel"); });
+    if (el) el.classList.add("sel");
+    AudioEngine.play("a_"+id);
+    return;
+  }
+  if (id === target.id) {
+    locked = true; if (el) el.classList.add("good");
+    AudioEngine.sfxWin(); Confetti.burst(); addStar();
+    AudioEngine.playSeq(["a_"+id, praise()]);
+    setTimeout(function () { nextLets(true); }, 2600);
+  } else {
+    if (el) { el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); }
+    AudioEngine.sfxOops(); AudioEngine.play("oops");
+  }
+}
+
+function renderDirs(speak) {
+  const quiz = mode === "quiz";
+  replayFn = function () { AudioEngine.play(quiz && target ? target.audio : "dir_intro"); };
+  let html = bar("一直往前走", false) +
+    '<div class="modebar"><button class="'+(mode==="learn"?"on":"")+'" onclick="setDir(\'learn\')">👆 点箭头听</button><button class="'+(quiz?"on":"")+'" onclick="setDir(\'quiz\')">👂 听方向点</button></div>' +
+    '<div class="prompt">'+(quiz && target ? target.en : "Go straight on. Go left. Go right.")+'</div>' +
+    '<div class="dirs">';
+  DIRS.forEach(function (d) {
+    html += '<button class="dir" data-id="'+d.id+'" onclick="tapDir(\''+d.id+'\')"><span class="ar">'+d.arrow+'</span>'+d.en+'</button>';
+  });
+  html += '</div>';
+  app.innerHTML = html;
+  if (speak) { if (quiz) nextDir(true); else AudioEngine.play("dir_intro"); }
+}
+function setDir(m) { AudioEngine.sfxPop(); mode = m; locked = false; if (m==="quiz") nextDir(true); else { target=null; renderDirs(true); } }
+function nextDir(speak) {
+  locked = false;
+  target = DIRS[Math.floor(Math.random()*DIRS.length)];
+  renderDirs(false);
+  if (speak) AudioEngine.play(target.audio);
+}
+function tapDir(id) {
+  if (locked) return;
+  const d = DIRS.find(function (x) { return x.id === id; });
+  const el = document.querySelector('.dir[data-id="'+id+'"]');
+  AudioEngine.sfxPop();
+  if (mode === "learn") { AudioEngine.play(d.audio); return; }
+  if (id === target.id) {
+    locked = true; if (el) el.classList.add("good");
+    AudioEngine.sfxWin(); Confetti.burst(); addStar();
+    AudioEngine.playSeq([d.audio, praise()]);
+    setTimeout(function () { nextDir(true); }, 2400);
+  } else {
+    if (el) { el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); }
+    AudioEngine.sfxOops(); AudioEngine.play("oops");
+  }
+}
+
+const FISH = [
+  { id:"left", dir:"left", img:"fish_left", x:22, y:46, say:"go_left" },
+  { id:"pink", dir:"straight", img:"fish_pink", x:50, y:40, say:"go_straight" },
+  { id:"right", dir:"right", img:"fish_right", x:78, y:48, say:"go_right" }
+];
+let fishTarget = FISH[1];
+let boatPos = { x:56, y:78 };
+function startFish(speak) {
+  fishTarget = FISH[Math.floor(Math.random()*FISH.length)];
+  boatPos = { x:56, y:78 };
+  locked = false;
+  replayFn = function () { AudioEngine.playSeq(["fish_intro", fishTarget.say]); };
+  app.innerHTML = bar("怎么拿到小鱼？", false) +
+    '<div class="prompt" id="prompt">How to get the fish? ' + DIRS.find(function(d){return d.id===fishTarget.dir;}).en + '</div>' +
+    '<div class="riverwrap" id="river">' +
+      '<img class="bg" src="./img/river_clean.jpg" alt="river">' +
+      FISH.map(function (f) { return '<img class="sprite fish" id="fish-'+f.id+'" src="./img/'+f.img+'.png" style="left:'+f.x+'%;top:'+f.y+'%" alt="">'; }).join("") +
+      '<img class="sprite boat" id="boat" src="./img/boat.png" style="left:'+boatPos.x+'%;top:'+boatPos.y+'%" alt="boat">' +
+    '</div>' +
+    '<div class="dirs">' +
+      DIRS.map(function (d) { return '<button class="dir" data-id="'+d.id+'" onclick="steer(\''+d.id+'\')"><span class="ar">'+d.arrow+'</span>'+d.en+'</button>'; }).join("") +
+    '</div>';
+  if (speak) AudioEngine.playSeq(["fish_intro", fishTarget.say]);
+}
+function steer(id) {
+  if (locked) return;
+  AudioEngine.sfxPop();
+  if (id !== fishTarget.dir) {
+    const el = document.querySelector('.dir[data-id="'+id+'"]');
+    if (el) { el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); }
+    AudioEngine.sfxOops();
+    AudioEngine.playSeq(["oops", fishTarget.say]);
+    return;
+  }
+  locked = true;
+  const boat = document.getElementById("boat");
+  boat.style.left = fishTarget.x + "%";
+  boat.style.top = (fishTarget.y + 8) + "%";
+  const fish = document.getElementById("fish-" + fishTarget.id);
+  if (fish) fish.classList.add("got");
+  AudioEngine.sfxWin(); Confetti.burst(); addStar();
+  AudioEngine.playSeq([fishTarget.say, "got_fish", praise()]);
+  setTimeout(function () { startFish(true); }, 3400);
+}
+
+renderHome();
+</script>
+</body>
+</html>

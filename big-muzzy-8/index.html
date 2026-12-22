@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>Big Muzzy 8 · 他被请求做什么？</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
+    background: linear-gradient(180deg, #8ed8ff 0%, #e8f8ff 42%, #fff6d8 100%);
+    color: #234; min-height: 100vh;
+  }
+  button { font-family: inherit; border: 0; cursor: pointer; }
+  #app { max-width: 720px; margin: 0 auto; padding: 12px 12px 28px; }
+  .topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .topbar-title { flex: 1; text-align: center; font-weight: 800; font-size: 18px; color: #1d4e89; }
+  .btn { border-radius: 18px; font-weight: 800; box-shadow: 0 4px 0 rgba(0,0,0,.12); }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+  .backlink, .btn-back {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; padding: 8px 12px; background: #fff; color: #1d4e89;
+    text-decoration: none; border-radius: 16px; font-weight: 800; font-size: 16px;
+    box-shadow: 0 3px 0 rgba(0,0,0,.1);
+  }
+  .replay {
+    min-height: 48px; padding: 8px 12px; background: #ffd147; color: #6a4b00;
+    border-radius: 16px; font-weight: 800; font-size: 16px; box-shadow: 0 3px 0 #e0b22a;
+  }
+  .star-pill { background: #fff; border-radius: 999px; padding: 8px 12px; font-weight: 800; box-shadow: 0 3px 0 rgba(0,0,0,.08); }
+  .banner {
+    background: #fff; border-radius: 24px; padding: 14px; display: flex; gap: 12px; align-items: center;
+    box-shadow: 0 8px 0 rgba(40,120,180,.12); margin-bottom: 14px;
+  }
+  .banner img { width: 92px; height: 120px; object-fit: contain; }
+  .banner h1 { margin: 0 0 4px; font-size: 26px; color: #1b6ca8; }
+  .banner p { margin: 0; color: #4d6b86; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .card {
+    background: #fff; border-radius: 24px; padding: 12px; display: flex; gap: 12px; align-items: center;
+    box-shadow: 0 7px 0 rgba(30,90,140,.12); text-align: left; width: 100%;
+  }
+  .card img { width: 108px; height: 88px; object-fit: contain; border-radius: 16px; background: #f4fbff; }
+  .card h3 { margin: 0; font-size: 22px; color: #184e77; }
+  .card .sub { color: #5b7890; margin-top: 4px; font-size: 15px; }
+  .prompt {
+    background: #fff; border-radius: 20px; padding: 12px 14px; text-align: center;
+    font-size: 22px; font-weight: 800; color: #1b6ca8; margin-bottom: 12px;
+    box-shadow: 0 5px 0 rgba(30,90,140,.1); min-height: 58px;
+  }
+  .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pic {
+    background: #fff; border-radius: 22px; padding: 8px; min-height: 150px;
+    box-shadow: 0 6px 0 rgba(30,90,140,.12); position: relative;
+  }
+  .pic img { width: 100%; height: 132px; object-fit: contain; display: block; }
+  .pic .cap { text-align: center; font-weight: 800; font-size: 16px; color: #245; min-height: 22px; }
+  .pic.good { outline: 6px solid #4cd97b; animation: pop .45s ease; }
+  .pic.bad { animation: shake .4s ease; outline: 5px solid #ff8a8a; }
+  .pic.sel { outline: 6px solid #4aa8ff; }
+  @keyframes pop { 0%{transform:scale(1)} 40%{transform:scale(1.06)} 100%{transform:scale(1)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .bigbtn {
+    min-height: 72px; min-width: 140px; padding: 12px 18px; border-radius: 22px;
+    font-size: 22px; font-weight: 900; color: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.15);
+  }
+  .green { background: #3ecf7a; }
+  .pink { background: #ff7aa8; }
+  .blue { background: #4aa8ff; }
+  .orange { background: #ff9f43; }
+  .purple { background: #9b7bff; }
+  .modebar { display: flex; gap: 8px; margin-bottom: 10px; }
+  .modebar button { flex: 1; min-height: 52px; border-radius: 16px; font-weight: 800; font-size: 16px; background: #fff; color: #1d4e89; box-shadow: 0 4px 0 rgba(0,0,0,.08); }
+  .modebar button.on { background: #4aa8ff; color: #fff; }
+  .offer { text-align: center; background: #fff; border-radius: 24px; padding: 10px; box-shadow: 0 6px 0 rgba(30,90,140,.1); }
+  .offer img { width: min(78vw, 340px); height: 210px; object-fit: contain; }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: #234; color: #fff; padding: 10px 16px; border-radius: 999px; font-weight: 800;
+    opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 5;
+  }
+  .toast.show { opacity: .92; }
+  canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 9; }
+  .rooms .pic img { height: 150px; }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+<script>
+const app = document.getElementById("app");
+const starsEl = { n: 0 };
+
+const AudioEngine = (function () {
+  const el = new Audio();
+  el.preload = "auto";
+  let token = 0;
+  let ctx = null;
+  let unlocked = false;
+  function ensureCtx() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === "suspended") ctx.resume().catch(function () {});
+  }
+  function unlock() {
+    ensureCtx();
+    if (unlocked) return;
+    unlocked = true;
+    try {
+      el.src = "./audio/great_1.mp3";
+      el.volume = 0.01;
+      const p = el.play();
+      if (p) p.then(function () { el.pause(); el.currentTime = 0; el.volume = 1; }).catch(function () { el.volume = 1; });
+    } catch (e) {}
+  }
+  function stop() {
+    token++;
+    try { el.pause(); el.currentTime = 0; } catch (e) {}
+  }
+  function playOne(key, my) {
+    return new Promise(function (resolve) {
+      if (my !== token) return resolve();
+      el.volume = 1;
+      el.onended = function () { resolve(); };
+      el.onerror = function () { resolve(); };
+      el.src = "./audio/" + key + ".mp3";
+      const p = el.play();
+      if (p) p.catch(function () { resolve(); });
+    });
+  }
+  async function playSeq(keys) {
+    stop();
+    const my = ++token;
+    for (let i = 0; i < keys.length; i++) {
+      if (my !== token) break;
+      await playOne(keys[i], my);
+      if (my !== token) break;
+      await new Promise(function (r) { setTimeout(r, 140); });
+    }
+  }
+  function tone(freq, dur, type, vol, delay) {
+    ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(vol || 0.14, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + dur);
+  }
+  return {
+    unlock: unlock, stop: stop,
+    play: function (key) { return playSeq([key]); },
+    playSeq: playSeq,
+    sfxPop: function () { tone(560, 0.09, "sine", 0.12, 0); },
+    sfxWin: function () { tone(523, 0.14, "triangle", 0.16, 0); tone(659, 0.14, "triangle", 0.16, 0.1); tone(784, 0.16, "triangle", 0.16, 0.2); tone(1046, 0.28, "triangle", 0.18, 0.32); },
+    sfxOops: function () { tone(280, 0.14, "sine", 0.14, 0); tone(210, 0.2, "sine", 0.14, 0.12); }
+  };
+})();
+
+document.addEventListener("pointerdown", function () { AudioEngine.unlock(); }, { once: false });
+
+const Confetti = (function () {
+  const c = document.getElementById("confetti");
+  const ctx = c.getContext("2d");
+  let parts = [], anim = null;
+  function resize() { c.width = innerWidth; c.height = innerHeight; }
+  addEventListener("resize", resize); resize();
+  function burst() {
+    const colors = ["#ff5c8a", "#ffd147", "#4cd97b", "#4aa8ff", "#9b7bff", "#ff9c47"];
+    for (let i = 0; i < 60; i++) parts.push({ x: c.width * (0.2 + Math.random() * 0.6), y: c.height * 0.32, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 11 - 3, size: 7 + Math.random() * 7, color: colors[i % colors.length], rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 0.25, life: 1 });
+    if (!anim) loop();
+  }
+  function loop() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    parts = parts.filter(function (p) { return p.life > 0; });
+    parts.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vrot; p.life -= 0.015;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6); ctx.restore();
+    });
+    if (parts.length) anim = requestAnimationFrame(loop); else { anim = null; ctx.clearRect(0, 0, c.width, c.height); }
+  }
+  return { burst: burst };
+})();
+
+const PRAISE = ["great_1", "great_2", "great_3", "great_4"];
+function praise() { return PRAISE[Math.floor(Math.random() * PRAISE.length)]; }
+function shuffle(a) { return a.slice().sort(function () { return Math.random() - 0.5; }); }
+function addStar() { starsEl.n++; const el = document.getElementById("star-count"); if (el) el.textContent = starsEl.n; }
+
+let replayFn = function () { AudioEngine.play("welcome"); };
+let screen = "home";
+let mode = "learn";
+let locked = false;
+let target = null;
+let order = [];
+
+const ACTS = [
+  { id: "take_box", img: "take_box", who: "he", en: "He's asked to take this box." },
+  { id: "get_plates", img: "get_plates", who: "she", en: "She's asked to get some plates." },
+  { id: "read_book", img: "read_book", who: "he", en: "He's asked to read the book." },
+  { id: "go_kitchen", img: "go_kitchen", who: "he", en: "He's asked to go to the kitchen." },
+  { id: "put_roses", img: "put_roses", who: "he", en: "He's asked to put some roses on the cake." },
+  { id: "do_work", img: "do_work", who: "he", en: "He's asked to do some work." }
+];
+const FOODS = [
+  { id: "cakes", img: "cakes", en: "Would you like some cakes?" },
+  { id: "clocks", img: "clocks", en: "Would you like some clocks?" },
+  { id: "plums", img: "plums", en: "Would you like some plums?" },
+  { id: "cheese", img: "cheese", en: "Would you like some cheese?" }
+];
+const ROOMS = [
+  { id: "garden", img: "garden", en: "We look in the garden." },
+  { id: "bedroom", img: "bedroom", en: "We look in the bedroom." },
+  { id: "kitchen", img: "kitchen", en: "We look in the kitchen." }
+];
+
+function bar(title, home) {
+  if (home) {
+    return '<div class="topbar"><a class="backlink" href="../">🏠 乐园</a><div class="topbar-title">' + title + '</div><button class="replay" onclick="replayNow()">🔊 再听一遍</button></div>';
+  }
+  return '<div class="topbar"><button class="btn-back" onclick="goHome()">⬅ 返回</button><div class="topbar-title">' + title + '</div><button class="replay" onclick="replayNow()">🔊 再听一遍</button></div><div style="text-align:right;margin:-4px 0 8px"><span class="star-pill">⭐ <span id="star-count">' + starsEl.n + '</span></span></div>';
+}
+function replayNow() { AudioEngine.unlock(); AudioEngine.sfxPop(); replayFn(); }
+function goHome() { AudioEngine.sfxPop(); AudioEngine.stop(); screen = "home"; locked = false; renderHome(false); }
+
+function renderHome(play) {
+  screen = "home";
+  replayFn = function () { AudioEngine.play("welcome"); };
+  app.innerHTML = bar("Big Muzzy 8", true) +
+    '<div class="banner"><img src="./img/princess.jpg" alt=""><div><h1>他被请求做什么？</h1><p>听一听，点一点，说一说！</p></div></div>' +
+    '<div class="grid">' +
+    '<button class="card" onclick="openGame(\'acts\')"><img src="./img/take_box.jpg" alt=""><div><h3>🎡 被请求做什么</h3><div class="sub">What is he / she asked to do?</div></div></button>' +
+    '<button class="card" onclick="openGame(\'food\')"><img src="./img/cakes.jpg" alt=""><div><h3>🍰 你想要一些…吗？</h3><div class="sub">Would you like some...? Yes, please!</div></div></button>' +
+    '<button class="card" onclick="openGame(\'rooms\')"><img src="./img/garden.jpg" alt=""><div><h3>👀 我们看看哪里</h3><div class="sub">We look in the garden, bedroom, kitchen</div></div></button>' +
+    '</div>';
+  if (play) setTimeout(function () { AudioEngine.play("welcome"); }, 200);
+}
+
+function openGame(id) {
+  AudioEngine.unlock(); AudioEngine.sfxPop(); AudioEngine.stop();
+  screen = id; locked = false; mode = "learn";
+  if (id === "acts") { renderActs(true); }
+  if (id === "food") { nextFood(true); }
+  if (id === "rooms") { renderRooms(true); }
+}
+
+function renderActs(speak) {
+  const quiz = mode === "quiz";
+  replayFn = function () {
+    if (mode === "quiz" && target) AudioEngine.playSeq([target.who === "she" ? "q_asked_she" : "q_asked_he", "a_"+target.id]);
+    else AudioEngine.play("q_asked_he");
+  };
+  let html = bar("被请求做什么", false) +
+    '<div class="modebar"><button class="' + (mode === "learn" ? "on" : "") + '" onclick="setActMode(\'learn\')">👆 点图听句子</button><button class="' + (quiz ? "on" : "") + '" onclick="setActMode(\'quiz\')">👂 听音找图</button></div>' +
+    '<div class="prompt" id="prompt">' + (quiz ? (target ? (target.who === "she" ? "What is she asked to do?" : "What is he asked to do?") : "Listen!") : "What is he / she asked to do?") + '</div>' +
+    '<div class="pics">';
+  ACTS.forEach(function (it) {
+    html += '<button class="pic" data-id="' + it.id + '" onclick="tapAct(\'' + it.id + '\')"><img src="./img/' + it.img + '.jpg" alt=""><div class="cap">' + it.en + '</div></button>';
+  });
+  html += '</div>';
+  app.innerHTML = html;
+  if (speak) {
+    if (quiz) nextActQuiz(true);
+    else AudioEngine.playSeq(["q_asked_he", "tap_card"]);
+  }
+}
+function setActMode(m) {
+  AudioEngine.sfxPop(); mode = m; locked = false;
+  if (m === "quiz") nextActQuiz(true); else renderActs(true);
+}
+function nextActQuiz(speak) {
+  locked = false;
+  target = ACTS[Math.floor(Math.random() * ACTS.length)];
+  renderActs(false);
+  if (speak) AudioEngine.playSeq([target.who === "she" ? "q_asked_she" : "q_asked_he", "a_"+target.id]);
+}
+function tapAct(id) {
+  if (locked) return;
+  const it = ACTS.find(function (x) { return x.id === id; });
+  const el = document.querySelector('.pic[data-id="' + id + '"]');
+  AudioEngine.sfxPop();
+  if (mode === "learn") {
+    document.querySelectorAll(".pic").forEach(function (p) { p.classList.remove("sel"); });
+    if (el) el.classList.add("sel");
+    const q = it.who === "she" ? "q_asked_she" : "q_asked_he";
+    AudioEngine.playSeq([q, "a_" + it.id]);
+    return;
+  }
+  if (id === target.id) {
+    locked = true;
+    if (el) el.classList.add("good");
+    AudioEngine.sfxWin(); Confetti.burst(); addStar();
+    AudioEngine.playSeq(["a_" + it.id, praise()]);
+    setTimeout(function () { nextActQuiz(true); }, 2800);
+  } else {
+    if (el) { el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); }
+    AudioEngine.sfxOops();
+    AudioEngine.play("oops");
+  }
+}
+
+let food = FOODS[0];
+function nextFood(speak) {
+  food = FOODS[Math.floor(Math.random() * FOODS.length)];
+  replayFn = function () { AudioEngine.play("would_" + food.id); };
+  app.innerHTML = bar("你想要一些…吗？", false) +
+    '<div class="prompt" id="prompt">' + food.en + '</div>' +
+    '<div class="offer"><img src="./img/' + food.img + '.jpg" alt=""></div>' +
+    '<div class="row">' +
+    '<button class="bigbtn green" onclick="answerFood(true)">😊 Yes, please.</button>' +
+    '<button class="bigbtn pink" onclick="answerFood(false)">🙅 No, thank you.</button>' +
+    '</div>' +
+    '<div class="row"><button class="bigbtn blue" onclick="nextFood(true)">➡️ 下一个</button></div>';
+  if (speak) AudioEngine.play("would_" + food.id);
+}
+function answerFood(yes) {
+  AudioEngine.sfxPop();
+  AudioEngine.sfxWin(); Confetti.burst(); addStar();
+  AudioEngine.playSeq([yes ? "yes_please" : "no_thank", praise()]);
+}
+
+function renderRooms(speak) {
+  const quiz = mode === "quiz";
+  replayFn = function () {
+    if (mode === "quiz" && target) AudioEngine.play("look_" + target.id);
+    else AudioEngine.play("look_intro");
+  };
+  let html = bar("我们看看哪里", false) +
+    '<div class="modebar"><button class="' + (mode === "learn" ? "on" : "") + '" onclick="setRoomMode(\'learn\')">👆 点图听句子</button><button class="' + (quiz ? "on" : "") + '" onclick="setRoomMode(\'quiz\')">👂 听音找地方</button></div>' +
+    '<div class="prompt">' + (quiz && target ? target.en : "Where do we look?") + '</div><div class="pics rooms">';
+  ROOMS.forEach(function (it) {
+    html += '<button class="pic" data-id="' + it.id + '" onclick="tapRoom(\'' + it.id + '\')"><img src="./img/' + it.img + '.jpg" alt=""><div class="cap">' + it.en + '</div></button>';
+  });
+  html += '</div>';
+  app.innerHTML = html;
+  if (speak) {
+    if (quiz) nextRoomQuiz(true);
+    else AudioEngine.play("look_intro");
+  }
+}
+function setRoomMode(m) { AudioEngine.sfxPop(); mode = m; locked = false; if (m === "quiz") nextRoomQuiz(true); else { target = null; renderRooms(true); } }
+function nextRoomQuiz(speak) {
+  locked = false;
+  target = ROOMS[Math.floor(Math.random() * ROOMS.length)];
+  renderRooms(false);
+  if (speak) AudioEngine.play("look_" + target.id);
+}
+function tapRoom(id) {
+  if (locked) return;
+  const it = ROOMS.find(function (x) { return x.id === id; });
+  const el = document.querySelector('.pic[data-id="' + id + '"]');
+  AudioEngine.sfxPop();
+  if (mode === "learn") {
+    AudioEngine.playSeq(["where_look", "look_" + id]);
+    if (el) el.classList.add("sel");
+    return;
+  }
+  if (id === target.id) {
+    locked = true;
+    if (el) el.classList.add("good");
+    AudioEngine.sfxWin(); Confetti.burst(); addStar();
+    AudioEngine.playSeq(["look_" + id, praise()]);
+    setTimeout(function () { nextRoomQuiz(true); }, 2600);
+  } else {
+    if (el) { el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); }
+    AudioEngine.sfxOops(); AudioEngine.play("oops");
+  }
+}
+
+renderHome(false);
+</script>
+</body>
+</html>

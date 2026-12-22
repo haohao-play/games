@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Big Muzzy 5 · 季节与运动</title>
+<style>
+  :root {
+    --ink: #243447; --muted: #5c7089;
+    --blue: #4aa8ff; --blue-dark: #2278cc;
+    --green: #4cd97b; --green-dark: #28a752;
+    --yellow: #ffd147; --yellow-dark: #e0a300;
+    --pink: #ff7eb3; --pink-dark: #d94b86;
+    --purple: #9b7bff; --purple-dark: #6f4ce0;
+    --orange: #ff9c47; --orange-dark: #d9721a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    font-family: "Fredoka", "Nunito", "Comic Sans MS", "PingFang SC", "Helvetica Neue", system-ui, sans-serif;
+    background: linear-gradient(180deg, #dff1ff 0%, #f6fbff 55%, #e8faef 100%);
+    color: var(--ink); overflow-x: hidden;
+  }
+  body { display: flex; flex-direction: column; align-items: center; }
+  img { -webkit-user-drag: none; }
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+  #splash {
+    position: fixed; inset: 0; z-index: 5000;
+    background: linear-gradient(160deg, #6ec3ff 0%, #9ee6ff 48%, #c9f7c9 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  #splash.hidden { opacity: 0; pointer-events: none; transform: scale(1.06); }
+  .splash-hero { font-size: 110px; line-height: 1; filter: drop-shadow(0 12px 18px rgba(0,0,0,0.18)); animation: floaty 2.6s ease-in-out infinite; }
+  .splash-hero img { width: 170px; height: 170px; object-fit: contain; }
+  @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  .splash-title { font-size: clamp(2rem, 7vw, 3.2rem); font-weight: 900; color: #fff; text-shadow: 0 5px 0 #2677c7, 0 10px 20px rgba(0,0,0,0.15); margin: 14px 0 6px; }
+  .splash-sub { font-size: 1.15rem; font-weight: 700; color: #194d7a; margin-bottom: 28px; }
+
+  .btn {
+    border: none; cursor: pointer; font-family: inherit; font-weight: 800; border-radius: 999px;
+    padding: 14px 28px; font-size: 1.2rem; color: #fff; background: var(--blue);
+    box-shadow: 0 6px 0 var(--blue-dark), 0 10px 18px rgba(0,0,0,0.12);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+  }
+  .btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--blue-dark); }
+  .btn-green { background: var(--green); box-shadow: 0 6px 0 var(--green-dark), 0 10px 18px rgba(0,0,0,0.12); }
+  .btn-green:active { box-shadow: 0 1px 0 var(--green-dark); }
+  .btn-orange { background: var(--orange); box-shadow: 0 6px 0 var(--orange-dark), 0 10px 18px rgba(0,0,0,0.12); }
+  .btn-orange:active { box-shadow: 0 1px 0 var(--orange-dark); }
+  .btn-pink { background: var(--pink); box-shadow: 0 6px 0 var(--pink-dark), 0 10px 18px rgba(0,0,0,0.12); }
+  .btn-sm { padding: 10px 16px; font-size: 1.05rem; min-height: 48px; box-shadow: 0 4px 0 var(--orange-dark); }
+  .btn-lg { padding: 18px 46px; font-size: 1.55rem; }
+
+  #app { width: 100%; max-width: 860px; padding: 12px 12px 36px; display: flex; flex-direction: column; gap: 14px; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    background: rgba(255,255,255,0.94); padding: 10px 12px; border-radius: 22px;
+    box-shadow: 0 6px 18px rgba(36, 98, 160, 0.1);
+  }
+  .topbar-title { font-size: 1.1rem; font-weight: 900; color: #1f5c99; flex: 1; text-align: center; min-width: 120px; }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .star-pill {
+    background: #fff4cc; border: 3px solid #ffd147; color: #8c5a00;
+    border-radius: 999px; padding: 6px 12px; font-weight: 900; font-size: 1.1rem;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .replay-btn {
+    border: none; cursor: pointer; font-family: inherit; font-weight: 900; font-size: 1rem;
+    background: var(--yellow); color: #6b4500; border-radius: 999px; padding: 10px 14px; min-height: 48px;
+    box-shadow: 0 4px 0 var(--yellow-dark);
+  }
+  .replay-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--yellow-dark); }
+
+  .home-banner {
+    background: linear-gradient(135deg, #5eb8ff, #8cd8ff); border-radius: 26px; padding: 18px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #fff;
+    box-shadow: 0 8px 20px rgba(36, 98, 160, 0.18);
+  }
+  .home-banner h1 { margin: 0 0 4px; font-size: 1.6rem; font-weight: 900; }
+  .home-banner p { margin: 0; font-weight: 700; opacity: 0.95; }
+  .game-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .game-card {
+    background: #fff; border-radius: 26px; padding: 16px 12px; text-align: center; cursor: pointer;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.08), 0 12px 22px rgba(36, 98, 160, 0.1);
+    display: flex; flex-direction: column; align-items: center; transition: transform 0.1s;
+  }
+  .game-card:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(0,0,0,0.08); }
+  .game-card .icon { font-size: 64px; line-height: 1.1; }
+  .game-card img { width: 100px; height: 100px; object-fit: contain; }
+  .game-card .badge { color: #fff; border-radius: 999px; padding: 3px 12px; font-weight: 900; font-size: 0.85rem; margin: 6px 0 2px; }
+  .game-card h3 { margin: 4px 0; font-size: 1.25rem; font-weight: 900; }
+  .game-card .sub { font-size: 0.95rem; color: var(--muted); font-weight: 700; }
+
+  .mode-bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .tab-btn {
+    border: 3px solid #cfe6ff; background: #fff; color: #366999; cursor: pointer; font-family: inherit;
+    font-weight: 900; font-size: 1.05rem; border-radius: 999px; padding: 10px 18px; min-height: 50px;
+  }
+  .tab-btn.active { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
+
+  .prompt-box {
+    background: #fff; border: 4px solid #bfe0ff; border-radius: 24px; padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .prompt-text { font-size: 1.25rem; font-weight: 900; color: #1f5c99; flex: 1; text-align: center; }
+  .speak-btn {
+    flex-shrink: 0; width: 62px; height: 62px; border-radius: 50%; border: none; cursor: pointer; font-size: 1.8rem;
+    background: var(--yellow); box-shadow: 0 5px 0 var(--yellow-dark); display: flex; align-items: center; justify-content: center;
+  }
+  .speak-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--yellow-dark); }
+
+  .stage {
+    background: #fff; border-radius: 28px; padding: 16px 12px; box-shadow: 0 10px 26px rgba(36, 98, 160, 0.1);
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .wheel-wrap { position: relative; width: min(330px, 82vw); height: min(330px, 82vw); display: flex; align-items: center; justify-content: center; }
+  .wheel-wrap.small { width: min(250px, 44vw); height: min(250px, 44vw); }
+  .wheel-pointer {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%); width: 0; height: 0; z-index: 10;
+    border-left: 18px solid transparent; border-right: 18px solid transparent; border-top: 32px solid #ff4d6d;
+    filter: drop-shadow(0 4px 4px rgba(0,0,0,0.2));
+  }
+  .wheel-svg {
+    width: 100%; height: 100%; border-radius: 50%;
+    box-shadow: 0 10px 24px rgba(30, 80, 140, 0.2), 0 0 0 8px #ffffff, 0 0 0 13px #6ec3ff;
+    transition: transform 3.2s cubic-bezier(0.15, 0.85, 0.18, 1);
+  }
+  .wheel-center-btn {
+    position: absolute; width: 84px; height: 84px; border-radius: 50%; border: 5px solid #fff;
+    background: linear-gradient(180deg, #ff7096, #ff477e); color: #fff; font-weight: 900; font-size: 1.15rem; cursor: pointer;
+    box-shadow: 0 6px 0 #c92a5b, 0 10px 18px rgba(0,0,0,0.22); z-index: 8; font-family: inherit;
+  }
+  .wheel-center-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #c92a5b; }
+  .two-wheels { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; width: 100%; }
+  .wheel-col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .wheel-label { font-weight: 900; font-size: 1.1rem; color: #1f5c99; }
+
+  .showcase {
+    width: 100%; max-width: 540px; background: #f4faff; border: 3px dashed #7bc1ff; border-radius: 24px; padding: 14px;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; min-height: 120px;
+  }
+  .showcase img { width: 120px; height: 120px; object-fit: contain; cursor: pointer; }
+  .showcase-info { display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
+  .word-chip {
+    background: #fff; border: 3px solid #ffd147; border-radius: 18px; padding: 8px 18px; font-size: 1.5rem; font-weight: 900; color: #b56500;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 0 #f2c037;
+  }
+  .sent-chip {
+    background: #e9f6ff; border: 3px solid #69bcff; border-radius: 18px; padding: 10px 18px; font-size: 1.3rem; font-weight: 900; color: #195b9c;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 0 #4aa8ff; text-align: center;
+  }
+  .word-chip:active, .sent-chip:active { transform: translateY(3px); }
+
+  .choices-grid { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; max-width: 600px; }
+  .choices-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .choices-grid.cols-4 { grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 760px; }
+  .choice-card {
+    background: #fff; border: 4px solid #dceeff; border-radius: 24px; padding: 12px 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    cursor: pointer; box-shadow: 0 6px 0 #cfe3f7; transition: transform 0.14s, border-color 0.15s, background 0.15s;
+    min-height: 130px;
+  }
+  .choice-card:active { transform: translateY(4px); box-shadow: 0 2px 0 #cfe3f7; }
+  .choice-card img { width: 110px; height: 110px; object-fit: contain; pointer-events: none; max-width: 100%; }
+  .choice-card .lbl { font-size: 1.2rem; font-weight: 900; color: var(--ink); text-align: center; }
+  .choice-card.correct { border-color: #36cc6b; background: #e8fff0; box-shadow: 0 6px 0 #28a752; animation: popWin 0.45s ease; }
+  .choice-card.wrong { border-color: #ffb3b3; background: #fff4f4; animation: wiggle 0.35s ease; }
+  .choice-card.done { opacity: 0.55; }
+  @keyframes popWin { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  @keyframes wiggle { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  .bounce { animation: bounce 0.8s ease infinite; }
+
+  .feedback { min-height: 44px; font-size: 1.5rem; font-weight: 900; text-align: center; opacity: 0; transition: opacity 0.2s; }
+  .feedback.show { opacity: 1; }
+  .feedback.good { color: #1f9d4d; }
+  .feedback.bad { color: #e07b00; }
+  .big-q { font-size: 1.6rem; font-weight: 900; color: #195b9c; text-align: center; }
+  .progress { font-weight: 900; color: var(--muted); font-size: 1rem; }
+
+  @media (max-width: 420px) {
+    .choice-card img { width: 92px; height: 92px; }
+    .choices-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
+    .topbar-title { font-size: 1rem; }
+  }
+
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="splash">
+  <div class="splash-hero"><img src="./img/queen.jpg" alt=""></div>
+  <div class="splash-title">Big Muzzy 5</div>
+  <div class="splash-sub">What season? · On ___, I do ___.</div>
+  <button class="btn btn-green btn-lg" onclick="startWorld()">▶ 开始玩 Start!</button>
+</div>
+<div id="app"></div>
+<script>
+/* ================= AUDIO & SFX ENGINE ================= */
+const AudioEngine = (function () {
+  const el = new Audio();
+  el.preload = "auto";
+  el.setAttribute("playsinline", "");
+  let playToken = 0;
+  let ctx = null;
+  let unlocked = false;
+  let lastKeys = [];
+  const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+
+  function ensureCtx() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === "suspended") ctx.resume().catch(function () {});
+  }
+
+  function unlock() {
+    ensureCtx();
+    if (unlocked) return;
+    try {
+      el.src = SILENT;
+      const p = el.play();
+      if (p) p.then(function () { unlocked = true; }).catch(function () {});
+      else unlocked = true;
+    } catch (e) {}
+  }
+  document.addEventListener("touchstart", function () { unlock(); }, { passive: true });
+  document.addEventListener("pointerdown", function () { unlock(); }, { passive: true });
+
+  function stop() {
+    playToken++;
+    try { el.pause(); } catch (e) {}
+  }
+
+  function playOne(key, token) {
+    return new Promise(function (resolve) {
+      if (token !== playToken) return resolve();
+      el.volume = 1;
+      let done = false;
+      const fin = function () { if (!done) { done = true; resolve(); } };
+      el.onended = fin;
+      el.onerror = fin;
+      el.src = "./audio/" + key + ".mp3";
+      const p = el.play();
+      if (p) p.catch(function () { fin(); });
+    });
+  }
+
+  async function playSeq(keys, remember) {
+    keys = keys.filter(Boolean);
+    if (remember !== false) lastKeys = keys.slice();
+    stop();
+    const token = ++playToken;
+    for (let i = 0; i < keys.length; i++) {
+      if (token !== playToken) break;
+      await playOne(keys[i], token);
+      if (token !== playToken) break;
+      await new Promise(function (r) { setTimeout(r, 140); });
+    }
+  }
+
+  function tone(freq, dur, type, vol, delay) {
+    ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(vol || 0.14, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + dur);
+  }
+
+  return {
+    unlock: unlock,
+    stop: stop,
+    play: function (key) { return playSeq([key]); },
+    playSeq: playSeq,
+    replay: function () { if (lastKeys.length) playSeq(lastKeys, false); },
+    setLast: function (keys) { lastKeys = keys.slice(); },
+    sfxPop: function () { tone(560, 0.09, "sine", 0.12, 0); },
+    sfxTick: function () { tone(780, 0.035, "triangle", 0.08, 0); },
+    sfxWin: function () {
+      tone(523.25, 0.14, "triangle", 0.16, 0);
+      tone(659.25, 0.14, "triangle", 0.16, 0.09);
+      tone(783.99, 0.14, "triangle", 0.16, 0.18);
+      tone(1046.5, 0.28, "triangle", 0.18, 0.27);
+    },
+    sfxOops: function () {
+      tone(280, 0.14, "sine", 0.14, 0);
+      tone(210, 0.2, "sine", 0.14, 0.12);
+    }
+  };
+})();
+
+/* ================= CONFETTI ================= */
+const Confetti = (function () {
+  const c = document.getElementById("confetti");
+  const ctx = c.getContext("2d");
+  let parts = [];
+  let anim = null;
+  function resize() { c.width = window.innerWidth; c.height = window.innerHeight; }
+  window.addEventListener("resize", resize); resize();
+  function burst() {
+    const colors = ["#ff5c8a", "#ffd147", "#4cd97b", "#4aa8ff", "#9b7bff", "#ff9c47"];
+    for (let i = 0; i < 65; i++) {
+      parts.push({
+        x: c.width * (0.2 + Math.random() * 0.6), y: c.height * 0.35,
+        vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 11 - 3,
+        size: 7 + Math.random() * 7, color: colors[i % colors.length],
+        rot: Math.random() * 6.28, vrot: (Math.random() - 0.5) * 0.25, life: 1
+      });
+    }
+    if (!anim) loop();
+  }
+  function loop() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    parts = parts.filter(function (p) { return p.life > 0; });
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vrot; p.life -= 0.015;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      ctx.restore();
+    }
+    if (parts.length) anim = requestAnimationFrame(loop);
+    else { anim = null; ctx.clearRect(0, 0, c.width, c.height); }
+  }
+  return { burst: burst };
+})();
+
+/* ================= HELPERS ================= */
+const PRAISE = ["praise_1", "praise_2", "praise_3", "praise_4", "praise_5"];
+function randPraise() { return PRAISE[Math.floor(Math.random() * PRAISE.length)]; }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+const app = document.getElementById("app");
+const state = { screen: "home", stars: 0, locked: false, spinning: false, wheelDeg: {}, timers: [] };
+
+function later(fn, ms) { const t = setTimeout(fn, ms); state.timers.push(t); return t; }
+function clearTimers() { state.timers.forEach(function (t) { clearTimeout(t); }); state.timers = []; }
+
+function startWorld() {
+  AudioEngine.unlock();
+  document.getElementById("splash").classList.add("hidden");
+  renderHome(true);
+}
+function addStar() {
+  state.stars++;
+  const el = document.getElementById("star-count");
+  if (el) el.textContent = state.stars;
+}
+function goHome() {
+  AudioEngine.sfxPop();
+  AudioEngine.stop();
+  clearTimers();
+  state.screen = "home";
+  state.locked = false;
+  state.spinning = false;
+  renderHome(false);
+}
+function topBarHTML(title) {
+  return '<div class="topbar">' +
+    '<button class="btn btn-sm btn-orange" onclick="goHome()">⬅ 返回</button>' +
+    '<div class="topbar-title">' + title + '</div>' +
+    '<div class="topbar-right"><div class="star-pill">⭐ <span id="star-count">' + state.stars + '</span></div>' +
+    '<button class="replay-btn" onclick="AudioEngine.replay()">🔊 再听一遍</button></div>' +
+    '</div>';
+}
+function homeBarHTML() {
+  return '<div class="topbar">' +
+    '<a class="btn btn-sm btn-orange" href="../">🏠 乐园</a>' +
+    '<div class="topbar-title">' + HOME_TITLE + '</div>' +
+    '<div class="topbar-right"><div class="star-pill">⭐ <span id="star-count">' + state.stars + '</span></div>' +
+    '<button class="replay-btn" onclick="AudioEngine.replay()">🔊 再听一遍</button></div>' +
+    '</div>';
+}
+function promptHTML(text, emoji) {
+  return '<div class="prompt-box"><div class="prompt-text">' + (emoji ? emoji + ' ' : '') + text + '</div>' +
+    '<button class="speak-btn" onclick="AudioEngine.replay()">🔊</button></div>';
+}
+function feedback(msg, kind) {
+  let el = document.getElementById("feedback");
+  if (!el) return;
+  el.textContent = msg;
+  el.className = "feedback show " + (kind || "");
+}
+function celebrate(el) {
+  AudioEngine.sfxWin(); Confetti.burst(); addStar();
+  if (el) el.classList.add("correct");
+}
+function oops(el) {
+  AudioEngine.sfxOops();
+  if (el) { el.classList.remove("wrong"); void el.offsetWidth; el.classList.add("wrong"); }
+}
+
+/* ================= WHEEL ================= */
+function buildWheelSVG(id, items, size) {
+  const n = items.length;
+  const cx = 160, cy = 160, r = 154;
+  const deg = state.wheelDeg[id] || 0;
+  let slices = "";
+  for (let i = 0; i < n; i++) {
+    const a0 = (i * 360 / n - 90) * Math.PI / 180;
+    const a1 = ((i + 1) * 360 / n - 90) * Math.PI / 180;
+    const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+    const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+    const mid = ((i + 0.5) * 360 / n - 90) * Math.PI / 180;
+    const large = (360 / n) > 180 ? 1 : 0;
+    const rotDeg = (i + 0.5) * 360 / n;
+    let inner = "";
+    if (items[i].img) {
+      const ix = cx + 98 * Math.cos(mid), iy = cy + 98 * Math.sin(mid);
+      const s = n > 5 ? 58 : 76;
+      inner = '<g transform="translate(' + ix + ',' + iy + ') rotate(' + rotDeg + ')">' +
+        '<image href="./img/' + items[i].img + '" x="' + (-s / 2) + '" y="' + (-s / 2) + '" width="' + s + '" height="' + s + '" preserveAspectRatio="xMidYMid meet" /></g>';
+    } else {
+      const ix = cx + 100 * Math.cos(mid), iy = cy + 100 * Math.sin(mid);
+      inner = '<g transform="translate(' + ix + ',' + iy + ') rotate(' + rotDeg + ')">' +
+        '<text x="0" y="6" text-anchor="middle" font-size="' + (n > 5 ? 22 : 28) + '" font-weight="900" fill="#243447" font-family="inherit">' + items[i].label + '</text></g>';
+    }
+    slices += '<path d="M ' + cx + ' ' + cy + ' L ' + x0 + ' ' + y0 + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x1 + ' ' + y1 + ' Z" fill="' + items[i].color + '" stroke="#ffffff" stroke-width="3" />' + inner;
+  }
+  return '<svg id="' + id + '" class="wheel-svg" viewBox="0 0 320 320" style="transform:rotate(' + deg + 'deg)">' + slices + '</svg>';
+}
+function spinWheel(id, items, onLand) {
+  if (state.spinning) return;
+  state.spinning = true;
+  AudioEngine.stop();
+  const pickI = Math.floor(Math.random() * items.length);
+  const sliceAngle = 360 / items.length;
+  const targetMod = (360 - (pickI + 0.5) * sliceAngle + 360) % 360;
+  const cur = state.wheelDeg[id] || 0;
+  const currentMod = ((cur % 360) + 360) % 360;
+  const delta = (targetMod - currentMod + 360) % 360;
+  state.wheelDeg[id] = cur + 360 * 4 + delta;
+  const svg = document.getElementById(id);
+  if (svg) svg.style.transform = "rotate(" + state.wheelDeg[id] + "deg)";
+  let ticks = 0;
+  const tickTimer = setInterval(function () { AudioEngine.sfxTick(); if (++ticks >= 14) clearInterval(tickTimer); }, 190);
+  later(function () {
+    state.spinning = false;
+    onLand(items[pickI], pickI);
+  }, 3250);
+}
+
+const HOME_TITLE = "Big Muzzy 5 · 季节与运动";
+const SEASONS = [
+  { id: "spring", label: "spring", img: "season_spring.jpg", color: "#c8f0b0" },
+  { id: "summer", label: "summer", img: "season_summer.jpg", color: "#ffe08a" },
+  { id: "autumn", label: "autumn", img: "season_autumn.jpg", color: "#ffc48a" },
+  { id: "winter", label: "winter", img: "season_winter.jpg", color: "#cfe6ff" }
+];
+const DAYS = [
+  { id: "monday", label: "Monday", color: "#ffd6e0" },
+  { id: "tuesday", label: "Tuesday", color: "#ffe3b3" },
+  { id: "wednesday", label: "Wednesday", color: "#fff3a8" },
+  { id: "thursday", label: "Thursday", color: "#d4f5c8" },
+  { id: "friday", label: "Friday", color: "#c9ecff" },
+  { id: "saturday", label: "Saturday", color: "#e2d6ff" },
+  { id: "sunday", label: "Sunday", color: "#ffd0ef" }
+];
+const SPORTS = [
+  { id: "swim", label: "go swimming", img: "sport_swim.jpg", color: "#bfe6ff" },
+  { id: "exercise", label: "do my exercises", img: "sport_exercise.jpg", color: "#ffe9b0" },
+  { id: "skate", label: "go roller-skating", img: "sport_skate.jpg", color: "#d9f7d0" },
+  { id: "basketball", label: "play basketball", img: "sport_basketball.jpg", color: "#ffd7c2" },
+  { id: "football", label: "play football", img: "sport_football.jpg", color: "#e4dcff" },
+  { id: "golf", label: "play golf", img: "sport_golf.jpg", color: "#c8f3ea" },
+  { id: "tennis", label: "play tennis", img: "sport_tennis.jpg", color: "#ffd2e8" }
+];
+const GAMES = [
+  { id: "seasons", icon: "🌸", img: "season_spring.jpg", badge: "05-1", color: "#4cd97b", title: "四季转转看", sub: "What season is this?" },
+  { id: "seasonquiz", icon: "🔎", img: "season_winter.jpg", badge: "05-1", color: "#4aa8ff", title: "听一听找季节", sub: "Listen and find!" },
+  { id: "days", icon: "📅", img: "queen.jpg", badge: "05-2", color: "#ff9c47", title: "星期点点乐", sub: "Monday to Sunday" },
+  { id: "wheels", icon: "🎡", img: "sport_swim.jpg", badge: "05-2", color: "#9b7bff", title: "双转盘：星期做运动", sub: "On ___, I ___" },
+  { id: "sportquiz", icon: "⚽", img: "sport_football.jpg", badge: "05-2", color: "#ff7eb3", title: "听一听找运动", sub: "Listen and find!" }
+];
+
+function renderHome(speak) {
+  let cards = "";
+  GAMES.forEach(function (g) {
+    cards += '<div class="game-card" onclick="openGame(\'' + g.id + '\')">' +
+      '<img src="./img/' + g.img + '" alt="">' +
+      '<div class="badge" style="background:' + g.color + '">' + g.badge + '</div>' +
+      '<h3>' + g.icon + ' ' + g.title + '</h3><div class="sub">' + g.sub + '</div></div>';
+  });
+  app.innerHTML = homeBarHTML() +
+    '<div class="home-banner"><div><h1>Big Muzzy Class 05</h1><p>What season? · On ___, I do ___.</p></div><div style="font-size:56px">🐻</div></div>' +
+    '<div class="game-grid">' + cards + '</div>';
+  if (speak) AudioEngine.play("welcome"); else AudioEngine.setLast(["welcome"]);
+}
+
+function openGame(id) {
+  AudioEngine.sfxPop(); AudioEngine.stop(); clearTimers();
+  state.screen = id; state.locked = false; state.spinning = false;
+  if (id === "seasons") renderSeasons();
+  else if (id === "seasonquiz") startQuiz("season");
+  else if (id === "days") renderDays();
+  else if (id === "wheels") renderWheels();
+  else if (id === "sportquiz") startQuiz("sport");
+}
+
+/* ---------- 1. Seasons: cards + wheel ---------- */
+let seasonMode = "cards";
+let seasonCur = null;
+function renderSeasons() {
+  let body = "";
+  if (seasonMode === "cards") {
+    let cards = "";
+    SEASONS.forEach(function (s) {
+      cards += '<div class="choice-card" id="sc-' + s.id + '" style="background:' + s.color + '" onclick="tapSeason(\'' + s.id + '\')">' +
+        '<img src="./img/' + s.img + '" alt=""><div class="lbl">' + s.label + '</div></div>';
+    });
+    body = '<div class="choices-grid">' + cards + '</div>' +
+      '<div class="showcase" id="season-show"><div class="showcase-info"><div class="big-q">What season is this?</div><div class="sent-chip">It\'s ___.</div></div></div>';
+  } else {
+    body = '<div class="wheel-wrap"><div class="wheel-pointer"></div>' + buildWheelSVG("wheel-season", SEASONS) +
+      '<button class="wheel-center-btn" onclick="spinSeason()">SPIN</button></div>' +
+      '<div class="showcase" id="season-show"><div class="showcase-info"><div class="big-q">Spin the wheel!</div></div></div>';
+  }
+  app.innerHTML = topBarHTML("🌸 四季转转看") +
+    '<div class="mode-bar"><button class="tab-btn ' + (seasonMode === "cards" ? "active" : "") + '" onclick="setSeasonMode(\'cards\')">🖼️ 点一点</button>' +
+    '<button class="tab-btn ' + (seasonMode === "wheel" ? "active" : "") + '" onclick="setSeasonMode(\'wheel\')">🎡 转盘</button></div>' +
+    promptHTML(seasonMode === "cards" ? "Tap a season! What season is this?" : "Spin the wheel! What season is this?", "🌈") +
+    '<div class="stage">' + body + '</div>';
+  AudioEngine.play(seasonMode === "cards" ? "inst_season_cards" : "inst_season_wheel");
+}
+function setSeasonMode(m) { AudioEngine.sfxPop(); clearTimers(); state.spinning = false; seasonMode = m; renderSeasons(); }
+function showSeason(s) {
+  const box = document.getElementById("season-show");
+  if (!box) return;
+  box.innerHTML = '<img src="./img/' + s.img + '" alt="" onclick="AudioEngine.playSeq([\'q_season\',\'s_season_' + s.id + '\'])">' +
+    '<div class="showcase-info"><div class="big-q" onclick="AudioEngine.play(\'q_season\')">What season is this?</div>' +
+    '<div class="sent-chip" onclick="AudioEngine.play(\'s_season_' + s.id + '\')">It\'s ' + s.label + '. 🔊</div></div>';
+}
+function tapSeason(id) {
+  const s = SEASONS.find(function (x) { return x.id === id; });
+  AudioEngine.sfxPop();
+  SEASONS.forEach(function (x) { const el = document.getElementById("sc-" + x.id); if (el) el.classList.remove("correct"); });
+  const el = document.getElementById("sc-" + id); if (el) { el.classList.add("correct"); }
+  showSeason(s);
+  AudioEngine.playSeq(["q_season", "s_season_" + s.id]);
+}
+function spinSeason() {
+  spinWheel("wheel-season", SEASONS, function (s) {
+    showSeason(s);
+    celebrate();
+    AudioEngine.playSeq(["q_season", "s_season_" + s.id, randPraise()]);
+  });
+}
+
+/* ---------- Quiz (seasons / sports / days) ---------- */
+let quiz = { kind: "season", round: 0, total: 6, target: null, options: [] };
+function quizPool(kind) {
+  if (kind === "season") return SEASONS;
+  if (kind === "sport") return SPORTS;
+  return DAYS;
+}
+function startQuiz(kind) {
+  quiz.kind = kind; quiz.round = 0; quiz.last = null;
+  nextQuiz();
+}
+function nextQuiz() {
+  state.locked = false;
+  const pool = quizPool(quiz.kind);
+  if (quiz.round >= quiz.total) {
+    const title = quiz.kind === "season" ? "🔎 听一听找季节" : quiz.kind === "sport" ? "⚽ 听一听找运动" : "📅 星期点点乐";
+    app.innerHTML = topBarHTML(title) + '<div class="stage"><div style="font-size:90px">🏆</div><div class="big-q">Hooray! You finished!</div>' +
+      '<button class="btn btn-green btn-lg" onclick="startQuiz(\'' + quiz.kind + '\')">🔁 Again</button>' +
+      '<button class="btn btn-orange" onclick="goHome()">⬅ 返回</button></div>';
+    celebrate(); AudioEngine.play("finish");
+    return;
+  }
+  quiz.round++;
+  let cands = pool.filter(function (x) { return x.id !== quiz.last; });
+  quiz.target = pick(cands); quiz.last = quiz.target.id;
+  const nOpt = quiz.kind === "days" ? 4 : (quiz.kind === "sport" ? 4 : 4);
+  const others = shuffle(pool.filter(function (x) { return x.id !== quiz.target.id; })).slice(0, nOpt - 1);
+  quiz.options = shuffle(others.concat([quiz.target]));
+  let cards = "";
+  quiz.options.forEach(function (o) {
+    const inner = o.img ? '<img src="./img/' + o.img + '" alt="">' : '';
+    const st = o.img ? '' : ' style="background:' + o.color + ';min-height:110px"';
+    cards += '<div class="choice-card" id="qc-' + o.id + '"' + st + ' onclick="answerQuiz(\'' + o.id + '\')">' + inner + '<div class="lbl">' + o.label + '</div></div>';
+  });
+  const title = quiz.kind === "season" ? "🔎 听一听找季节" : quiz.kind === "sport" ? "⚽ 听一听找运动" : "👂 听一听找星期";
+  const prompt = quiz.kind === "season" ? "Listen, and tap the season!" : quiz.kind === "sport" ? "Listen, and tap the sport!" : "Listen, and tap the day!";
+  const gridCls = quiz.kind === "days" ? "choices-grid" : "choices-grid";
+  const backTab = quiz.kind === "days" ? '<div class="mode-bar"><button class="tab-btn" onclick="daysMode(\'learn\')">👆 点一点</button><button class="tab-btn active">👂 听一听</button></div>' : '';
+  app.innerHTML = topBarHTML(title) + backTab +
+    promptHTML(prompt, "👂") +
+    '<div class="progress">' + quiz.round + ' / ' + quiz.total + '</div>' +
+    '<div class="stage"><div class="big-q">Where is <u>' + (quiz.kind === "days" ? quiz.target.label : quiz.target.label) + '</u>? 🤔</div>' +
+    '<div class="' + gridCls + '">' + cards + '</div><div class="feedback" id="feedback"></div></div>';
+  AudioEngine.playSeq(quiz.round === 1 ? [(quiz.kind === "season" ? "inst_season_quiz" : quiz.kind === "sport" ? "inst_sport_quiz" : "inst_days_quiz"), "q_find_" + quiz.target.id] : ["q_find_" + quiz.target.id]);
+}
+function answerQuiz(id) {
+  if (state.locked) return;
+  const el = document.getElementById("qc-" + id);
+  if (id === quiz.target.id) {
+    state.locked = true;
+    celebrate(el);
+    feedback("🎉 Great!", "good");
+    const say = quiz.kind === "season" ? "s_season_" + id : "w_" + id;
+    AudioEngine.playSeq([randPraise(), say]);
+    later(nextQuiz, 2600);
+  } else {
+    oops(el);
+    feedback("😊 Oops! Try again!", "bad");
+    AudioEngine.playSeq(["try_again", "q_find_" + quiz.target.id]);
+  }
+}
+
+/* ---------- 3. Days ---------- */
+function renderDays() {
+  let cards = "";
+  DAYS.forEach(function (d, i) {
+    cards += '<div class="choice-card" id="dc-' + d.id + '" style="background:' + d.color + ';min-height:120px" onclick="tapDay(\'' + d.id + '\')">' +
+      '<div style="font-size:2rem;font-weight:900">' + (i + 1) + '</div><div class="lbl" style="font-size:1.35rem">' + d.label + '</div></div>';
+  });
+  app.innerHTML = topBarHTML("📅 星期点点乐") +
+    '<div class="mode-bar"><button class="tab-btn active">👆 点一点</button><button class="tab-btn" onclick="daysMode(\'quiz\')">👂 听一听</button></div>' +
+    promptHTML("Tap a day of the week!", "📅") +
+    '<div class="stage"><img src="./img/queen.jpg" style="height:120px;object-fit:contain" alt="">' +
+    '<div class="choices-grid">' + cards + '</div>' +
+    '<button class="btn btn-pink" onclick="singDays()">🎵 Monday, Tuesday... Sunday!</button></div>';
+  AudioEngine.play("inst_days");
+}
+function daysMode(m) { AudioEngine.sfxPop(); clearTimers(); if (m === "quiz") startQuiz("days"); else renderDays(); }
+function tapDay(id) {
+  AudioEngine.sfxPop();
+  DAYS.forEach(function (d) { const el = document.getElementById("dc-" + d.id); if (el) el.classList.remove("correct"); });
+  const el = document.getElementById("dc-" + id); if (el) el.classList.add("correct");
+  AudioEngine.play("w_" + id);
+}
+function singDays() {
+  DAYS.forEach(function (d) { const el = document.getElementById("dc-" + d.id); if (el) el.classList.remove("correct"); });
+  AudioEngine.playSeq(DAYS.map(function (d) { return "w_" + d.id; }));
+  DAYS.forEach(function (d, i) {
+    later(function () {
+      DAYS.forEach(function (x) { const el = document.getElementById("dc-" + x.id); if (el) el.classList.remove("correct"); });
+      const el = document.getElementById("dc-" + d.id); if (el) el.classList.add("correct");
+      AudioEngine.sfxTick();
+    }, 300 + i * 1050);
+  });
+}
+
+/* ---------- 4. Two wheels ---------- */
+const ws = { sport: null, day: null };
+function renderWheels() {
+  ws.sport = null; ws.day = null;
+  app.innerHTML = topBarHTML("🎡 双转盘") +
+    promptHTML("Spin the two wheels! What do you do, and on what day?", "🎡") +
+    '<div class="stage"><div class="two-wheels">' +
+    '<div class="wheel-col"><div class="wheel-label">🏃 Sport</div><div class="wheel-wrap small"><div class="wheel-pointer"></div>' + buildWheelSVG("wheel-sport", SPORTS) +
+    '<button class="wheel-center-btn" style="width:64px;height:64px;font-size:1rem" onclick="spinSport()">SPIN</button></div></div>' +
+    '<div class="wheel-col"><div class="wheel-label">📅 Day</div><div class="wheel-wrap small"><div class="wheel-pointer"></div>' + buildWheelSVG("wheel-day", DAYS) +
+    '<button class="wheel-center-btn" style="width:64px;height:64px;font-size:1rem" onclick="spinDay()">SPIN</button></div></div>' +
+    '</div><div class="showcase" id="wheel-show"><img src="./img/queen.jpg" alt="" style="height:110px;width:auto"><div class="showcase-info"><div class="big-q">I ___ on ___.</div></div></div></div>';
+  AudioEngine.play("inst_sports");
+}
+function spinSport() {
+  spinWheel("wheel-sport", SPORTS, function (s) {
+    ws.sport = s; AudioEngine.sfxPop();
+    updateWheels(ws.day ? null : "spin_day", "w_" + s.id);
+  });
+}
+function spinDay() {
+  spinWheel("wheel-day", DAYS, function (d) {
+    ws.day = d; AudioEngine.sfxPop();
+    updateWheels(ws.sport ? null : "spin_sport", "w_" + d.id);
+  });
+}
+function updateWheels(hint, sayKey) {
+  const box = document.getElementById("wheel-show");
+  if (!box) return;
+  const sp = ws.sport, dy = ws.day;
+  let html = '<img src="./img/' + (sp ? sp.img : "queen.jpg") + '" alt="" style="height:110px;width:auto">' +
+    '<div class="showcase-info"><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' +
+    (sp ? '<div class="word-chip" onclick="AudioEngine.play(\'w_' + sp.id + '\')">' + sp.label + '</div>' : '') +
+    (dy ? '<div class="word-chip" onclick="AudioEngine.play(\'w_' + dy.id + '\')">' + dy.label + '</div>' : '') + '</div>';
+  if (sp && dy) {
+    const key = "s_" + sp.id + "_" + dy.id;
+    html += '<div class="sent-chip" onclick="AudioEngine.play(\'' + key + '\')">I ' + sp.label + ' on ' + dy.label + '. 🔊</div>';
+    box.innerHTML = html + '</div>';
+    celebrate();
+    AudioEngine.playSeq([key, randPraise()]);
+  } else {
+    html += '<div class="big-q">I ___ on ___.</div>';
+    box.innerHTML = html + '</div>';
+    AudioEngine.playSeq(hint ? [sayKey, hint] : [sayKey]);
+  }
+}
+
+</script>
+</body>
+</html>

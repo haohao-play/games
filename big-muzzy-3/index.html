@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>Big Muzzy 第3课</title>
+<style>
+:root{--ink:#243447;--blue:#4aa8ff;--blue-dark:#2278cc;--green:#4cd97b;--green-dark:#28a752;--yellow:#ffd147;--yellow-dark:#e0a300;--orange:#ff9c47;--orange-dark:#d9721a;--pink:#ff7eb3;--purple:#9b7bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;padding:0;min-height:100%;font-family:"Fredoka","Nunito","Comic Sans MS","PingFang SC","Helvetica Neue",system-ui,sans-serif;background:linear-gradient(180deg,#dff1ff 0%,#f6fbff 55%,#e8faef 100%);color:var(--ink);overflow-x:hidden}
+body{display:flex;flex-direction:column;align-items:center}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+#splash{position:fixed;inset:0;z-index:5000;background:linear-gradient(160deg,#6ec3ff 0%,#9ee6ff 48%,#c9f7c9 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity .45s ease,transform .45s ease}
+#splash.hidden{opacity:0;pointer-events:none;transform:scale(1.06)}
+.splash-hero{width:min(210px,52vw);height:min(210px,52vw);object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.18));animation:floaty 2.6s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.splash-title{font-size:clamp(2rem,7vw,3.2rem);font-weight:900;color:#fff;text-shadow:0 5px 0 #2677c7,0 10px 20px rgba(0,0,0,.15);margin:14px 0 6px}
+.splash-sub{font-size:1.15rem;font-weight:700;color:#194d7a;margin-bottom:28px}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:800;border-radius:999px;padding:14px 26px;font-size:1.2rem;color:#fff;background:var(--blue);box-shadow:0 6px 0 var(--blue-dark),0 10px 18px rgba(0,0,0,.12);transition:transform .1s,box-shadow .1s;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-height:52px}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--blue-dark)}
+.btn-green{background:var(--green);box-shadow:0 6px 0 var(--green-dark),0 10px 18px rgba(0,0,0,.12)}
+.btn-orange{background:var(--orange);box-shadow:0 6px 0 var(--orange-dark),0 10px 18px rgba(0,0,0,.12)}
+.btn-pink{background:var(--pink);box-shadow:0 6px 0 #d94b86,0 10px 18px rgba(0,0,0,.12)}
+.btn-sm{padding:10px 16px;font-size:1.02rem;min-height:48px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.btn-lg{padding:18px 44px;font-size:1.5rem}
+#app{width:100%;max-width:860px;padding:12px 14px 110px;display:flex;flex-direction:column;gap:14px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.94);padding:10px 12px;border-radius:22px;box-shadow:0 6px 18px rgba(36,98,160,.1)}
+.topbar-title{font-size:clamp(.95rem,3.4vw,1.2rem);font-weight:900;color:#1f5c99;text-align:center;flex:1}
+.star-pill{background:#fff4cc;border:3px solid #ffd147;color:#8c5a00;border-radius:999px;padding:6px 12px;font-weight:900;font-size:1.1rem;white-space:nowrap}
+.home-banner{background:linear-gradient(135deg,#5eb8ff,#8cd8ff);border-radius:28px;padding:16px 18px;display:flex;align-items:center;gap:14px;color:#fff;box-shadow:0 10px 24px rgba(59,148,224,.25)}
+.home-banner img{width:96px;height:96px;object-fit:contain;flex-shrink:0;animation:floaty 3s ease-in-out infinite}
+.home-banner h1{margin:0 0 6px;font-size:clamp(1.3rem,4.5vw,2rem);text-shadow:0 3px 0 rgba(0,0,0,.14)}
+.home-banner p{margin:0;font-size:1rem;font-weight:700}
+.game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.game-card{background:#fff;border-radius:26px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;border:4px solid transparent;box-shadow:0 8px 0 rgba(0,0,0,.08),0 14px 24px rgba(36,98,160,.1)}
+.game-card:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.game-card img{width:104px;height:104px;object-fit:contain;margin-bottom:6px;pointer-events:none}
+.game-card .badge{font-size:.85rem;font-weight:900;padding:4px 12px;border-radius:999px;color:#fff;margin-bottom:6px}
+.game-card h3{margin:4px 0;font-size:1.2rem;font-weight:900}
+.game-card .en{font-size:1rem;font-weight:800;color:#2b6cb0}
+.game-card .sub{font-size:.92rem;color:#5c7089;font-weight:700}
+.mode-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.tab-btn{border:3px solid #cfe6ff;background:#fff;color:#366999;border-radius:999px;padding:10px 18px;font-weight:800;font-size:1.05rem;cursor:pointer;font-family:inherit;min-height:50px}
+.tab-btn.active{background:var(--blue);border-color:var(--blue-dark);color:#fff;box-shadow:0 4px 0 var(--blue-dark)}
+.prompt-box{background:#fff;border:4px solid #bfe0ff;border-radius:24px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 16px rgba(45,118,189,.09)}
+.prompt-text{font-size:clamp(1.1rem,3.6vw,1.45rem);font-weight:900;color:#1b4d7e;line-height:1.3}
+.speak-btn{flex-shrink:0;width:62px;height:62px;border-radius:50%;border:none;cursor:pointer;font-size:1.8rem;background:var(--yellow);box-shadow:0 5px 0 var(--yellow-dark);display:flex;align-items:center;justify-content:center}
+.speak-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--yellow-dark)}
+.stage{background:#fff;border-radius:28px;padding:16px 12px;box-shadow:0 10px 26px rgba(36,98,160,.1);display:flex;flex-direction:column;align-items:center;gap:14px}
+.grid{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:600px}
+.grid.c3{grid-template-columns:repeat(3,1fr)}
+.grid.c4{grid-template-columns:repeat(4,1fr);gap:8px}
+.grid.c5{grid-template-columns:repeat(5,1fr);gap:8px}
+.card{background:#fff;border:4px solid #dceeff;border-radius:22px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-shadow:0 6px 0 #cfe3f7;min-height:120px;transition:transform .12s,border-color .15s,background .15s}
+.card:active{transform:translateY(4px);box-shadow:0 2px 0 #cfe3f7}
+.card img{width:100%;max-width:130px;height:100px;object-fit:contain;pointer-events:none}
+.grid.c3 .card img,.grid.c4 .card img{height:78px}
+.grid.c5 .card img{height:62px}
+.card .lbl{font-size:1.1rem;font-weight:900;text-align:center;line-height:1.15}
+.grid.c4 .card .lbl,.grid.c5 .card .lbl{font-size:.92rem}
+.card.sel{border-color:#ffb300;background:#fff8e1;box-shadow:0 6px 0 #e0a300}
+.card.correct{border-color:#36cc6b;background:#e8fff0;box-shadow:0 6px 0 #28a752;animation:popWin .45s ease}
+.card.wrong{border-color:#ff8585;background:#fff0f0;animation:wiggle .35s ease}
+.card.done{opacity:.55}
+@keyframes popWin{0%{transform:scale(1)}45%{transform:scale(1.09)}100%{transform:scale(1)}}
+@keyframes wiggle{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-16px)}60%{transform:translateY(-6px)}}
+.bounce{animation:bounce .6s ease}
+.showcase{width:100%;max-width:560px;background:#f4faff;border:3px dashed #7bc1ff;border-radius:24px;padding:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;min-height:120px}
+.showcase img{max-width:150px;max-height:130px;object-fit:contain;cursor:pointer}
+.showcase-info{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.word-chip,.sent-chip{background:#fff;border:3px solid #ffd147;border-radius:18px;padding:8px 16px;font-size:1.35rem;font-weight:900;color:#b56500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 0 #f2c037;min-height:52px}
+.sent-chip{background:#e9f6ff;border-color:#69bcff;color:#195b9c;box-shadow:0 4px 0 #4aa8ff;font-size:1.2rem}
+.fb{min-height:40px;font-size:1.35rem;font-weight:900;color:#1f8a4c;text-align:center}
+.wheel-wrap{position:relative;width:min(330px,84vw);height:min(330px,84vw);display:flex;align-items:center;justify-content:center}
+.wheel-pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;z-index:10;border-left:18px solid transparent;border-right:18px solid transparent;border-top:32px solid #ff4d6d;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
+.wheel-svg{width:100%;height:100%;border-radius:50%;box-shadow:0 10px 24px rgba(30,80,140,.2),0 0 0 8px #fff,0 0 0 13px #6ec3ff;transition:transform 3.2s cubic-bezier(.15,.85,.18,1)}
+.wheel-center-btn{position:absolute;width:84px;height:84px;border-radius:50%;border:5px solid #fff;background:linear-gradient(180deg,#ff7096,#ff477e);color:#fff;font-weight:900;font-size:1.15rem;cursor:pointer;box-shadow:0 6px 0 #c92a5b,0 10px 18px rgba(0,0,0,.22);z-index:8;font-family:inherit}
+.wheel-center-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c92a5b}
+.replay-bar{position:fixed;left:0;right:0;bottom:0;z-index:4000;display:flex;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.92) 40%);pointer-events:none}
+.replay-bar button{pointer-events:auto;font-size:1.25rem;padding:14px 34px}
+.sentence-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:#f0f7ff;border:4px solid #9fd0ff;border-radius:22px;padding:10px;width:100%;max-width:620px;min-height:110px}
+.sentence-row .slot{background:#fff;border:3px dashed #9fb8d0;border-radius:16px;min-width:84px;min-height:84px;display:flex;align-items:center;justify-content:center;padding:4px;cursor:pointer}
+.sentence-row .slot img{max-width:110px;max-height:80px;object-fit:contain}
+.sentence-row .can{font-size:1.6rem;font-weight:900;color:#d94b86}
+.big-pic{max-width:min(300px,80vw);max-height:240px;object-fit:contain}
+.section-title{font-weight:900;color:#366999;font-size:1.05rem}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="splash">
+  <img class="splash-hero" src="./img/muzzy.jpg" alt="" />
+  <div class="splash-title">Big Muzzy 第3课</div>
+  <div class="splash-sub">好好的英语小乐园 · Tap to start!</div>
+  <button class="btn btn-green btn-lg" onclick="startWorld()">▶ 开始 Start!</button>
+</div>
+<div id="app"></div>
+<div class="replay-bar" id="replay-bar" style="display:none"><button class="btn btn-green" onclick="AudioEngine.replay()">🔊 再听一遍</button></div>
+<script>
+var state = { screen: "home", stars: 0, locked: false, wheelDeg: 0, spinning: false };
+var app = document.getElementById("app");
+var lastKeys = [];
+var PRAISE = ["praise_great", "praise_welldone", "praise_super", "praise_goodjob", "praise_yay"];
+
+var AudioEngine = (function () {
+  var el = new Audio();
+  el.preload = "auto";
+  el.setAttribute("playsinline", "");
+  el.setAttribute("webkit-playsinline", "");
+  var token = 0, ctx = null, unlocked = false;
+  function ensureCtx() {
+    try {
+      if (!ctx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(function () {});
+    } catch (e) {}
+  }
+  function unlock() {
+    ensureCtx();
+    if (unlocked) return;
+    unlocked = true;
+    try {
+      el.muted = true;
+      var p = el.play();
+      if (p && p.then) p.then(function () { el.pause(); el.muted = false; }).catch(function () { el.muted = false; });
+      else el.muted = false;
+    } catch (e) { el.muted = false; }
+  }
+  function stop() { token++; try { el.pause(); } catch (e) {} }
+  function playOne(key, tk) {
+    return new Promise(function (resolve) {
+      if (tk !== token) return resolve();
+      var done = false;
+      function fin() { if (!done) { done = true; resolve(); } }
+      el.onended = fin; el.onerror = fin;
+      el.muted = false; el.volume = 1;
+      el.src = "./audio/" + key + ".mp3";
+      try {
+        var p = el.play();
+        if (p && p.catch) p.catch(function () { fin(); });
+      } catch (e) { fin(); }
+      setTimeout(fin, 12000);
+    });
+  }
+  async function playSeq(keys, remember) {
+    if (!keys || !keys.length) return;
+    if (remember !== false) lastKeys = keys.slice();
+    stop();
+    var tk = ++token;
+    for (var i = 0; i < keys.length; i++) {
+      if (tk !== token) break;
+      await playOne(keys[i], tk);
+      if (tk !== token) break;
+      await new Promise(function (r) { setTimeout(r, 140); });
+    }
+  }
+  function tone(freq, dur, type, vol, delay) {
+    ensureCtx(); if (!ctx) return;
+    try {
+      var now = ctx.currentTime + (delay || 0);
+      var osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = type || "sine"; osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(vol || 0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + dur);
+    } catch (e) {}
+  }
+  return {
+    unlock: unlock, stop: stop,
+    play: function (k) { return playSeq([k]); },
+    playSeq: playSeq,
+    replay: function () { if (lastKeys.length) playSeq(lastKeys, false); },
+    sfxPop: function () { tone(560, 0.09, "sine", 0.12, 0); },
+    sfxTick: function () { tone(780, 0.035, "triangle", 0.08, 0); },
+    sfxWin: function () { tone(523.25, .14, "triangle", .16, 0); tone(659.25, .14, "triangle", .16, .09); tone(783.99, .14, "triangle", .16, .18); tone(1046.5, .28, "triangle", .18, .27); },
+    sfxOops: function () { tone(280, .14, "sine", .14, 0); tone(210, .2, "sine", .14, .12); }
+  };
+})();
+
+var Confetti = (function () {
+  var cv = document.getElementById("confetti"), cx = cv.getContext("2d"), parts = [], raf = null;
+  function size() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+  window.addEventListener("resize", size); size();
+  var colors = ["#ff5d8f", "#ffd147", "#4cd97b", "#4aa8ff", "#9b7bff", "#ff9c47"];
+  function step() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    parts.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.r += p.vr;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6); cx.restore(); });
+    parts = parts.filter(function (p) { return p.y < cv.height + 20; });
+    if (parts.length) raf = requestAnimationFrame(step); else { raf = null; cx.clearRect(0, 0, cv.width, cv.height); }
+  }
+  return { burst: function () {
+    for (var i = 0; i < 70; i++) parts.push({ x: cv.width / 2 + (Math.random() - .5) * cv.width * .6, y: cv.height * .35, vx: (Math.random() - .5) * 9, vy: -Math.random() * 9 - 2, s: 8 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: colors[i % colors.length] });
+    if (!raf) raf = requestAnimationFrame(step);
+  } };
+})();
+
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function randPraise() { return pick(PRAISE); }
+function img(n, cls, extra) { return '<img src="./img/' + n + '.jpg" alt="" draggable="false"' + (cls ? ' class="' + cls + '"' : '') + (extra || '') + ' />'; }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+function startWorld() {
+  AudioEngine.unlock();
+  document.getElementById("splash").classList.add("hidden");
+  document.getElementById("replay-bar").style.display = "flex";
+  renderHome(true);
+}
+document.addEventListener("touchstart", function () { AudioEngine.unlock(); }, { passive: true });
+document.addEventListener("pointerdown", function () { AudioEngine.unlock(); }, { passive: true });
+
+function addStar() { state.stars++; var el = document.getElementById("star-count"); if (el) el.textContent = state.stars; }
+
+function goHome() {
+  AudioEngine.sfxPop(); AudioEngine.stop();
+  state.screen = "home"; state.locked = false; state.spinning = false;
+  clearTimers();
+  renderHome(false);
+}
+var timers = [];
+function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
+function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+function homeTopBar() {
+  return '<div class="topbar"><a class="btn btn-sm btn-orange" href="../">🏠 乐园</a>' +
+    '<div class="topbar-title">' + LESSON.icon + ' ' + LESSON.title + '</div>' +
+    '<div class="star-pill">⭐ <span id="star-count">' + state.stars + '</span></div></div>';
+}
+function topBar(title) {
+  return '<div class="topbar"><button class="btn btn-sm btn-orange" onclick="goHome()">⬅ 返回</button>' +
+    '<div class="topbar-title">' + title + '</div>' +
+    '<div class="star-pill">⭐ <span id="star-count">' + state.stars + '</span></div></div>';
+}
+function promptBox(text, keys) {
+  var k = JSON.stringify(keys).replace(/"/g, "&quot;");
+  return '<div class="prompt-box"><div class="prompt-text">' + text + '</div>' +
+    '<button class="speak-btn" aria-label="再听一遍" onclick="replayKeys(' + k + ')">🔊</button></div>';
+}
+function replayKeys(keys) { AudioEngine.unlock(); AudioEngine.playSeq(keys); }
+
+function renderHome(playWelcome) {
+  var html = homeTopBar() +
+    '<div class="home-banner">' + img(LESSON.hero) +
+    '<div style="flex:1"><h1>' + LESSON.title + '</h1><p>' + LESSON.sub + '</p></div>' +
+    '<button class="speak-btn" aria-label="再听一遍" onclick="replayKeys([\'' + LESSON.welcome + '\'])">🔊</button></div>' +
+    '<div class="game-grid">';
+  GAMES.forEach(function (g) {
+    html += '<div class="game-card" onclick="openGame(\'' + g.id + '\')">' +
+      '<span class="badge" style="background:' + g.bg + '">' + g.badge + '</span>' + img(g.img) +
+      '<h3>' + g.icon + ' ' + g.title + '</h3><div class="en">' + g.en + '</div><div class="sub">' + g.sub + '</div></div>';
+  });
+  html += '</div>';
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+  if (playWelcome) later(function () { AudioEngine.play(LESSON.welcome); }, 300);
+  else lastKeys = [LESSON.welcome];
+}
+function openGame(id) {
+  AudioEngine.sfxPop(); AudioEngine.stop(); clearTimers();
+  state.screen = id; state.locked = false; state.spinning = false;
+  var g = GAMES.filter(function (x) { return x.id === id; })[0];
+  g.open();
+  window.scrollTo(0, 0);
+}
+
+/* wheel */
+var WHEEL_COLORS = ["#ffe08a", "#b7e4ff", "#ffc2d9", "#c8f7c5", "#dccbff", "#ffd2a6"];
+function buildWheelSVG(items) {
+  var n = items.length, cx = 160, cy = 160, r = 154, slices = "";
+  for (var i = 0; i < n; i++) {
+    var a0 = (i * 360 / n - 90) * Math.PI / 180, a1 = ((i + 1) * 360 / n - 90) * Math.PI / 180;
+    var x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0), x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+    var mid = ((i + 0.5) * 360 / n - 90) * Math.PI / 180;
+    var ix = cx + 92 * Math.cos(mid), iy = cy + 92 * Math.sin(mid);
+    var sz = n > 6 ? 54 : 68;
+    slices += '<path d="M ' + cx + ' ' + cy + ' L ' + x0 + ' ' + y0 + ' A ' + r + ' ' + r + ' 0 0 1 ' + x1 + ' ' + y1 + ' Z" fill="' + (items[i].color || WHEEL_COLORS[i % WHEEL_COLORS.length]) + '" stroke="#fff" stroke-width="3" />' +
+      '<image href="./img/' + items[i].img + '.jpg" x="' + (ix - sz / 2) + '" y="' + (iy - sz / 2) + '" width="' + sz + '" height="' + sz + '" preserveAspectRatio="xMidYMid meet" />';
+  }
+  return '<svg id="wheel-svg" class="wheel-svg" viewBox="0 0 320 320" style="transform:rotate(' + state.wheelDeg + 'deg)">' + slices + '</svg>';
+}
+function spinWheel(items, onLand) {
+  if (state.spinning) return;
+  state.spinning = true; AudioEngine.stop(); AudioEngine.sfxPop();
+  var pickI = Math.floor(Math.random() * items.length), slice = 360 / items.length;
+  var targetMod = (360 - (pickI + 0.5) * slice + 360) % 360;
+  var cur = ((state.wheelDeg % 360) + 360) % 360;
+  state.wheelDeg += 360 * 4 + ((targetMod - cur + 360) % 360);
+  var svg = document.getElementById("wheel-svg");
+  if (svg) svg.style.transform = "rotate(" + state.wheelDeg + "deg)";
+  var ticks = 0, tt = setInterval(function () { AudioEngine.sfxTick(); if (++ticks >= 14) clearInterval(tt); }, 190);
+  later(function () { state.spinning = false; onLand(items[pickI]); }, 3300);
+}
+
+/* generic helpers for quiz feedback */
+function winFeedback(el, keys, fbText, next, delay) {
+  state.locked = true;
+  if (el) el.classList.add("correct");
+  var fb = document.getElementById("fb"); if (fb) fb.textContent = fbText || "🎉 Great job!";
+  AudioEngine.sfxWin(); Confetti.burst(); addStar();
+  AudioEngine.playSeq([randPraise()].concat(keys || []));
+  if (next) later(next, delay || 3200);
+}
+function wrongFeedback(el, repeatKeys) {
+  if (el) { el.classList.remove("wrong"); void el.offsetWidth; el.classList.add("wrong"); }
+  AudioEngine.sfxOops();
+  AudioEngine.playSeq(["try_again"]);
+  if (repeatKeys) later(function () { if (!state.locked) AudioEngine.playSeq(repeatKeys); }, 1500);
+}
+
+
+var LESSON = { icon: "🦶", title: "Big Muzzy 第3课", sub: "My body · I'm hungry · Where are you? · They can dance · dress", hero: "muzzy", welcome: "l3_welcome" };
+function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
+function modeBar(cur, a, b, fn) {
+  return '<div class="mode-bar"><button class="tab-btn' + (cur === "a" ? " active" : "") + '" onclick="' + fn + '(\'a\')">' + a + '</button>' +
+    '<button class="tab-btn' + (cur === "b" ? " active" : "") + '" onclick="' + fn + '(\'b\')">' + b + '</button></div>';
+}
+function cardsHTML(list, cols, onclick, labelFn, prefix) {
+  prefix = prefix || "c-";
+  var h = '<div class="grid ' + cols + '">';
+  list.forEach(function (c) {
+    h += '<div class="card" id="' + prefix + c.id + '" onclick="' + onclick + '(\'' + c.id + '\')">' + img(c.img) +
+      (labelFn ? '<div class="lbl">' + labelFn(c) + '</div>' : '') + '</div>';
+  });
+  return h + '</div>';
+}
+var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+
+/* ===== G1 My body ===== */
+var BODY = ["head", "eye", "ear", "nose", "mouth", "neck", "arm", "hand", "leg", "foot"].map(function (b) { return { id: b, img: "body_" + b, word: b }; });
+var g1 = { mode: "a", target: null, choices: [], found: {} };
+function openG1() { g1.mode = "a"; g1.found = {}; renderG1(true); }
+function setG1(m) { AudioEngine.sfxPop(); clearTimers(); g1.mode = m; state.locked = false; if (m === "b") nextG1(true); else renderG1(true); }
+function renderG1(first) {
+  var h = topBar("🦶 My body") + modeBar(g1.mode, "👆 点一点学一学", "🎯 听一听摸一摸", "setG1");
+  if (g1.mode === "a") {
+    h += promptBox("Tap a body part and say it!", ["inst_body"]) +
+      '<div class="stage"><div class="showcase" id="g1-show"><div class="section-title">👇 Tap a body part!</div></div>' +
+      cardsHTML(BODY, "c5", "tapG1", function (c) { return c.word; }) + '</div>';
+    app.innerHTML = h;
+    if (first) AudioEngine.playSeq(["inst_body"]); else lastKeys = ["inst_body"];
+  } else {
+    var t = g1.target;
+    h += promptBox("Touch your <b>" + t.word + "</b>! 听一听，摸一摸！", ["touch_" + t.id]) +
+      '<div class="stage">' + cardsHTML(g1.choices, "c2", "checkG1") + '<div class="fb" id="fb"></div></div>';
+    app.innerHTML = h;
+    if (first) AudioEngine.playSeq(["inst_body_quiz", "touch_" + t.id]); else AudioEngine.playSeq(["touch_" + t.id]);
+  }
+}
+function tapG1(id) {
+  AudioEngine.sfxPop();
+  var c = byId(BODY, id);
+  document.getElementById("g1-show").innerHTML = img(c.img, "bounce", ' onclick="AudioEngine.play(\'w_' + id + '\')"') +
+    '<div class="word-chip" onclick="AudioEngine.play(\'w_' + id + '\')">🔊 ' + c.word + '</div>' +
+    '<div class="sent-chip" onclick="AudioEngine.play(\'touch_' + id + '\')">🔊 Touch your ' + c.word + '!</div>';
+  document.querySelectorAll(".card").forEach(function (x) { x.classList.remove("sel"); });
+  document.getElementById("c-" + id).classList.add("sel");
+  if (!g1.found[id]) { g1.found[id] = 1; addStar(); }
+  AudioEngine.playSeq(["w_" + id, "touch_" + id]);
+}
+function nextG1(first) {
+  state.locked = false;
+  var pool = shuffle(BODY);
+  g1.target = pool[0]; g1.choices = shuffle(pool.slice(0, 4));
+  renderG1(!!first);
+}
+function checkG1(id) {
+  if (state.locked) return;
+  var el = document.getElementById("c-" + id), t = g1.target;
+  if (id === t.id) winFeedback(el, ["w_" + t.id], "🎉 " + cap(t.word) + "!", function () { nextG1(false); });
+  else wrongFeedback(el, ["touch_" + t.id]);
+}
+
+/* ===== G2 I'm ... Have a ... ===== */
+var FEEL = [
+  { id: "hungry", img: "feel_hungry", help: "shower" }, { id: "tired", img: "feel_tired", help: "towel" },
+  { id: "wet", img: "feel_wet", help: "drink" }, { id: "cold", img: "feel_cold", help: "hamburger" },
+  { id: "thirsty", img: "feel_thirsty", help: "sweater" }, { id: "hot", img: "feel_hot", help: "rest" }
+];
+var HELPS = ["hamburger", "drink", "sweater", "shower", "towel", "rest"].map(function (h) { return { id: h, img: "have_" + h, word: h }; });
+var g2 = { mode: "a", target: null, choices: [] };
+function openG2() { g2.mode = "a"; renderG2(true); }
+function setG2(m) { AudioEngine.sfxPop(); clearTimers(); g2.mode = m; state.locked = false; if (m === "b") nextG2(true); else renderG2(true); }
+function renderG2(first) {
+  var h = topBar("😋 I'm… Have a…") + modeBar(g2.mode, "👆 我感觉…", "🎁 帮帮他！", "setG2");
+  if (g2.mode === "a") {
+    h += promptBox("How do you feel? Tap a friend!", ["inst_feel"]) +
+      '<div class="stage"><div class="showcase" id="g2-show"><div class="section-title">👇 How do you feel?</div></div>' +
+      cardsHTML(FEEL, "c3", "tapG2", function (c) { return c.id; }) + '</div>';
+    app.innerHTML = h;
+    if (first) AudioEngine.playSeq(["inst_feel"]); else lastKeys = ["inst_feel"];
+  } else {
+    var t = g2.target;
+    h += promptBox("I'm <b>" + t.id + "</b>. What can help?", ["help_" + t.id]) +
+      '<div class="stage"><div class="showcase">' + img(t.img, "bounce") + '<div class="sent-chip" onclick="AudioEngine.play(\'im_' + t.id + '\')">🔊 I\'m ' + t.id + '.</div></div>' +
+      cardsHTML(g2.choices, "c3", "checkG2", function (c) { return "a " + c.word; }) + '<div class="fb" id="fb"></div></div>';
+    app.innerHTML = h;
+    if (first) AudioEngine.playSeq(["inst_help", "help_" + t.id]); else AudioEngine.playSeq(["help_" + t.id]);
+  }
+}
+function tapG2(id) {
+  AudioEngine.sfxPop();
+  var c = byId(FEEL, id);
+  document.getElementById("g2-show").innerHTML = img(c.img, "bounce", ' onclick="AudioEngine.play(\'im_' + id + '\')"') +
+    '<div class="showcase-info"><div class="sent-chip" onclick="AudioEngine.play(\'im_' + id + '\')">🔊 I\'m ' + id + '.</div>' +
+    img("have_" + c.help, "", ' style="max-height:80px" onclick="AudioEngine.play(\'have_' + c.help + '\')"') +
+    '<div class="word-chip" onclick="AudioEngine.play(\'have_' + c.help + '\')">🔊 Have a ' + c.help + '.</div></div>';
+  document.querySelectorAll(".card").forEach(function (x) { x.classList.remove("sel"); });
+  document.getElementById("c-" + id).classList.add("sel");
+  AudioEngine.playSeq(["im_" + id, "have_" + c.help]);
+}
+function nextG2(first) {
+  state.locked = false;
+  var pool = shuffle(FEEL);
+  g2.target = pool[0];
+  var others = shuffle(HELPS.filter(function (h) { return h.id !== g2.target.help; })).slice(0, 2);
+  g2.choices = shuffle([byId(HELPS, g2.target.help)].concat(others));
+  renderG2(!!first);
+}
+function checkG2(id) {
+  if (state.locked) return;
+  var el = document.getElementById("c-" + id), t = g2.target;
+  if (id === t.help) winFeedback(el, ["im_" + t.id, "have_" + t.help], "🎉 I'm " + t.id + ". Have a " + t.help + "!", function () { nextG2(false); }, 4400);
+  else wrongFeedback(el, ["help_" + t.id]);
+}
+
+/* ===== G3 Where are you? ===== */
+var POS = [
+  { id: "on", img: "pos_on", word: "on", noun: "box" }, { id: "under", img: "pos_under", word: "under", noun: "box" },
+  { id: "behind", img: "pos_behind", word: "behind", noun: "box" }, { id: "infrontof", img: "pos_infrontof", word: "in front of", noun: "box" },
+  { id: "in", img: "pos_in", word: "in", noun: "box" }, { id: "between", img: "pos_between", word: "between", noun: "boxes" }
+];
+var g3 = { mode: "a", sel: POS[0], target: null, choices: [] };
+function openG3() { g3.mode = "a"; g3.sel = POS[0]; renderG3(true); }
+function setG3(m) { AudioEngine.sfxPop(); clearTimers(); g3.mode = m; state.locked = false; state.spinning = false; if (m === "b") nextG3(true); else renderG3(true); }
+function showG3(p) {
+  return '<div class="showcase" id="g3-show">' + img(p.img, "", ' onclick="AudioEngine.play(\'pos_' + p.id + '\')"') +
+    '<div class="showcase-info"><div class="word-chip" onclick="AudioEngine.play(\'whereareyou\')">🔊 Where are you?</div>' +
+    '<div class="sent-chip" onclick="AudioEngine.play(\'pos_' + p.id + '\')">🔊 I\'m ' + p.word + ' the ' + p.noun + '.</div></div></div>';
+}
+function renderG3(first) {
+  var h = topBar("📦 Where are you?") + modeBar(g3.mode, "🎡 转转盘", "🎯 听一听找一找", "setG3");
+  if (g3.mode === "a") {
+    h += promptBox("Spin the wheel! <b>Where is Muzzy?</b>", ["inst_pos"]) +
+      '<div class="stage"><div class="wheel-wrap"><div class="wheel-pointer"></div>' + buildWheelSVG(POS) +
+      '<button class="wheel-center-btn" onclick="spinG3()">SPIN!</button></div>' + showG3(g3.sel) +
+      cardsHTML(POS, "c3", "tapG3", function (c) { return c.word; }) + '</div>';
+    app.innerHTML = h;
+    if (first) AudioEngine.playSeq(["inst_pos"]); else lastKeys = ["inst_pos"];
+  } else {
+    var t = g3.target;
+    h += promptBox("Find Muzzy <b>" + t.word + "</b> the " + t.noun + "!", ["find_" + t.id]) +
+      '<div class="stage">' + cardsHTML(g3.choices, "c2", "checkG3") + '<div class="fb" id="fb"></div></div>';
+    app.innerHTML = h;
+    if (first) AudioEngine.playSeq(["inst_pos_quiz", "find_" + t.id]); else AudioEngine.playSeq(["find_" + t.id]);
+  }
+}
+function landG3(p) {
+  g3.sel = p;
+  var box = document.getElementById("g3-show"); if (box) box.outerHTML = showG3(p);
+  AudioEngine.sfxWin();
+  AudioEngine.playSeq(["whereareyou", "pos_" + p.id]);
+}
+function spinG3() { spinWheel(POS, landG3); }
+function tapG3(id) {
+  if (state.spinning) return;
+  AudioEngine.sfxPop();
+  g3.sel = byId(POS, id);
+  document.getElementById("g3-show").outerHTML = showG3(g3.sel);
+  document.querySelectorAll(".card").forEach(function (c) { c.classList.remove("sel"); });
+  document.getElementById("c-" + id).classList.add("sel");
+  AudioEngine.playSeq(["whereareyou", "pos_" + id]);
+}
+function nextG3(first) {
+  state.locked = false;
+  var pool = shuffle(POS);
+  g3.target = pool[0]; g3.choices = shuffle(pool.slice(0, 4));
+  renderG3(!!first);
+}
+function checkG3(id) {
+  if (state.locked) return;
+  var el = document.getElementById("c-" + id), t = g3.target;
+  if (id === t.id) winFeedback(el, ["pos_" + t.id], "🎉 I'm " + t.word + " the " + t.noun + "!", function () { nextG3(false); });
+  else wrongFeedback(el, ["find_" + t.id]);
+}
+
+/* ===== G4 They can dance ===== */
+var PRON = [
+  { id: "i", img: "pron_i", word: "I" }, { id: "we", img: "pron_we", word: "We" }, { id: "they", img: "pron_they", word: "They" },
+  { id: "he", img: "pron_he", word: "He" }, { id: "she", img: "pron_she", word: "She" }
+];
+var ACTS = ["dance", "jump", "write", "swim", "sing", "run", "bake", "count", "play"].map(function (a) { return { id: a, img: "act_" + a, word: a }; });
+var g4 = { mode: "a", pron: "they", act: "dance", target: null, choices: [] };
+function openG4() { g4.mode = "a"; renderG4(true); }
+function setG4(m) { AudioEngine.sfxPop(); clearTimers(); g4.mode = m; state.locked = false; if (m === "b") nextG4(true); else renderG4(true); }
+function sentG4() { return byId(PRON, g4.pron).word + " can " + g4.act + "."; }
+function rowG4() {
+  return '<div class="sentence-row" id="g4-row" onclick="AudioEngine.play(\'can_' + g4.pron + '_' + g4.act + '\')">' +
+    '<div class="slot">' + img(byId(PRON, g4.pron).img) + '</div><div class="can">can</div>' +
+    '<div class="slot">' + img(byId(ACTS, g4.act).img) + '</div></div>' +
+    '<div class="sent-chip" id="g4-sent" onclick="AudioEngine.play(\'can_' + g4.pron + '_' + g4.act + '\')">🔊 ' + sentG4() + '</div>';
+}
+function renderG4(first) {
+  var h = topBar("💃 They can dance.") + modeBar(g4.mode, "🧩 拼句子", "🎯 听一听找一找", "setG4");
+  if (g4.mode === "a") {
+    h += promptBox("Tap a word, then tap an action! <b>Somebody can do something.</b>", ["inst_can"]) +
+      '<div class="stage">' + rowG4() +
+      '<div class="section-title">1. 选一个人称 · I / We / They / He / She</div>' +
+      cardsHTML(PRON, "c5", "pickPron", function (c) { return c.word; }, "p-") +
+      '<div class="section-title">2. 选一个动作 · dance, jump, write…</div>' +
+      cardsHTML(ACTS, "c3", "pickAct", function (c) { return c.word; }, "a-") + '</div>';
+    app.innerHTML = h;
+    document.getElementById("p-" + g4.pron).classList.add("sel");
+    document.getElementById("a-" + g4.act).classList.add("sel");
+    if (first) AudioEngine.playSeq(["inst_can"]); else lastKeys = ["inst_can"];
+  } else {
+    var t = g4.target;
+    h += promptBox("Find <b>" + t.word + "</b>! 听一听，点一点！", ["find_act_" + t.id]) +
+      '<div class="stage">' + cardsHTML(g4.choices, "c2", "checkG4") + '<div class="fb" id="fb"></div></div>';
+    app.innerHTML = h;
+    if (first) AudioEngine.playSeq(["inst_can_quiz", "find_act_" + t.id]); else AudioEngine.playSeq(["find_act_" + t.id]);
+  }
+}
+function refreshG4() {
+  var row = document.getElementById("g4-row");
+  var tmp = document.createElement("div"); tmp.innerHTML = rowG4();
+  row.parentNode.replaceChild(tmp.children[0], row);
+  var old = document.getElementById("g4-sent"); old.parentNode.replaceChild(tmp.children[0], old);
+}
+function pickPron(id) {
+  AudioEngine.sfxPop(); g4.pron = id; refreshG4();
+  PRON.forEach(function (p) { document.getElementById("p-" + p.id).classList.remove("sel"); });
+  document.getElementById("p-" + id).classList.add("sel", "bounce");
+  AudioEngine.playSeq(["w_pron_" + id, "can_" + g4.pron + "_" + g4.act]);
+}
+function pickAct(id) {
+  AudioEngine.sfxPop(); g4.act = id; refreshG4();
+  ACTS.forEach(function (p) { document.getElementById("a-" + p.id).classList.remove("sel"); });
+  document.getElementById("a-" + id).classList.add("sel", "bounce");
+  addStar();
+  AudioEngine.playSeq(["can_" + g4.pron + "_" + g4.act]);
+}
+function nextG4(first) {
+  state.locked = false;
+  var pool = shuffle(ACTS);
+  g4.target = pool[0]; g4.choices = shuffle(pool.slice(0, 4));
+  renderG4(!!first);
+}
+function checkG4(id) {
+  if (state.locked) return;
+  var el = document.getElementById("c-" + id), t = g4.target;
+  if (id === t.id) winFeedback(el, ["can_they_" + t.id], "🎉 They can " + t.word + "!", function () { nextG4(false); });
+  else wrongFeedback(el, ["find_act_" + t.id]);
+}
+
+/* ===== G5 She's got a dress ===== */
+var COLORS = ["red", "green", "blue", "yellow", "white", "black"].map(function (c) { return { id: c, img: "dress_" + c, word: c }; });
+var g5 = { mode: "a", color: "red", target: null, choices: [] };
+function openG5() { g5.mode = "a"; renderG5(true); }
+function setG5(m) { AudioEngine.sfxPop(); clearTimers(); g5.mode = m; state.locked = false; if (m === "b") nextG5(true); else renderG5(true); }
+function renderG5(first) {
+  var h = topBar("👗 She's got a … dress.") + modeBar(g5.mode, "👗 给 Sylvia 换衣服", "🎯 听一听找颜色", "setG5");
+  if (g5.mode === "a") {
+    h += promptBox("Dress Sylvia! Tap a color!", ["inst_dress"]) +
+      '<div class="stage"><div id="g5-dress" onclick="AudioEngine.play(\'dress_' + g5.color + '\')">' + img("dress_" + g5.color, "big-pic") + '</div>' +
+      '<div class="sent-chip" id="g5-sent" onclick="AudioEngine.play(\'dress_' + g5.color + '\')">🔊 She\'s got a ' + g5.color + ' dress.</div>' +
+      cardsHTML(COLORS, "c3", "pickColor", function (c) { return c.word; }) + '</div>';
+    app.innerHTML = h;
+    document.getElementById("c-" + g5.color).classList.add("sel");
+    if (first) AudioEngine.playSeq(["inst_dress"]); else lastKeys = ["inst_dress"];
+  } else {
+    var t = g5.target;
+    h += promptBox("Sylvia wants a <b>" + t.word + "</b> dress!", ["want_" + t.id]) +
+      '<div class="stage">' + cardsHTML(g5.choices, "c3", "checkG5") + '<div class="fb" id="fb"></div></div>';
+    app.innerHTML = h;
+    if (first) AudioEngine.playSeq(["inst_dress_quiz", "want_" + t.id]); else AudioEngine.playSeq(["want_" + t.id]);
+  }
+}
+function pickColor(id) {
+  AudioEngine.sfxPop(); g5.color = id;
+  var d = document.getElementById("g5-dress");
+  d.innerHTML = img("dress_" + id, "big-pic bounce");
+  d.setAttribute("onclick", "AudioEngine.play('dress_" + id + "')");
+  var s = document.getElementById("g5-sent");
+  s.innerHTML = "🔊 She's got a " + id + " dress.";
+  s.setAttribute("onclick", "AudioEngine.play('dress_" + id + "')");
+  document.querySelectorAll(".card").forEach(function (c) { c.classList.remove("sel"); });
+  document.getElementById("c-" + id).classList.add("sel");
+  addStar();
+  AudioEngine.playSeq(["w_color_" + id, "dress_" + id]);
+}
+function nextG5(first) {
+  state.locked = false;
+  var pool = shuffle(COLORS);
+  g5.target = pool[0]; g5.choices = shuffle(pool.slice(0, 3));
+  renderG5(!!first);
+}
+function checkG5(id) {
+  if (state.locked) return;
+  var el = document.getElementById("c-" + id), t = g5.target;
+  if (id === t.id) winFeedback(el, ["dress_" + t.id], "🎉 She's got a " + t.word + " dress!", function () { nextG5(false); });
+  else wrongFeedback(el, ["want_" + t.id]);
+}
+
+var GAMES = [
+  { id: "g1", badge: "Class 03-1", bg: "#4aa8ff", img: "body_hand", icon: "🦶", title: "我的身体", en: "My body", sub: "head · eye · ear · nose · hand · foot…", open: openG1 },
+  { id: "g2", badge: "Class 03-2 · 03-3", bg: "#ff9c47", img: "feel_hungry", icon: "😋", title: "我感觉…", en: "I'm… Have a…", sub: "hungry · tired · wet · cold · thirsty · hot", open: openG2 },
+  { id: "g3", badge: "Class 03-4", bg: "#4cd97b", img: "pos_on", icon: "📦", title: "你在哪里？", en: "Where are you?", sub: "on · under · behind · in front of · in · between", open: openG3 },
+  { id: "g4", badge: "Class 03-5", bg: "#ff7eb3", img: "act_dance", icon: "💃", title: "他们会跳舞", en: "They can dance.", sub: "I · we · they · he · she + jump · swim · sing…", open: openG4 },
+  { id: "g5", badge: "Class 03-6", bg: "#9b7bff", img: "dress_red", icon: "👗", title: "Sylvia 的裙子", en: "She's got a … dress.", sub: "red · green · blue · yellow · white · black", open: openG5 }
+];
+
+renderHome(false);
+</script>
+</body>
+</html>
