@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>好好的小游戏乐园</title>
 <style>
-  :root { --bg: #fff6e5; --card: #ffffff; --ink: #3a2e2a; --accent: #ff8a3d; --accent2: #4aa3ff; }
-  * { box-sizing: border-box; }
+  :root { --bg: #fff6e5; --card: #ffffff; --ink: #3a2e2a; --accent: #ff8a3d; --accent-dark: #e06b1f; --accent2: #4aa3ff; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0; min-height: 100vh;
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
@@ -17,10 +17,70 @@
     display: flex; flex-direction: column; align-items: center;
     padding: 28px 16px 48px;
   }
+
+  /* Opening welcome splash so mobile/Feishu browsers always unlock and play the opening prompt tone */
+  #hub-splash {
+    position: fixed; inset: 0; z-index: 999;
+    background: radial-gradient(circle at 20% 20%, #fff0cc 0, transparent 45%),
+                radial-gradient(circle at 80% 80%, #cfe8ff 0, transparent 50%),
+                linear-gradient(160deg, #ffdf9e 0%, #fff5dc 48%, #d9f1ff 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; cursor: pointer;
+    transition: opacity .38s ease, transform .38s ease;
+  }
+  #hub-splash.hidden {
+    opacity: 0; pointer-events: none; transform: scale(1.04);
+  }
+  .splash-emoji {
+    font-size: 84px; line-height: 1; margin-bottom: 14px;
+    filter: drop-shadow(0 10px 16px rgba(255, 138, 61, .25));
+    animation: hubFloat 2.4s ease-in-out infinite;
+  }
+  @keyframes hubFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-10px) scale(1.04); }
+  }
+  .splash-title {
+    font-size: clamp(28px, 7vw, 38px); font-weight: 800; color: #3a2e2a;
+    margin: 0 0 8px;
+  }
+  .splash-sub {
+    font-size: 16px; color: #6e5c53; margin: 0 0 28px;
+  }
+  .splash-btn {
+    border: none; border-radius: 999px;
+    background: linear-gradient(180deg, #ff9d4d 0%, #ff7b29 100%);
+    color: #fff; font-size: 20px; font-weight: 800;
+    padding: 16px 34px; cursor: pointer;
+    box-shadow: 0 6px 0 var(--accent-dark), 0 12px 24px rgba(255, 123, 41, .32);
+    transition: transform .12s ease, box-shadow .12s ease;
+    animation: hubPulse 2s ease-in-out infinite;
+  }
+  .splash-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 var(--accent-dark), 0 6px 14px rgba(255, 123, 41, .24);
+  }
+  @keyframes hubPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+  .splash-hint {
+    margin-top: 16px; font-size: 13px; color: #8c7a70;
+  }
+
   header { text-align: center; margin-bottom: 22px; }
   header .emoji { font-size: 52px; line-height: 1; }
   h1 { font-size: 28px; margin: 8px 0 6px; }
   header p { margin: 0; font-size: 16px; color: #7a6a62; }
+  .sound-pill {
+    margin-top: 12px; display: inline-flex; align-items: center; gap: 6px;
+    border: 2px solid #ffd5ae; background: #fff; color: #d96a1c;
+    font-size: 14px; font-weight: 700; padding: 7px 15px; border-radius: 999px;
+    cursor: pointer; box-shadow: 0 3px 0 rgba(255, 138, 61, .18);
+    transition: transform .12s ease, background .15s ease;
+  }
+  .sound-pill:active { transform: translateY(2px); background: #fff4e8; }
+
   main { width: 100%; max-width: 580px; display: grid; gap: 14px; }
   a.game {
     display: flex; align-items: center; gap: 14px;
@@ -43,10 +103,19 @@
 </style>
 </head>
 <body>
+  <div id="hub-splash" role="button" tabindex="0" aria-label="开启好好的小游戏乐园">
+    <div class="splash-emoji">🌈</div>
+    <h2 class="splash-title">好好的小游戏乐园</h2>
+    <p class="splash-sub">Big Muzzy 英语互动全系列 · 10 课全收录</p>
+    <button id="hub-enter-btn" class="splash-btn" type="button">🎵 点我开启乐园 ▶</button>
+    <div class="splash-hint">点一下就有开场提示音，再选想玩的课程吧！</div>
+  </div>
+
   <header>
     <div class="emoji">🌈</div>
     <h1>好好的小游戏乐园</h1>
     <p>Big Muzzy 英语互动全系列 · 点卡片就能玩！</p>
+    <button id="hub-sound-btn" class="sound-pill" type="button">🔊 播放开场提示音</button>
   </header>
   <main>
     <a class="game" href="./big-muzzy-1/">
@@ -131,5 +200,236 @@
     </a>
   </main>
   <footer>每天玩一玩，开心说英语 ⭐</footer>
+
+<script>
+(function () {
+  /* ===== Hub Opening Prompt Tone & Click SFX (WAV <audio> + Web Audio fallback for iOS/Feishu reliability) ===== */
+  var SAMPLE_RATE = 22050;
+  var audioCtx = null;
+  var wavUrls = {};
+  var audioEls = {};
+
+  function setIosPlayback() {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (e) {}
+  }
+
+  function encodeWav(samples) {
+    var len = samples.length;
+    var buf = new ArrayBuffer(44 + len * 2);
+    var v = new DataView(buf);
+    function str(off, s) { for (var i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); }
+    str(0, "RIFF");
+    v.setUint32(4, 36 + len * 2, true);
+    str(8, "WAVE");
+    str(12, "fmt ");
+    v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true);
+    v.setUint32(24, SAMPLE_RATE, true);
+    v.setUint32(28, SAMPLE_RATE * 2, true);
+    v.setUint16(32, 2, true);
+    v.setUint16(34, 16, true);
+    str(36, "data");
+    v.setUint32(40, len * 2, true);
+    for (var i = 0; i < len; i++) {
+      var x = Math.max(-1, Math.min(1, samples[i]));
+      v.setInt16(44 + i * 2, x < 0 ? x * 32768 : x * 32767, true);
+    }
+    return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+  }
+
+  function addBell(out, startSec, durSec, freq, amp) {
+    var i0 = Math.floor(startSec * SAMPLE_RATE);
+    var n = Math.floor(durSec * SAMPLE_RATE);
+    var attack = Math.max(1, Math.floor(0.008 * SAMPLE_RATE));
+    for (var i = 0; i < n; i++) {
+      var idx = i0 + i;
+      if (idx >= out.length) break;
+      var t = i / SAMPLE_RATE;
+      var env = (i < attack ? i / attack : 1) * Math.exp(-t * (4.2 / durSec));
+      var w = Math.sin(2 * Math.PI * freq * t)
+            + 0.32 * Math.sin(2 * Math.PI * freq * 2 * t) * Math.exp(-t * 6)
+            + 0.16 * Math.sin(2 * Math.PI * freq * 3 * t) * Math.exp(-t * 10);
+      out[idx] += w * env * amp;
+    }
+  }
+
+  function buildStartWav() {
+    var dur = 1.35;
+    var out = new Float32Array(Math.floor(dur * SAMPLE_RATE));
+    // Cheerful rising game-opening arpeggio (C5-E5-G5-C6-E6) + warm sparkle chord
+    var notes = [
+      [0.00, 0.36, 523.25, 0.28],
+      [0.10, 0.36, 659.25, 0.28],
+      [0.20, 0.38, 783.99, 0.30],
+      [0.30, 0.55, 1046.50, 0.32],
+      [0.42, 0.85, 1318.51, 0.28],
+      [0.42, 0.80, 1046.50, 0.16],
+      [0.42, 0.75, 783.99, 0.14],
+      [0.54, 0.45, 1567.98, 0.18],
+      [0.64, 0.55, 2093.00, 0.14]
+    ];
+    for (var i = 0; i < notes.length; i++) {
+      addBell(out, notes[i][0], notes[i][1], notes[i][2], notes[i][3]);
+    }
+    return encodeWav(out);
+  }
+
+  function buildPopWav() {
+    var dur = 0.20;
+    var out = new Float32Array(Math.floor(dur * SAMPLE_RATE));
+    var n = out.length;
+    var phase = 0;
+    for (var i = 0; i < n; i++) {
+      var t = i / SAMPLE_RATE;
+      var freq = 460 + 560 * Math.min(1, t / 0.065);
+      phase += 2 * Math.PI * freq / SAMPLE_RATE;
+      var env = Math.min(1, t / 0.005) * Math.exp(-t * 24);
+      out[i] = Math.sin(phase) * env * 0.48;
+    }
+    addBell(out, 0.015, 0.14, 1174.66, 0.16);
+    return encodeWav(out);
+  }
+
+  function prepareWav() {
+    try {
+      if (!wavUrls.start) {
+        wavUrls.start = buildStartWav();
+        wavUrls.pop = buildPopWav();
+        ["start", "pop"].forEach(function (k) {
+          var a = new Audio(wavUrls[k]);
+          a.preload = "auto";
+          a.setAttribute("playsinline", "");
+          a.setAttribute("webkit-playsinline", "");
+          audioEls[k] = a;
+        });
+      }
+    } catch (e) {}
+  }
+
+  function playWebAudioFallback(name) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended" && audioCtx.resume) {
+        audioCtx.resume().catch(function () {});
+      }
+      var now = audioCtx.currentTime + 0.01;
+      if (name === "pop") {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(460, now);
+        o.frequency.exponentialRampToValueAtTime(980, now + 0.07);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.28, now + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now); o.stop(now + 0.17);
+        return true;
+      }
+      var freqs = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+      freqs.forEach(function (f, idx) {
+        var t = now + idx * 0.1;
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(0.22, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, t + (idx === 4 ? 0.65 : 0.3));
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t); o.stop(t + 0.7);
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function playSfx(name) {
+    setIosPlayback();
+    prepareWav();
+    var el = audioEls[name];
+    if (el) {
+      try {
+        el.pause();
+        el.currentTime = 0;
+        var p = el.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(function () { playWebAudioFallback(name); });
+        }
+        return;
+      } catch (e) {}
+    }
+    playWebAudioFallback(name);
+  }
+
+  prepareWav();
+
+  /* ===== Splash entry & replay button ===== */
+  var splash = document.getElementById("hub-splash");
+  var soundBtn = document.getElementById("hub-sound-btn");
+  var entered = false;
+
+  try {
+    if (sessionStorage.getItem("haohao_hub_entered") === "1") {
+      entered = true;
+      splash.style.display = "none";
+      splash.classList.add("hidden");
+    }
+  } catch (e) {}
+
+  function enterHub() {
+    if (entered) return;
+    entered = true;
+    playSfx("start");
+    try { sessionStorage.setItem("haohao_hub_entered", "1"); } catch (e) {}
+    splash.classList.add("hidden");
+    setTimeout(function () { splash.style.display = "none"; }, 420);
+  }
+
+  if (splash) {
+    splash.addEventListener("click", enterHub);
+    splash.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enterHub(); }
+    });
+  }
+
+  if (soundBtn) {
+    soundBtn.addEventListener("click", function () {
+      playSfx("start");
+    });
+  }
+
+  // If returning from a lesson (splash skipped), try auto-playing the welcome chime if browser permits
+  if (entered) {
+    window.addEventListener("load", function () {
+      try {
+        var el = audioEls.start;
+        if (el) {
+          var p = el.play();
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        }
+      } catch (e) {}
+    });
+  }
+
+  /* ===== Card tap pop sound ===== */
+  var links = document.querySelectorAll("a.game");
+  for (var i = 0; i < links.length; i++) {
+    links[i].addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      var href = this.href;
+      e.preventDefault();
+      playSfx("pop");
+      setTimeout(function () { window.location.href = href; }, 190);
+    });
+  }
+})();
+</script>
 </body>
 </html>
