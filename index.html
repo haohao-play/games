@@ -352,6 +352,16 @@
 
   function playSfx(name) {
     setIosPlayback();
+    // Prefer Web Audio (reliable on Android Quark/UC/WebView once unlocked by the tap);
+    // fall back to the WAV <audio> element only if Web Audio is unavailable/suspended.
+    try {
+      var AC0 = window.AudioContext || window.webkitAudioContext;
+      if (AC0) {
+        if (!audioCtx) audioCtx = new AC0();
+        if (audioCtx.state === "running") { if (playWebAudioFallback(name)) return; }
+        else if (audioCtx.resume) { try { var rp = audioCtx.resume(); if (rp && rp.catch) rp.catch(function () {}); } catch (e) {} }
+      }
+    } catch (e) {}
     prepareWav();
     var el = audioEls[name];
     if (el) {

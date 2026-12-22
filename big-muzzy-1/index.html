@@ -373,6 +373,9 @@ document.getElementById("splash-img").src = IMG_DATA.big_muzzy;
 
 /* ================= AUDIO & SFX ENGINE ================= */
 const AudioEngine = (function () {
+  /* Mobile-reliable audio engine (2026-12-22, Android Quark/UC/WebView fix):
+     Web Audio API is the PRIMARY playback path (works from timers / sequences once unlocked by the first tap);
+     HTML5 <audio> is only a fallback (data: URIs -> Blob URLs, load() before play(), stall detection). */
   var el = document.createElement("audio");
   el.preload = "auto";
   el.setAttribute("playsinline", "");
@@ -383,10 +386,15 @@ const AudioEngine = (function () {
 
   var playToken = 0;
   var ctx = null;
-  var ctxUnlocked = false;
   var activeSrc = null;
   var bufCache = {};
+  var pendingLoad = {};
+  var blobCache = {};
+  var gestureSeen = false;
+  var htmlUnlocked = false;
+  var htmlUnlockTries = 0;
   var _lastKeys = [];
+  var SILENT_WAV = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
 
   function setAudioSession() {
     try {
@@ -396,37 +404,85 @@ const AudioEngine = (function () {
     } catch (e) {}
   }
 
+  function isRunning(c) { return !!c && c.state === "running"; }
+  function needsResume(c) { return !!c && c.state !== "running" && c.state !== "closed"; }
+
   function ensureCtx() {
-    setAudioSession();
     try {
       if (!ctx) {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (AC) ctx = new AC();
       }
-      if (ctx && (ctx.state === "suspended" || ctx.state === "interrupted")) {
-        ctx.resume().catch(function () {});
-      }
-    } catch (e) {}
+    } catch (e) { ctx = null; }
     return ctx;
   }
 
-  function unlock() {
+  // Resolves with the context once it is running (or after timeoutMs), never rejects.
+  function resumeCtx(timeoutMs) {
     var c = ensureCtx();
-    if (c && !ctxUnlocked) {
-      ctxUnlocked = true;
+    if (!c) return Promise.resolve(null);
+    if (!needsResume(c) || !c.resume) return Promise.resolve(c);
+    return new Promise(function (resolve) {
+      var done = false;
+      function fin() {
+        if (done) return;
+        done = true;
+        try { c.removeEventListener("statechange", onState); } catch (e) {}
+        resolve(c);
+      }
+      function onState() { if (!needsResume(c)) fin(); }
+      try { c.addEventListener("statechange", onState); } catch (e) {}
       try {
-        var b = c.createBuffer(1, 1, 22050);
-        var s = c.createBufferSource();
-        s.buffer = b;
-        s.connect(c.destination);
-        s.start(0);
+        var p = c.resume();
+        if (p && typeof p.then === "function") p.then(fin, function () { setTimeout(fin, 50); });
       } catch (e) {}
-    }
+      setTimeout(fin, timeoutMs || 1500);
+    });
   }
 
-  document.addEventListener("touchstart", unlock, { passive: true });
-  document.addEventListener("pointerdown", unlock, { passive: true });
-  document.addEventListener("click", unlock, { passive: true });
+  function silentKick(c) {
+    try {
+      var b = c.createBuffer(1, 1, 22050);
+      var s = c.createBufferSource();
+      s.buffer = b;
+      s.connect(c.destination);
+      s.start(0);
+    } catch (e) {}
+  }
+
+  // Unlock the shared <audio> element for later fallback use, without interrupting real playback.
+  function unlockHtmlAudio() {
+    if (htmlUnlocked) return;
+    try {
+      if (!el.paused && el.src && el.src !== SILENT_WAV && el.currentSrc !== SILENT_WAV) return;
+      if (htmlUnlockTries >= 3) return;
+      htmlUnlockTries++;
+      if ((el.getAttribute("src") || "") !== SILENT_WAV) el.src = SILENT_WAV;
+      var p = el.play();
+      if (p && typeof p.then === "function") {
+        p.then(function () { htmlUnlocked = true; try { el.pause(); } catch (e) {} }, function () {});
+      } else htmlUnlocked = true;
+    } catch (e) {}
+  }
+
+  // Must be called synchronously from a user gesture.
+  function unlock(inGesture) {
+    if (inGesture !== false) { gestureSeen = true; setAudioSession(); }
+    var c = ensureCtx();
+    if (c) {
+      silentKick(c); // starting a source inside the gesture unlocks Web Audio on iOS
+      if (needsResume(c) && c.resume) { try { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+    }
+    unlockHtmlAudio();
+    return c;
+  }
+
+  ["touchstart", "touchend", "pointerdown", "mousedown", "click", "keydown"].forEach(function (ev) {
+    document.addEventListener(ev, function () { unlock(true); }, { passive: true, capture: true });
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && gestureSeen) resumeCtx(300);
+  });
 
   function stopWebAudio() {
     if (activeSrc) {
@@ -436,9 +492,7 @@ const AudioEngine = (function () {
     }
   }
 
-  function stop() {
-    playToken++;
-    stopWebAudio();
+  function stopHtmlAudio() {
     try {
       el.onended = null;
       el.onerror = null;
@@ -446,14 +500,33 @@ const AudioEngine = (function () {
     } catch (e) {}
   }
 
+  function stop() {
+    playToken++;
+    stopWebAudio();
+    stopHtmlAudio();
+  }
+
   function dataUriToArrayBuffer(uri) {
     var idx = uri.indexOf(",");
-    var b64 = idx >= 0 ? uri.slice(idx + 1) : uri;
-    var bin = atob(b64);
+    var meta = idx >= 0 ? uri.slice(0, idx) : "";
+    var body = idx >= 0 ? uri.slice(idx + 1) : uri;
+    var bin = /;base64/i.test(meta) ? atob(body) : decodeURIComponent(body);
     var len = bin.length;
     var bytes = new Uint8Array(len);
     for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
     return bytes.buffer;
+  }
+
+  // data: URIs are unreliable in <audio> on some Android browsers -> convert to Blob URL (cached)
+  function toPlayableUrl(url) {
+    if (!url || url.indexOf("data:") !== 0 || typeof Blob === "undefined" || !window.URL || !URL.createObjectURL) return url;
+    if (blobCache[url]) return blobCache[url];
+    try {
+      var mime = (url.slice(5, url.indexOf(";")) || "audio/mpeg");
+      var blob = new Blob([dataUriToArrayBuffer(url)], { type: mime });
+      blobCache[url] = URL.createObjectURL(blob);
+      return blobCache[url];
+    } catch (e) { return url; }
   }
 
   function decodeBuffer(c, ab) {
@@ -467,58 +540,116 @@ const AudioEngine = (function () {
 
   function loadWebAudioBuffer(url) {
     if (bufCache[url]) return Promise.resolve(bufCache[url]);
+    if (pendingLoad[url]) return pendingLoad[url];
     var c = ensureCtx();
     if (!c) return Promise.reject(new Error("no AudioContext"));
     var abPromise;
     if (url.indexOf("data:") === 0) {
       try { abPromise = Promise.resolve(dataUriToArrayBuffer(url)); }
       catch (e) { return Promise.reject(e); }
-    } else {
+    } else if (typeof fetch === "function") {
       abPromise = fetch(url).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.arrayBuffer();
       });
+    } else {
+      abPromise = new Promise(function (resolve, reject) {
+        var x = new XMLHttpRequest();
+        x.open("GET", url, true);
+        x.responseType = "arraybuffer";
+        x.onload = function () { if (x.status >= 200 && x.status < 300 || x.status === 0) resolve(x.response); else reject(new Error("HTTP " + x.status)); };
+        x.onerror = function () { reject(new Error("xhr error")); };
+        x.send();
+      });
     }
-    return abPromise.then(function (ab) {
+    var pr = abPromise.then(function (ab) {
       return decodeBuffer(c, ab);
     }).then(function (buf) {
       bufCache[url] = buf;
+      delete pendingLoad[url];
       return buf;
+    }, function (err) {
+      delete pendingLoad[url];
+      throw err;
     });
+    pendingLoad[url] = pr;
+    return pr;
   }
 
+  // Resolves true if played through Web Audio, false if it could not play (caller falls back to <audio>).
   function playViaWebAudio(url, tk) {
     return new Promise(function (resolve) {
-      if (tk !== playToken) return resolve();
+      if (tk !== playToken) return resolve(true);
       var c = ensureCtx();
-      if (!c) return resolve();
-      var done = false;
-      function fin() { if (!done) { done = true; resolve(); } }
-      var timer = setTimeout(fin, 15000);
+      if (!c) return resolve(false);
+      var settled = false;
+      function fin(ok) { if (!settled) { settled = true; resolve(ok); } }
       loadWebAudioBuffer(url).then(function (buf) {
-        if (tk !== playToken) { clearTimeout(timer); return fin(); }
-        if (c.state === "suspended" || c.state === "interrupted") {
-          c.resume().catch(function () {});
-        }
-        stopWebAudio();
-        var src = c.createBufferSource();
-        src.buffer = buf;
-        src.connect(c.destination);
-        activeSrc = src;
-        src.onended = function () {
-          if (activeSrc === src) activeSrc = null;
-          clearTimeout(timer);
-          fin();
-        };
-        src.start(0);
+        if (tk !== playToken) return fin(true);
+        // make sure the context is really running BEFORE starting the source,
+        // otherwise the sound plays into a suspended context = silence
+        var rp = needsResume(c) ? resumeCtx(1500) : Promise.resolve(c);
+        rp.then(function () {
+          if (tk !== playToken) return fin(true);
+          if (!isRunning(c)) return fin(false);
+          stopWebAudio();
+          var src = c.createBufferSource();
+          src.buffer = buf;
+          src.connect(c.destination);
+          activeSrc = src;
+          var durMs = Math.ceil((buf.duration || 0) * 1000);
+          var timer = setTimeout(function () { fin(true); }, durMs + 3000);
+          src.onended = function () {
+            if (activeSrc === src) activeSrc = null;
+            clearTimeout(timer);
+            fin(true);
+          };
+          try { src.start(0); } catch (e) { clearTimeout(timer); fin(false); }
+        });
       }).catch(function () {
-        clearTimeout(timer);
-        fin();
+        fin(false);
       });
     });
   }
 
-  function resolveUrl(key) {
+  // HTML5 <audio> fallback. Resolves when finished (or when it fails).
+  function playViaHtmlAudio(url, tk) {
+    return new Promise(function (resolve) {
+      if (tk !== playToken) return resolve();
+      var done = false;
+      var stallTimer = null;
+      function fin() {
+        if (done) return;
+        done = true;
+        clearTimeout(timer); clearTimeout(stallTimer);
+        resolve();
+      }
+      var timer = setTimeout(fin, 20000);
+      stopWebAudio();
+      el.muted = false;
+      el.volume = 1;
+      el.onended = fin;
+      el.onerror = fin;
+      try {
+        var src = toPlayableUrl(url);
+        if (el.src !== src) { el.src = src; try { el.load(); } catch (e) {} }
+        else { try { el.currentTime = 0; } catch (e) {} }
+        var p = el.play();
+        if (p && typeof p.then === "function") p.catch(function () { fin(); });
+        // stall detection: if playback never advances, give up instead of hanging the sequence
+        stallTimer = setTimeout(function () {
+          if (done || tk !== playToken) return;
+          var advanced = false;
+          try { advanced = el.currentTime > 0.01 && !el.paused; } catch (e) {}
+          if (!advanced) { try { el.pause(); } catch (e) {} fin(); }
+        }, 1200);
+      } catch (e) {
+        fin();
+      }
+    });
+  }
+
+    function resolveUrl(key) {
     return (typeof AUDIO_DATA !== "undefined" && AUDIO_DATA[key]) ? AUDIO_DATA[key] : null;
   }
 
@@ -527,31 +658,13 @@ const AudioEngine = (function () {
       if (tk !== playToken) return resolve();
       var url = resolveUrl(key);
       if (!url) return resolve();
-      ensureCtx();
-      stopWebAudio();
-      var done = false;
-      var fellBack = false;
-      function fin() { if (!done) { done = true; clearTimeout(timer); resolve(); } }
-      var timer = setTimeout(fin, 15000);
-      function fallback() {
-        if (done || fellBack || tk !== playToken) return fin();
-        fellBack = true;
-        try { el.onended = null; el.onerror = null; el.pause(); } catch (e) {}
-        playViaWebAudio(url, tk).then(fin);
-      }
-      el.muted = false;
-      el.volume = 1;
-      el.onended = fin;
-      el.onerror = fallback;
-      try {
-        el.src = url;
-        var p = el.play();
-        if (p && typeof p.then === "function") {
-          p.catch(fallback);
-        }
-      } catch (e) {
-        fallback();
-      }
+      var c = ensureCtx();
+      if (!c) return playViaHtmlAudio(url, tk).then(resolve);
+      playViaWebAudio(url, tk).then(function (ok) {
+        if (ok || tk !== playToken) return resolve();
+        // Web Audio unavailable/suspended (e.g. no gesture yet) or decode failed -> <audio> fallback
+        playViaHtmlAudio(url, tk).then(resolve);
+      });
     });
   }
 
@@ -574,27 +687,34 @@ const AudioEngine = (function () {
     }
   }
 
+  // short synthesized tones; waits for the context to run so they are never scheduled into a suspended context
   function tone(freq, dur, type, vol, delay) {
     var c = ensureCtx();
     if (!c) return;
-    try {
-      var now = c.currentTime + (delay || 0);
-      var osc = c.createOscillator();
-      var g = c.createGain();
-      osc.type = type || "sine";
-      osc.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(vol || 0.14, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      osc.connect(g);
-      g.connect(c.destination);
-      osc.start(now);
-      osc.stop(now + dur);
-    } catch (e) {}
+    function go() {
+      try {
+        if (!isRunning(c)) return;
+        var now = c.currentTime + (delay || 0);
+        var osc = c.createOscillator();
+        var g = c.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(vol || 0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      } catch (e) {}
+    }
+    if (isRunning(c)) go();
+    else resumeCtx(1500).then(go);
   }
 
   return {
     unlock: unlock,
     stop: stop,
+    getContext: function () { return ensureCtx(); },
     play: function (key) { return playSeq([key]); },
     playSeq: playSeq,
     replay: function () {
@@ -736,6 +856,7 @@ function startWorld() {
   if (_worldStarted) return;
   _worldStarted = true;
   try { AudioEngine.unlock(); } catch (e) {}
+  try { if (window.HaohaoSFX) window.HaohaoSFX.unlock(true); } catch (e) {}
   try { AudioEngine.sfxPop(); } catch (e) {}
   var sp = document.getElementById("splash");
   if (sp) {
@@ -1374,6 +1495,315 @@ function checkG5Grid(tid, n) {
     AudioEngine.sfxOops(); AudioEngine.play("try_again");
   }
 }
+
+/* ===== HaohaoSFX: rich child-friendly Web Audio sound effects + audio reliability (added 2026-12-22) ===== */
+(function () {
+  if (window.HaohaoSFX) return;
+  var ctx = null, master = null, noiseBuf = null;
+  var gestureSeen = false, startPlayed = false, startPending = false, lastStartAt = 0;
+
+  function ensureCtx() {
+    try {
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0.9;
+        // gentle limiter so layered effects never clip harshly
+        if (ctx.createDynamicsCompressor) {
+          var comp = ctx.createDynamicsCompressor();
+          try { comp.threshold.value = -10; comp.ratio.value = 6; } catch (e) {}
+          master.connect(comp); comp.connect(ctx.destination);
+        } else master.connect(ctx.destination);
+      }
+      if (ctx.state !== "running" && ctx.state !== "closed" && ctx.resume) {
+        var p = ctx.resume(); if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) {}
+    return ctx;
+  }
+  function running() { return ctx && ctx.state === "running"; }
+
+  // iOS: make Web Audio audible even when the ring/silent switch is on
+  function iosPlaybackSession() {
+    try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch (e) {}
+  }
+
+  function unlockCtx(inGesture) {
+    if (inGesture) { gestureSeen = true; iosPlaybackSession(); }
+    var c = ensureCtx();
+    if (!c) return;
+    try { // silent buffer unlocks Web Audio on iOS without touching the <audio> element
+      var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+      s.buffer = b; s.connect(c.destination); s.start(0);
+    } catch (e) {}
+    if (startPending) { var tries = 0; (function chk() { if (running()) { startPending = false; playStart(true); } else if (++tries < 20) setTimeout(chk, 50); })(); }
+  }
+
+  /* ---------- synth helpers ---------- */
+  function env(g, t, vol, attack, dur) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  }
+  // opts: {to: pitch target, attack, lp: lowpass Hz, detune}
+  function osc(type, freq, t, dur, vol, o) {
+    o = o || {};
+    var c = ctx, s = c.createOscillator(), g = c.createGain();
+    s.type = type;
+    s.frequency.setValueAtTime(freq, t);
+    if (o.to) s.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur));
+    if (o.detune) s.detune.setValueAtTime(o.detune, t);
+    env(g, t, vol, o.attack || 0.008, dur);
+    var node = g;
+    if (o.lp) { var f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = o.lp; g.connect(f); node = f; }
+    s.connect(g); node.connect(master);
+    s.start(t); s.stop(t + dur + 0.05);
+  }
+  function noise(t, dur, vol, f0, f1, type) {
+    var c = ctx;
+    if (!noiseBuf) {
+      noiseBuf = c.createBuffer(1, c.sampleRate * 1, c.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    var s = c.createBufferSource(); s.buffer = noiseBuf;
+    var f = c.createBiquadFilter(); f.type = type || "bandpass"; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(f0, t);
+    if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    var g = c.createGain(); env(g, t, vol, 0.01, dur);
+    s.connect(f); f.connect(g); g.connect(master);
+    s.start(t); s.stop(t + dur + 0.05);
+  }
+  // bell / glockenspiel: fundamental + bright partials with fast decay
+  function bell(freq, t, dur, vol) {
+    osc("sine", freq, t, dur, vol, { attack: 0.004 });
+    osc("sine", freq * 2.76, t, dur * 0.45, vol * 0.28, { attack: 0.003 });
+    osc("sine", freq * 5.4, t, dur * 0.2, vol * 0.1, { attack: 0.002 });
+  }
+  // marimba: fundamental + 4th harmonic, short woody decay
+  function marimba(freq, t, dur, vol) {
+    osc("sine", freq, t, dur, vol, { attack: 0.003 });
+    osc("sine", freq * 4, t, dur * 0.25, vol * 0.25, { attack: 0.002 });
+    noise(t, 0.015, vol * 0.25, 3000, 1500, "highpass");
+  }
+  function sparkle(t, n, base, spread) {
+    for (var i = 0; i < n; i++) bell(base * Math.pow(2, (Math.random() * spread) / 12), t + i * 0.045 + Math.random() * 0.02, 0.35, 0.07);
+  }
+
+  var SFX = {
+    // bright rising arpeggio + bell sparkle
+    start: function (t) {
+      var notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+      notes.forEach(function (f, i) {
+        var tt = t + i * 0.1;
+        osc("triangle", f, tt, i === notes.length - 1 ? 0.7 : 0.3, 0.2, { attack: 0.01 });
+        osc("sine", f * 2, tt, 0.22, 0.05);
+      });
+      sparkle(t + 0.5, 6, 2093, 12);
+      bell(1567.98, t + 0.52, 0.9, 0.14);
+    },
+    // warm bubbly cartoon pop with pitch bend
+    pop: function (t) {
+      osc("sine", 420, t, 0.13, 0.32, { to: 980, glide: 0.06, attack: 0.004 });
+      osc("triangle", 840, t + 0.01, 0.08, 0.08, { to: 1500, glide: 0.05 });
+      noise(t, 0.03, 0.08, 1800, 900);
+    },
+    click: function (t) { SFX.pop(t); },
+    // crisp wooden marimba tick
+    tick: function (t) { marimba(1174.66, t, 0.09, 0.22); },
+    // ascending chime + soft swoosh
+    next: function (t) {
+      noise(t, 0.28, 0.12, 500, 4000);
+      [659.25, 830.61, 987.77, 1318.51].forEach(function (f, i) { bell(f, t + 0.06 + i * 0.07, 0.4, 0.16); });
+    },
+    whoosh: function (t) { SFX.next(t); },
+    // magical sparkling glockenspiel arpeggio
+    star: function (t) {
+      [1046.5, 1318.51, 1567.98, 2093].forEach(function (f, i) { bell(f, t + i * 0.06, 0.55, 0.16); });
+      sparkle(t + 0.22, 5, 2637, 10);
+    },
+    // joyful celebration chord + sparkle chime (short, mixes with the spoken answer)
+    win: function (t) {
+      [523.25, 659.25, 783.99].forEach(function (f) {
+        osc("triangle", f, t, 0.55, 0.11, { attack: 0.012 });
+        osc("sine", f, t, 0.55, 0.07, { detune: 6 });
+      });
+      [783.99, 1046.5, 1318.51, 1567.98].forEach(function (f, i) { bell(f, t + 0.05 + i * 0.075, 0.45, 0.14); });
+      sparkle(t + 0.35, 5, 2093, 12);
+    },
+    correct: function (t) { SFX.win(t); },
+    // gentle funny cartoon descending "boing"
+    oops: function (t) {
+      var s = ctx.createOscillator(), g = ctx.createGain();
+      s.type = "triangle";
+      s.frequency.setValueAtTime(392, t);
+      s.frequency.exponentialRampToValueAtTime(196, t + 0.42);
+      // wobble
+      var lfo = ctx.createOscillator(), lg = ctx.createGain();
+      lfo.frequency.value = 14; lg.gain.value = 18;
+      lfo.connect(lg); lg.connect(s.frequency);
+      env(g, t, 0.2, 0.01, 0.48);
+      var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1800;
+      s.connect(g); g.connect(lp); lp.connect(master);
+      s.start(t); s.stop(t + 0.55); lfo.start(t); lfo.stop(t + 0.55);
+      osc("sine", 330, t + 0.2, 0.25, 0.08, { to: 175, glide: 0.22 });
+    },
+    // triumphant playful victory melody
+    fanfare: function (t) {
+      var mel = [[523.25, 0, 0.14], [523.25, 0.15, 0.14], [523.25, 0.3, 0.14], [659.25, 0.45, 0.3], [587.33, 0.78, 0.14], [659.25, 0.93, 0.14], [783.99, 1.08, 0.7]];
+      mel.forEach(function (n) {
+        osc("square", n[0], t + n[1], n[2] + 0.08, 0.07, { attack: 0.01, lp: 2600 });
+        osc("triangle", n[0], t + n[1], n[2] + 0.1, 0.16, { attack: 0.01 });
+      });
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f) { osc("triangle", f, t + 1.08, 1.0, 0.09, { attack: 0.02 }); bell(f * 2, t + 1.1, 0.9, 0.08); });
+      sparkle(t + 1.2, 8, 2093, 14);
+      noise(t + 1.05, 0.5, 0.06, 4000, 8000, "highpass");
+    }
+  };
+  SFX.victory = SFX.fanfare; SFX.welcome = SFX.start;
+
+  function schedule(fn, delay) {
+    try { fn(ctx.currentTime + 0.015 + (delay || 0)); } catch (e) {}
+  }
+  function play(name, delay) {
+    try {
+      ensureCtx();
+      if (!ctx) return false;
+      var fn = SFX[name]; if (!fn) return false;
+      if (running()) { schedule(fn, delay); return true; }
+      // context still suspended/interrupted (Android Quark/UC/WebView): wait for resume(),
+      // otherwise tones would be scheduled into a frozen timeline and never be heard in time
+      var c = ctx, tries = 0;
+      var resume = function () { try { if (c.state !== "running" && c.state !== "closed" && c.resume) { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } } catch (e) {} };
+      resume();
+      (function waitRun() {
+        if (c.state === "running") schedule(fn, delay);
+        else if (++tries < 40) { if (tries % 5 === 0) resume(); setTimeout(waitRun, 50); }
+      })();
+      return true;
+    } catch (e) { return false; }
+  }
+
+
+  function playStart(force) {
+    var now = Date.now();
+    if (startPlayed && !force) return;
+    if (now - lastStartAt < 1200) return;
+    if (play("start")) { startPlayed = true; startPending = false; lastStartAt = now; }
+    else startPending = true;
+  }
+
+  var api = {
+    play: play,
+    unlock: unlockCtx,
+    start: function () { playStart(false); },
+    isRunning: running,
+    gestureSeen: function () { return gestureSeen; }
+  };
+  ["start", "pop", "click", "tick", "next", "whoosh", "star", "win", "correct", "oops", "fanfare"].forEach(function (n) {
+    api[n] = function (d) { return play(n, d); };
+  });
+  window.HaohaoSFX = api;
+
+  /* ---------- gesture handling ---------- */
+  var firstGestureDone = false;
+  function onGesture() {
+    unlockCtx(true);
+    if (!firstGestureDone) {
+      firstGestureDone = true;
+      // very first tap/click: play the start prompt tone if it has not sounded yet
+      setTimeout(function () { if (!startPlayed) playStart(false); }, 0);
+    }
+  }
+  ["pointerdown", "touchstart", "touchend", "mousedown", "click", "keydown"].forEach(function (ev) {
+    document.addEventListener(ev, onGesture, { passive: true, capture: true });
+  });
+  // returning from background: resume context on next sound
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && gestureSeen) ensureCtx(); });
+
+  // try autoplay on load (works on some desktop browsers); otherwise wait for first tap
+  function tryAuto() { ensureCtx(); setTimeout(function () { if (running()) playStart(false); else startPending = true; }, 250); }
+  if (document.readyState === "complete") tryAuto(); else window.addEventListener("load", tryAuto);
+
+  /* ---------- upgrade the lesson AudioEngine ---------- */
+  var AE = (typeof AudioEngine !== "undefined") ? AudioEngine : window.AudioEngine;
+  if (!AE) return;
+  AE.sfxPop = function () { if (!play("pop") && gestureSeen) {} };
+  AE.sfxClick = AE.sfxPop;
+  AE.sfxTick = function () { play("tick"); };
+  AE.sfxWin = function () { play("win"); };
+  AE.sfxCorrect = AE.sfxWin;
+  AE.sfxOops = function () { play("oops"); };
+  AE.sfxStart = function () { playStart(true); };
+  AE.sfxWelcome = AE.sfxStart;
+  AE.sfxNext = function () { play("next"); };
+  AE.sfxWhoosh = AE.sfxNext;
+  AE.sfxStar = function () { play("star"); };
+  AE.sfxFanfare = function () { play("fanfare"); };
+  AE.sfxVictory = AE.sfxFanfare;
+
+  function wrap(name, fn) {
+    var orig = window[name];
+    if (typeof orig !== "function" || orig.__hsfx) return;
+    var w = function () { return fn(orig, this, arguments); };
+    w.__hsfx = true;
+    window[name] = w;
+  }
+  function swapPop(name, replacement) {
+    wrap(name, function (orig, self, args) {
+      var oldPop = AE.sfxPop;
+      AE.sfxPop = replacement;
+      try { return orig.apply(self, args); } finally { AE.sfxPop = oldPop; }
+    });
+  }
+
+  // Start button: start prompt tone (also covers lessons with a splash screen)
+  wrap("startWorld", function (orig, self, args) {
+    unlockCtx(true);
+    var r = orig.apply(self, args);
+    playStart(true);
+    return r;
+  });
+  // entering an activity: cheerful start/entry tone instead of the plain pop
+  swapPop("openGame", function () { playStart(true); });
+  // switching tabs / activities: ascending chime
+  Object.keys(window).forEach(function (k) {
+    if (/^(set[A-Z]\w*|setStory|shopMode|daysMode|\w+Mode|newBall|newDate|startQuiz|start\w*Quiz|startG5Grid|startOrder)$/.test(k) && k !== "startWorld") {
+      swapPop(k, function () { play("next"); });
+    }
+  });
+  // advancing to the next question: light swoosh/chime
+  Object.keys(window).forEach(function (k) {
+    if (/^next[A-Z]/.test(k)) {
+      wrap(k, function (orig, self, args) {
+        if (args[0] !== true) play("next", 0.05);
+        return orig.apply(self, args);
+      });
+    }
+  });
+  // earning a star: sparkle
+  wrap("addStar", function (orig, self, args) {
+    var r = orig.apply(self, args);
+    play("star", 0.12);
+    return r;
+  });
+
+  // finishing an activity (trophy "Hooray! You finished!" / filled grid): victory fanfare
+  var lastFanfare = 0, finishSeen = false;
+  function checkFinish() {
+    var txt = "";
+    try { txt = (document.getElementById("app") || document.body).textContent || ""; } catch (e) {}
+    var fin = /You finished|filled the whole grid/i.test(txt);
+    if (fin && !finishSeen && Date.now() - lastFanfare > 1500) { lastFanfare = Date.now(); play("fanfare", 0.15); }
+    finishSeen = fin;
+  }
+  try {
+    var target = document.getElementById("app") || document.body;
+    new MutationObserver(checkFinish).observe(target, { childList: true, subtree: true });
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
