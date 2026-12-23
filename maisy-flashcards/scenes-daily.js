@@ -1,0 +1,646 @@
+import {
+  define,
+  hit,
+  tap,
+  collect,
+  actor,
+  path,
+  oval,
+  box,
+  group,
+  at,
+  label,
+  star,
+  flower,
+  art,
+  motion,
+  repeat,
+  burst,
+  bubbles,
+  shadow,
+  door,
+  white,
+  red,
+  blue,
+  yellow,
+  green,
+  orange,
+  ink,
+} from "./scene.js";
+const meta = [
+  ["take-a-bath", "Take a bath", "洗澡", "daily", 1],
+  ["put-on-clothes", "Put on your clothes", "穿上你的衣服", "daily", 2],
+  ["take-off-clothes", "Take off your clothes", "脱下你的衣服", "daily", 3],
+  ["wake-up", "Wake up", "醒一醒", "daily", 4],
+  ["knock-door", "Knock the door", "敲门", "daily", 5],
+  ["open-door", "Open the door", "开门", "daily", 6],
+  ["sing-song", "Sing a song", "唱首歌", "daily", 7],
+  ["take-nap", "Take a nap", "小睡一下", "daily", 8],
+  ["brush-teeth", "Brush your teeth", "刷牙", "daily", 9],
+  ["wash-hands", "Wash your hands", "洗手", "daily", 10],
+  ["wash-face", "Wash your face", "洗脸", "daily", 11],
+  ["drink-water", "Drink water", "喝水", "daily", 12],
+  ["draw-picture", "Draw a picture", "画画", "daily", 13],
+  ["go-toilet", "Go to the toilet", "上厕所", "daily", 14],
+  ["read-book", "Read a book", "看一本书", "daily", 15],
+  ["clean-room", "Clean the room", "打扫房间", "daily", 16],
+];
+const card = (i, ...args) => define(meta[i - 1], ...args);
+const mouse = (x = 180, y = 71, s = 1.24, o = {}) => actor("Maisy", x, y, s, o);
+const pipe = (x, y) =>
+  group(
+    path("M0 55V17Q0 7 11 7H44V25", "none", 'stroke-width="14"') +
+      path(
+        "M0 55V17Q0 7 11 7H44V25",
+        "none",
+        'stroke="#a5c1c3" stroke-width="8"',
+      ) +
+      box(1, -3, 25, 8, 3, red),
+    `translate(${x} ${y})`,
+  );
+const shirt = (x, y, s = 1) =>
+  at(
+    x,
+    y,
+    s,
+    path("M0 9 16 0Q26 11 36 0L53 9 47 22 39 18 40 46 11 45 12 19 5 23Z", red),
+  );
+const pants = (x, y, s = 1) =>
+  at(x, y, s, path("M0 0 42 0 44 44 28 45 21 23 14 46 -2 44Z", blue));
+const stream = (x, y, h) =>
+  repeat(3, (i) =>
+    path(
+      `M${x + i * 5} ${y}q-3 16 0 ${h}`,
+      "none",
+      'stroke="#65bede" stroke-width="3"',
+    ),
+  );
+const duck = (x, y, s) =>
+  at(
+    x,
+    y,
+    s,
+    oval(18, 18, 19, 11, yellow) +
+      oval(31, 5, 10, 10, yellow) +
+      path("M40 3l10 4 -11 3Z", orange) +
+      oval(33, 2, 2, 2, ink),
+  );
+const bed = (s, night) =>
+  box(124, 168, 372, 114, 12, night ? "#db783c" : red) +
+  box(139, 151, 333, 61, 18, white) +
+  box(129, 174, 70, 32, 12, "#ffe0ac") +
+  box(119, 132, 13, 163, 6, red) +
+  oval(126, 127, 12, 9, "#e9b356") +
+  box(486, 155, 13, 140, 6, red) +
+  path("M459 139l-10 103 -12 14 26 4 -7 -17Z", green) +
+  mouse(181, night ? 105 : s.n % 2 ? 66 : 113, 1, {
+    closed: night ? !!(s.n % 2) : !(s.n % 2),
+    armR: s.n % 2 ? -80 : 0,
+    outfit: "pajamas",
+  }) +
+  actor("Panda", 280, 150, 0.53) +
+  box(
+    174,
+    night && s.n % 2 ? 174 : 204,
+    311,
+    62,
+    12,
+    night ? orange : "#b5ddd0",
+  ) +
+  repeat(7, (i) => flower(198 + i * 43, 229, 0.46, night ? "#fadc76" : white));
+const book = (x, y, s, page) =>
+  at(
+    x,
+    y,
+    s,
+    path(
+      "M0 3Q18 -3 37 5Q52 -2 76 0L75 45Q55 41 37 49Q17 42 0 48Z",
+      "#ffe191",
+    ) +
+      path("M37 5v43") +
+      [
+        oval(54, 24, 10, 6, blue) +
+          path("M62 24l8 -6v12Z", blue) +
+          oval(50, 23, 1, 1, ink),
+        star(55, 24, 0.8, yellow),
+        art(61, 40, 8, 30, 29),
+        repeat(3, (i) =>
+          path(
+            `M${41 + i * 3} 31q${13 - i * 3} ${-27 + i * 4} ${27 - i * 6} 0`,
+            "none",
+            `stroke="${[red, orange, green][i]}" stroke-width="3"`,
+          ),
+        ),
+      ][page],
+  );
+export const cards = [
+  card(
+    1,
+    "点泡泡洗澡，再点水龙头和小黄鸭，听听它们的声音！",
+    (s) =>
+      shadow(315, 292, 169) +
+      box(167, 262, 22, 30, 6, "#c87834") +
+      box(416, 261, 22, 30, 6, "#c87834") +
+      mouse(211, 66, 1.18, { outfit: "bath", happy: s.n > 0, armR: -42 }) +
+      pipe(405, 100) +
+      (s.key === "tap" && s.pulse ? stream(447, 127, 55) : "") +
+      path(
+        "M129 184Q270 172 472 183L454 249Q443 279 402 279L197 281Q147 276 138 244Z",
+        "#f69b40",
+      ) +
+      oval(301, 182, 172, 16, "#9edce5") +
+      bubbles(167, 176, 13) +
+      bubbles(301, 177, 6) +
+      hit("foam", "搓泡泡", 132, 145, 216, 82, "") +
+      hit("tap", "打开水龙头", 392, 84, 82, 82, "") +
+      hit(
+        "duck",
+        "捏捏小黄鸭",
+        341,
+        136,
+        60,
+        69,
+        s.pulse && s.key === "duck"
+          ? motion(
+              duck(345, 163, 0.92),
+              "rotate",
+              "0 368 176;-17 368 176;11 368 176;0 368 176",
+              0.48,
+            )
+          : duck(345, 163, 0.92),
+      ) +
+      (s.pulse
+        ? burst(s.key === "duck" ? 368 : 283, 150, "water") +
+          bubbles(272, 119, 4)
+        : ""),
+    (s, k) => {
+      s.n++;
+      return {
+        sound: k === "duck" ? "chirp" : k === "tap" ? "water" : "bubble",
+      };
+    },
+    { free: true, theme: "bathroom" },
+  ),
+  card(
+    2,
+    "先点蓝裤子，再点红上衣，帮波波穿好衣服。",
+    (s) =>
+      shadow(274, 286) +
+      mouse(191, 68, 1.25, { outfit: s.n > 1 ? "redShirt" : "undies" }) +
+      (s.n > 0
+        ? s.n === 1 && s.pulse
+          ? motion(
+              pants(246, 219, 1.36),
+              "translate",
+              "133 12;44 -26;0 0",
+              0.48,
+            )
+          : pants(246, 219, 1.36)
+        : "") +
+      (s.n < 1
+        ? hit("pants", "穿裤子", 367, 175, 95, 91, pants(377, 186, 1.42))
+        : "") +
+      (s.n < 2
+        ? hit("shirt", "穿上衣", 442, 194, 90, 80, shirt(450, 201, 1.25))
+        : s.pulse
+          ? motion(
+              shirt(239, 171, 1.32),
+              "translate",
+              "208 28;67 -43;0 0",
+              0.48,
+            ) + burst(325, 111)
+          : ""),
+    (s, k) => {
+      if (k !== ["pants", "shirt"][s.n]) return false;
+      s.n++;
+      return { sound: "zip" };
+    },
+    { goal: 2 },
+  ),
+  card(
+    3,
+    "向上擦一擦红毛衣，看看是谁从领口钻出来了！",
+    (s) =>
+      hit(
+        "lift",
+        "向上脱毛衣",
+        168,
+        43,
+        310,
+        258,
+        mouse(219, 68, 1.21, { outfit: "undies", armR: -145, armL: 128 }) +
+          (s.n
+            ? s.pulse
+              ? motion(
+                  shirt(398, 215, 1.4),
+                  "translate",
+                  "-145 -105;-140 -183;0 0",
+                  0.72,
+                )
+              : shirt(398, 215, 1.4)
+            : shirt(245, 96, 2.04)),
+      ),
+    tap("zip"),
+  ),
+  card(
+    4,
+    "点太阳叫波波起床，看她伸个大懒腰。",
+    (s) =>
+      hit(
+        "sun",
+        "叫醒波波",
+        48,
+        25,
+        536,
+        294,
+        box(393, 43, 110, 91, 6, s.n % 2 ? "#b8e7f6" : "#7182a1") +
+          oval(445, 85, 22, 22, yellow) +
+          (!(s.n % 2)
+            ? path("M392 44h53l-18 83h-35ZM503 44h-54l18 83h36Z", "#90ac86")
+            : "") +
+          bed(s, false),
+      ),
+    tap("bell"),
+  ),
+  card(
+    5,
+    "在绿门上敲三下，咚、咚、咚！",
+    (s) =>
+      box(258, 44, 153, 232, 5, "#dd9c5b") +
+      box(59, 87, 55, 70, 4, "#a6d6dd") +
+      path("M86 89v65 M62 120h49") +
+      box(498, 87, 55, 70, 4, "#a6d6dd") +
+      path("M525 89v65 M500 120h49") +
+      path("M448 214h29l-6 26h-17Z", red) +
+      path("M463 217l-4 -26", "none", 'stroke="#53864a"') +
+      hit(
+        "knock",
+        "敲敲绿门",
+        248,
+        44,
+        173,
+        236,
+        at(
+          267,
+          58,
+          1.1,
+          s.pulse
+            ? motion(door(0, 0), "translate", "0 0;3 0;-3 0;0 0", 0.24)
+            : door(0, 0),
+        ),
+      ) +
+      mouse(112, 110, 0.98, { armR: -81, outfit: "overalls" }) +
+      actor("Cat", 432, 176, 0.62) +
+      flower(459, 192, 1.05, red) +
+      label(
+        325,
+        320,
+        "● ".repeat(Math.min(s.n, 3)) + "○ ".repeat(Math.max(0, 3 - s.n)),
+        21,
+        "#a07839",
+      ) +
+      (s.pulse ? label(386, 103, "咚!", 26) : ""),
+    tap("knock", 3),
+    { goal: 3 },
+  ),
+  card(
+    6,
+    "拉开绿门，向查理说 Hello！再点一下关门。",
+    (s) =>
+      box(312, 63, 137, 205, 5, "#9ad7dc") +
+      actor("Charley", 320, 103, 0.89, { armR: -123 }) +
+      mouse(130, 101, 1.03, { outfit: "overalls" }) +
+      path("M280 145l-18 118 -19 14h41l-14 -14", "none", 'stroke-width="6"') +
+      hit(
+        "door",
+        "开关门",
+        300,
+        47,
+        170,
+        231,
+        at(
+          311,
+          63,
+          1.12,
+          s.pulse
+            ? motion(
+                door(0, 0),
+                "scale",
+                s.n % 2 ? "1 1;.16 1" : ".16 1;1 1",
+                0.48,
+              )
+            : group(door(0, 0), `scale(${s.n % 2 ? 0.16 : 1} 1)`),
+        ),
+      ) +
+      (s.n % 2 ? label(391, 57, "Hello!", 22) : ""),
+    tap("door"),
+  ),
+  card(
+    7,
+    "点波波和艾迪，让他们轮流唱一句。",
+    (s) =>
+      hit(
+        "eddie",
+        "听艾迪唱",
+        90,
+        62,
+        218,
+        235,
+        actor("Eddie", 105, 61, 1.33, { open: s.key === "eddie", trunk: -16 }),
+      ) +
+      hit(
+        "maisy",
+        "听波波唱",
+        332,
+        98,
+        181,
+        205,
+        mouse(342, 105, 1.08, { open: s.key === "maisy", armR: -70 }),
+      ) +
+      label(311, 97, "♫", 40, red) +
+      (s.pulse ? burst(s.key === "eddie" ? 251 : 451, 121, "note") : ""),
+    (s, k) => {
+      s.n++;
+      return { sound: k === "eddie" ? "trumpet" : "song" };
+    },
+  ),
+  card(
+    8,
+    "拉一拉小被子，陪波波闭上眼睛睡午觉。",
+    (s) =>
+      hit(
+        "nap",
+        "盖好被子",
+        84,
+        32,
+        472,
+        271,
+        (s.n % 2
+          ? box(0, 0, 640, 360, 0, "#9393aa") +
+            label(450, 90, "☾", 65, "#fff7b7")
+          : "") +
+          bed(s, true) +
+          (s.n % 2 ? label(367, 141, "z Z z", 24, white) : ""),
+      ),
+    tap("sleep"),
+  ),
+  card(
+    9,
+    "在牙齿上来回刷三下，刷出亮晶晶的小白牙！",
+    (s) =>
+      mouse(132, 35, 1.51, { open: true }) +
+      hit(
+        "brush",
+        "来回刷牙",
+        245,
+        91,
+        190,
+        100,
+        group(
+          box(288, 141, 123, 9, 4, green) + box(286, 129, 39, 14, 3, white),
+          `translate(${s.pulse && s.n % 2 ? -17 : 0} 0)`,
+        ),
+      ) +
+      bubbles(271, 135, Math.min(s.n, 7)) +
+      (s.n >= 3 ? star(324, 112, 0.8) : ""),
+    tap("brush", 3),
+    { goal: 3, free: true, theme: "bathroom" },
+  ),
+  card(
+    10,
+    "打开水龙头，再搓一搓小驴的手。",
+    (s) =>
+      actor("Donkey", 149, 76, 1.17, { outfit: "dress", armR: -50 }) +
+      box(325, 212, 30, 78, 6, white) +
+      path("M268 181h150q-6 45 -79 44q-58 -3 -71 -44Z", white) +
+      hit(
+        "tap",
+        "开水",
+        360,
+        80,
+        90,
+        102,
+        group(pipe(0, 0), "translate(414 103) scale(-1 1)"),
+      ) +
+      (s.n ? stream(369, 130, 46) : "") +
+      hit(
+        "hands",
+        "搓手",
+        236,
+        142,
+        125,
+        79,
+        oval(290, 171, 19, 9, "#aeaaa1") +
+          (s.n > 1 ? bubbles(276, 164, 4) : ""),
+      ),
+    (s, k) => {
+      if ((!s.n && k !== "tap") || (s.n && k === "tap")) return false;
+      s.n++;
+      return { sound: k === "tap" ? "water" : "bubble" };
+    },
+    { goal: 2, theme: "bathroom" },
+  ),
+  card(
+    11,
+    "用白毛巾轻轻擦小鸭的脸，把水珠擦干。",
+    (s) =>
+      actor("Tallulah", 192, 57, 1.34, { outfit: "coat", happy: !!s.n }) +
+      hit(
+        "towel",
+        "擦脸",
+        237,
+        83,
+        178,
+        137,
+        group(
+          box(299, 127, 73, 62, 5, white) +
+            path("M309 176h53", "none", 'stroke="#5dacc4"'),
+          s.n ? "translate(-28 -35)" : "",
+        ),
+      ) +
+      (s.pulse ? burst(300, 132, "water") : ""),
+    tap("wipe"),
+    { free: true, theme: "bathroom" },
+  ),
+  card(
+    12,
+    "点点杯子喝三口，看看水面在哪里。",
+    (s) =>
+      actor("Flamingo", 177, 60, 1.28, { outfit: "coat", open: true }) +
+      hit(
+        "glass",
+        "喝一口水",
+        293,
+        95,
+        122,
+        138,
+        group(
+          box(310, 146, 49, 65, 6, "#ebfaff") +
+            box(
+              314,
+              151 + 17 * Math.min(s.n, 3),
+              41,
+              Math.max(0, 55 - 17 * s.n),
+              3,
+              "#76cce8",
+            ),
+          s.pulse ? "rotate(-37 305 138)" : "",
+        ),
+      ),
+    tap("gulp", 3),
+    { goal: 3 },
+  ),
+  card(
+    13,
+    "在画板上用手指画画，每一笔都有颜色。",
+    (s) =>
+      mouse(71, 103, 1.01, { outfit: "smock", armR: -58 }) +
+      path(
+        "M311 279l35 -203 105 204 M340 234h105",
+        "none",
+        'stroke="#835635" stroke-width="11"',
+      ) +
+      box(259, 46, 247, 183, 6, "#ae7d51") +
+      hit(
+        "paint",
+        "画一笔",
+        267,
+        54,
+        231,
+        166,
+        box(266, 53, 233, 168, 3, white) +
+          s.marks
+            .map(([x, y, c]) => oval(x, y, 8, 8, c, 'stroke="none"'))
+            .join(""),
+      ) +
+      [red, orange, yellow, green, blue]
+        .map((color, i) =>
+          hit(
+            "color" + i,
+            "选择画笔颜色",
+            257 + i * 52,
+            229,
+            48,
+            46,
+            oval(
+              280 + i * 52,
+              251,
+              17,
+              17,
+              color,
+              `stroke-width="${s.color === color ? 5 : 2}"`,
+            ),
+          ),
+        )
+        .join(""),
+    (s, k, p) => {
+      if (k.startsWith("color")) {
+        s.color = [red, orange, yellow, green, blue][Number(k.slice(5))];
+        return { sound: "click", done: false };
+      }
+      const x = p?.x ?? 330 + (s.n % 7) * 18,
+        y = p?.y ?? 140;
+      if (x < 275 || x > 490 || y < 62 || y > 212) return false;
+      s.n++;
+      s.marks.push([
+        x,
+        y,
+        s.color || [red, orange, yellow, green, blue][Math.floor(s.n / 5) % 5],
+      ]);
+      return { sound: "brush" };
+    },
+    { free: true },
+  ),
+  card(
+    14,
+    "先拉一段厕纸，再按冲水把手。",
+    (s) =>
+      box(333, 106, 68, 83, 10, white) +
+      box(326, 114, 23, 9, 4, blue) +
+      path(
+        "M250 199h144q-3 33 -40 39l12 36h-77l14 -41q-45 -2 -53 -34Z",
+        white,
+      ) +
+      mouse(162, 65, 1.04, { outfit: "shirt" }) +
+      hit(
+        "paper",
+        "拉厕纸",
+        418,
+        102,
+        70,
+        96,
+        box(434, 134, 38, s.n ? 64 : 27, 3, "#ffc4ca") +
+          oval(450, 130, 23, 15, "#ffc4ca"),
+      ) +
+      hit("flush", "按冲水把手", 312, 93, 79, 68, "") +
+      (s.n > 1 ? burst(318, 208, "water") : ""),
+    (s, k) => {
+      if (k !== (s.n ? "flush" : "paper")) return false;
+      s.n++;
+      return { sound: k === "paper" ? "page" : "flush" };
+    },
+    { goal: 2, theme: "bathroom" },
+  ),
+  card(
+    15,
+    "翻翻图画书，每一页都藏着不同的图案。",
+    (s) =>
+      box(173, 133, 24, 122, 7, blue) +
+      box(174, 212, 116, 25, 6, blue) +
+      mouse(145, 65, 1.1, { outfit: "overalls" }) +
+      box(275, 205, 201, 17, 5, "#63a5c4") +
+      box(289, 222, 14, 62, 3, blue) +
+      box(447, 222, 14, 62, 3, blue) +
+      hit(
+        "book",
+        "翻一页",
+        259,
+        113,
+        214,
+        97,
+        book(269, 121, 2, s.n % 4) +
+          (s.pulse
+            ? group(
+                motion(
+                  path("M0 0q24 -12 70 -8v81q-35 -7 -70 16Z", white),
+                  "scale",
+                  "1 1;.01 1",
+                  0.23,
+                ),
+                "translate(343 130)",
+              )
+            : ""),
+      ),
+    tap("page"),
+  ),
+  card(
+    16,
+    "点地上的三摊水，帮波波一摊一摊拖干净。",
+    (s) =>
+      mouse(95, 71, 1.09, { outfit: "smock" }) +
+      box(460, 211, 61, 57, 8, green) +
+      [0, 1, 2]
+        .map((i) =>
+          s.seen.includes(String(i))
+            ? star(258 + i * 71, 265 + (i % 2) * 32, 0.56)
+            : hit(
+                String(i),
+                "拖掉这摊水",
+                218 + i * 71,
+                239 + (i % 2) * 32,
+                81,
+                53,
+                oval(258 + i * 71, 268 + (i % 2) * 32, 38, 13, "#93d5e1"),
+              ),
+        )
+        .join("") +
+      group(
+        path("M0 0l-59 107", "none", 'stroke="#97734b" stroke-width="8"') +
+          path("M-57 99l-20 15q12 10 40 4l-13 -18Z", "#e2c894"),
+        `translate(${s.n ? 314 + Number(s.key) * 71 : 247} ${s.n ? 158 + (Number(s.key) % 2) * 32 : 128})`,
+        'pointer-events="none"',
+      ),
+    (s, k) => collect(s, k, "wipe", 3),
+    { goal: 3 },
+  ),
+];
