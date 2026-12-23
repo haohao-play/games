@@ -315,3 +315,115 @@ export function collect(s, k, sound, goal) {
   s.n++;
   return { sound, done: s.n === goal };
 }
+
+export function defineVideo(metaItem, prompt, startSound = "pop") {
+  const [id, en, zh, category, num] = metaItem;
+  const pad = String(num).padStart(2, "0");
+  return {
+    id,
+    en,
+    zh,
+    category,
+    num,
+    prompt,
+    mount(el, win = () => {}) {
+      el.classList.add("is-video");
+      el.innerHTML = `<div class="vstage" role="button" tabindex="0" aria-label="${en} — Tap to play">
+  <video class="vstage-vid" src="./videos/${pad}.mp4" poster="./videos/${pad}.webp" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>
+  <div class="vstage-sparkles" aria-hidden="true"></div>
+  <div class="vstage-hint"><span class="vstage-dot">▶</span><span>Tap to play</span></div>
+</div>`;
+      const stage = el.querySelector(".vstage");
+      const vid = el.querySelector("video");
+      const hint = el.querySelector(".vstage-hint");
+      const sparkles = el.querySelector(".vstage-sparkles");
+      let playing = false;
+      let won = false;
+      let downY = 0;
+
+      const burstStars = () => {
+        sparkles.innerHTML = "";
+        const colors = ["#f5b800", "#e63946", "#3b6fc2", "#3c6e2f", "#ff8c42"];
+        for (let i = 0; i < 10; i++) {
+          const s = document.createElement("span");
+          s.className = "vstage-star";
+          const angle = (i / 10) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+          const dist = 65 + Math.random() * 55;
+          s.textContent = "★";
+          s.style.color = colors[i % colors.length];
+          s.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+          s.style.setProperty("--dy", Math.sin(angle) * dist - 18 + "px");
+          sparkles.appendChild(s);
+        }
+      };
+
+      const startPlay = () => {
+        unlock();
+        if (playing && !vid.paused && !vid.ended && vid.currentTime > 0.25 && vid.currentTime < (vid.duration || 4) - 0.25) {
+          return;
+        }
+        playing = true;
+        stage.classList.add("playing");
+        stage.classList.remove("done");
+        fx(startSound);
+        try {
+          vid.currentTime = 0;
+        } catch {}
+        const p = vid.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            playing = false;
+            stage.classList.remove("playing");
+          });
+        }
+      };
+
+      const onEnded = () => {
+        playing = false;
+        stage.classList.remove("playing");
+        stage.classList.add("done");
+        hint.innerHTML = '<span class="vstage-dot">↻</span><span>Tap to play again</span>';
+        fx("cheer");
+        burstStars();
+        if (!won) {
+          won = true;
+          win();
+        }
+      };
+
+      vid.addEventListener("ended", onEnded);
+
+      const onPointerDown = (e) => {
+        downY = e.clientY;
+      };
+      const onPointerUp = (e) => {
+        if (Math.abs(e.clientY - downY) < 24 || downY - e.clientY > 18) {
+          startPlay();
+        }
+      };
+      const onKeyDown = (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          startPlay();
+        }
+      };
+
+      stage.addEventListener("pointerdown", onPointerDown);
+      stage.addEventListener("pointerup", onPointerUp);
+      stage.addEventListener("keydown", onKeyDown);
+
+      return () => {
+        el.classList.remove("is-video");
+        vid.removeEventListener("ended", onEnded);
+        stage.removeEventListener("pointerdown", onPointerDown);
+        stage.removeEventListener("pointerup", onPointerUp);
+        stage.removeEventListener("keydown", onKeyDown);
+        try {
+          vid.pause();
+          vid.removeAttribute("src");
+          vid.load();
+        } catch {}
+      };
+    },
+  };
+}
