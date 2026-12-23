@@ -135,496 +135,123 @@ const book = (x, y, s, page) =>
         ),
       ][page],
   );
-export const cards = [
-  card(
-    1,
-    "Tap the bubbles, the faucet, and the little yellow duck!",
-    (s) =>
-      shadow(315, 292, 169) +
-      box(167, 262, 22, 30, 6, "#c87834") +
-      box(416, 261, 22, 30, 6, "#c87834") +
-      mouse(211, 66, 1.18, { outfit: "bath", happy: s.n > 0, armR: -42 }) +
-      pipe(405, 100) +
-      (s.key === "tap" && s.pulse ? stream(447, 127, 55) : "") +
-      path(
-        "M129 184Q270 172 472 183L454 249Q443 279 402 279L197 281Q147 276 138 244Z",
-        "#f69b40",
-      ) +
-      oval(301, 182, 172, 16, "#9edce5") +
-      bubbles(167, 176, 13) +
-      bubbles(301, 177, 6) +
-      hit("foam", "Pop bubbles", 132, 145, 216, 82, "") +
-      hit("tap", "Turn on the faucet", 392, 84, 82, 82, "") +
-      hit(
-        "duck",
-        "Squeeze the duck",
-        341,
-        136,
-        60,
-        69,
-        s.pulse && s.key === "duck"
-          ? motion(
-              duck(345, 163, 0.92),
-              "rotate",
-              "0 368 176;-17 368 176;11 368 176;0 368 176",
-              0.48,
-            )
-          : duck(345, 163, 0.92),
-      ) +
-      (s.pulse
-        ? burst(s.key === "duck" ? 368 : 283, 150, "water") +
-          bubbles(272, 119, 4)
-        : ""),
-    (s, k) => {
-      s.n++;
-      return {
-        sound: k === "duck" ? "chirp" : k === "tap" ? "water" : "bubble",
+function videoCard(num, prompt, startSound = "pop") {
+  const [id, en, zh, category] = meta[num - 1];
+  const pad = String(num).padStart(2, "0");
+  return {
+    id,
+    en,
+    zh,
+    category,
+    num,
+    prompt,
+    mount(el, win) {
+      el.classList.add("is-video");
+      el.innerHTML = `<div class="vstage" role="button" tabindex="0" aria-label="${en} — Tap to play">
+  <video class="vstage-vid" src="./videos/${pad}.mp4" poster="./videos/${pad}.webp" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>
+  <div class="vstage-sparkles" aria-hidden="true"></div>
+  <div class="vstage-hint"><span class="vstage-dot">▶</span><span>Tap to play</span></div>
+</div>`;
+      const stage = el.querySelector(".vstage");
+      const vid = el.querySelector("video");
+      const hint = el.querySelector(".vstage-hint");
+      const sparkles = el.querySelector(".vstage-sparkles");
+      let playing = false;
+      let won = false;
+      let downY = 0;
+
+      const burstStars = () => {
+        sparkles.innerHTML = "";
+        const colors = ["#f5b800", "#e63946", "#3b6fc2", "#3c6e2f", "#ff8c42"];
+        for (let i = 0; i < 10; i++) {
+          const s = document.createElement("span");
+          s.className = "vstage-star";
+          const angle = (i / 10) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+          const dist = 65 + Math.random() * 55;
+          s.textContent = "★";
+          s.style.color = colors[i % colors.length];
+          s.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+          s.style.setProperty("--dy", Math.sin(angle) * dist - 18 + "px");
+          sparkles.appendChild(s);
+        }
+      };
+
+      const startPlay = () => {
+        unlock();
+        if (playing && !vid.paused && !vid.ended && vid.currentTime > 0.25 && vid.currentTime < (vid.duration || 4) - 0.25) {
+          return;
+        }
+        playing = true;
+        stage.classList.add("playing");
+        stage.classList.remove("done");
+        fx(startSound);
+        try {
+          vid.currentTime = 0;
+        } catch {}
+        const p = vid.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            playing = false;
+            stage.classList.remove("playing");
+          });
+        }
+      };
+
+      const onEnded = () => {
+        playing = false;
+        stage.classList.remove("playing");
+        stage.classList.add("done");
+        hint.innerHTML = '<span class="vstage-dot">↻</span><span>Tap to play again</span>';
+        fx("cheer");
+        burstStars();
+        if (!won) {
+          won = true;
+          win();
+        }
+      };
+
+      vid.addEventListener("ended", onEnded);
+
+      const onPointerDown = (e) => {
+        downY = e.clientY;
+      };
+      const onPointerUp = (e) => {
+        // Trigger on tap or upward swipe
+        if (Math.abs(e.clientY - downY) < 24 || downY - e.clientY > 18) {
+          startPlay();
+        }
+      };
+      const onKeyDown = (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          startPlay();
+        }
+      };
+
+      stage.addEventListener("pointerdown", onPointerDown);
+      stage.addEventListener("pointerup", onPointerUp);
+      stage.addEventListener("keydown", onKeyDown);
+
+      return () => {
+        el.classList.remove("is-video");
+        vid.removeEventListener("ended", onEnded);
+        stage.removeEventListener("pointerdown", onPointerDown);
+        stage.removeEventListener("pointerup", onPointerUp);
+        stage.removeEventListener("keydown", onKeyDown);
+        try {
+          vid.pause();
+          vid.removeAttribute("src");
+          vid.load();
+        } catch {}
       };
     },
-    { free: true, theme: "bathroom" },
-  ),
-  card(
-    2,
-    "Tap the blue pants, then the red shirt to dress Maisy!",
-    (s) =>
-      shadow(274, 286) +
-      mouse(191, 68, 1.25, { outfit: s.n > 1 ? "redShirt" : "undies" }) +
-      (s.n > 0
-        ? s.n === 1 && s.pulse
-          ? motion(
-              pants(246, 219, 1.36),
-              "translate",
-              "133 12;44 -26;0 0",
-              0.48,
-            )
-          : pants(246, 219, 1.36)
-        : "") +
-      (s.n < 1
-        ? hit("pants", "Put on pants", 367, 175, 95, 91, pants(377, 186, 1.42))
-        : "") +
-      (s.n < 2
-        ? hit("shirt", "Put on shirt", 442, 194, 90, 80, shirt(450, 201, 1.25))
-        : s.pulse
-          ? motion(
-              shirt(239, 171, 1.32),
-              "translate",
-              "208 28;67 -43;0 0",
-              0.48,
-            ) + burst(325, 111)
-          : ""),
-    (s, k) => {
-      if (k !== ["pants", "shirt"][s.n]) return false;
-      s.n++;
-      return { sound: "zip" };
-    },
-    { goal: 2 },
-  ),
-  (() => {
-    const [id, en, zh, category, num] = meta[2];
-    const prompt = "Drag up or tap the red sweater to take it off!";
-    const sweaterArt =
-      path(
-        "M-50 -22 L-24 -36 Q0 -24 24 -36 L50 -22 L42 4 L29 -3 L32 36 Q0 42 -32 36 L-29 -3 L-42 4 Z",
-        red,
-      ) +
-      path(
-        "M-20 -33 Q0 -22 20 -33",
-        "none",
-        'stroke="#b92d24" stroke-width="3"',
-      ) +
-      path(
-        "M-29 29 Q0 34 29 29",
-        "none",
-        'stroke="#b92d24" stroke-width="2.6"',
-      );
-    const basketBack =
-      path("M420 214 Q474 202 528 214 L518 274 Q474 286 430 274 Z", "#b7783a") +
-      oval(474, 214, 54, 11, "#985f2a");
-    const basketFront =
-      path("M420 214 Q474 226 528 214 L518 276 Q474 288 430 276 Z", "#dfa05b") +
-      path(
-        "M426 234 Q474 244 522 234 M428 254 Q474 264 520 254",
-        "none",
-        'stroke="#b57436" stroke-width="3"',
-      ) +
-      path(
-        "M446 219 L450 278 M474 222 L474 281 M502 219 L498 278",
-        "none",
-        'stroke="#b57436" stroke-width="2.6"',
-      ) +
-      path(
-        "M418 214 Q474 227 530 214",
-        "none",
-        'stroke="#c78341" stroke-width="6"',
-      );
-    const starAngles = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4);
-    const starPalette = [yellow, red, blue, orange];
-    const starsMarkup = starAngles
-      .map(
-        (_, i) =>
-          `<g data-toc-star="${i}" opacity="0">${star(0, 0, 0.56, starPalette[i % starPalette.length])}</g>`,
-      )
-      .join("");
-    const hintMarkup =
-      `<g data-toc-hint pointer-events="none">` +
-      path(
-        "M283 199 L295 186 L307 199",
-        "none",
-        'stroke="#fffdf4" stroke-width="4.8" opacity="0.92"',
-      ) +
-      path(
-        "M287 211 L295 202 L303 211",
-        "none",
-        'stroke="#fffdf4" stroke-width="3.8" opacity="0.72"',
-      ) +
-      `</g>`;
+  };
+}
 
-    return {
-      id,
-      en,
-      zh,
-      category,
-      num,
-      prompt,
-      mount(el, complete = () => {}) {
-        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        el.innerHTML =
-          `<svg viewBox="0 0 640 360" role="group" aria-label="${en}" xmlns="http://www.w3.org/2000/svg" style="touch-action:none;user-select:none;-webkit-user-select:none">` +
-          `<g stroke="${ink}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">` +
-          background("room") +
-          shadow(294, 286, 68) +
-          shadow(474, 284, 58) +
-          `<g data-toc-basket-back>${basketBack}</g>` +
-          `<g data-toc-maisy>${mouse(212, 68, 1.24, { outfit: "undies", happy: true })}</g>` +
-          `<g data-toc-sweater class="spot" tabindex="0" role="button" aria-label="Drag up or tap the red sweater" style="cursor:grab">${sweaterArt}<rect x="-78" y="-60" width="156" height="128" fill="transparent" stroke="none"/></g>` +
-          `<g data-toc-basket-front class="spot" tabindex="0" role="button" aria-label="Tap laundry basket to put sweater back on" style="cursor:pointer">${basketFront}</g>` +
-          hintMarkup +
-          `<g data-toc-stars transform="translate(295 128)" pointer-events="none" stroke-width="2">${starsMarkup}</g>` +
-          `</g></svg>`;
-
-        const svg = el.firstElementChild;
-        const maisyWrap = svg.querySelector("[data-toc-maisy]");
-        const armL = svg.querySelector('[data-joint="arm-47"]');
-        const armR = svg.querySelector('[data-joint="arm-82"]');
-        const headNode = svg.querySelector('[data-joint="head"]');
-        const sweater = svg.querySelector("[data-toc-sweater]");
-        const basketB = svg.querySelector("[data-toc-basket-back]");
-        const basketF = svg.querySelector("[data-toc-basket-front]");
-        const hint = svg.querySelector("[data-toc-hint]");
-        const starNodes = [...svg.querySelectorAll("[data-toc-star]")];
-
-        // p: 0 = sweater on Maisy, 1 = pulled over head, 2 = landed in laundry basket
-        let p = 0;
-        let vel = 0;
-        let dragDx = 0;
-        let mode = "on"; // "on" | "drag" | "snap-on" | "fly-off" | "off" | "put-on"
-        let animStart = 0;
-        let animFrom = 0;
-        let animDur = 520;
-        let done = false;
-        let celebrated = false;
-        let burstStart = -1;
-        let hopStart = -1;
-        let basketBounceStart = -1;
-        let pointerId = null;
-        let startPt = null;
-        let moved = false;
-        let rafId = 0;
-
-        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-        const lerp = (a, b, t) => a + (b - a) * t;
-        const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-        const easeInOutCubic = (t) =>
-          t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
-        const toSvgPoint = (e) =>
-          new DOMPoint(e.clientX, e.clientY).matrixTransform(
-            svg.getScreenCTM().inverse(),
-          );
-
-        const triggerPopOut = (now) => {
-          if (celebrated) return;
-          celebrated = true;
-          burstStart = now;
-          hopStart = now;
-          if (!done) {
-            done = true;
-            complete();
-            fx("win");
-          } else {
-            fx("ding", 3);
-          }
-        };
-
-        const startFlyOff = (now) => {
-          mode = "fly-off";
-          animStart = now;
-          animFrom = clamp(p, 0, 1.95);
-          animDur = reduced ? 1 : Math.max(360, (2 - animFrom) * 360);
-          sweater.style.cursor = "pointer";
-          fx("zip");
-        };
-
-        const startPutOn = (now) => {
-          mode = "put-on";
-          animStart = now;
-          animFrom = p;
-          animDur = reduced ? 1 : 540;
-          celebrated = false;
-          sweater.style.cursor = "grab";
-          fx("pop");
-        };
-
-        const applyVisuals = (now) => {
-          const lift = clamp(p, 0, 1);
-          const fly = clamp(p - 1, 0, 1);
-
-          // Sweater position, stretch & rotation
-          let sx = 1,
-            sy = 1,
-            rot = 0,
-            x = 295,
-            y = 198;
-          if (p <= 1) {
-            const e = lift;
-            x = 295 + dragDx * (1 - e * 0.25);
-            y = lerp(198, 52, e);
-            // Natural fabric stretch while pulling up over chest & head
-            const mid = Math.sin(e * Math.PI);
-            sx = 1 + mid * 0.09;
-            sy = 1 - mid * 0.1 + (e > 0.7 ? (e - 0.7) * 0.2 : 0);
-            rot = dragDx * 0.28 + e * 10;
-          } else {
-            // Smooth parabolic arc from above Maisy's head into the laundry basket
-            const t = fly;
-            const p0x = 295 + dragDx * 0.75,
-              p0y = 52;
-            const cpx = 408,
-              cpy = -18;
-            const p1x = 474,
-              p1y = 208;
-            const inv = 1 - t;
-            x = inv * inv * p0x + 2 * inv * t * cpx + t * t * p1x;
-            y = inv * inv * p0y + 2 * inv * t * cpy + t * t * p1y;
-            const sc = lerp(1, 0.82, t);
-            sx = sc * (1 + Math.sin(t * Math.PI) * 0.06);
-            sy = sc * (1 - Math.sin(t * Math.PI) * 0.06);
-            rot = lerp(10, -10, t) + Math.sin(t * Math.PI) * 28;
-          }
-          sweater.setAttribute(
-            "transform",
-            `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`,
-          );
-
-          // Maisy's arms lift smoothly with the sweater, then cheer when off
-          const armRaise = p <= 1 ? easeOutCubic(lift) : 1 - fly * 0.12;
-          const lAngle = lerp(10, 132, armRaise);
-          const rAngle = lerp(-10, -142, armRaise);
-          armL?.setAttribute("transform", `rotate(${lAngle.toFixed(1)} 47 94)`);
-          armR?.setAttribute("transform", `rotate(${rAngle.toFixed(1)} 82 94)`);
-
-          // Joyful head tilt & hop when popping out
-          let hopY = 0;
-          let headTilt = 0;
-          if (hopStart >= 0 && !reduced) {
-            const ht = (now - hopStart) / 420;
-            if (ht < 1) {
-              hopY = -Math.sin(ht * Math.PI) * 14;
-              headTilt = Math.sin(ht * Math.PI * 2) * 5;
-            } else {
-              hopStart = -1;
-            }
-          }
-          maisyWrap.setAttribute(
-            "transform",
-            hopY ? `translate(0 ${hopY.toFixed(1)})` : "",
-          );
-          headNode?.setAttribute(
-            "transform",
-            `translate(0 0) rotate(${headTilt.toFixed(1)} 70 77) scale(1 1)`,
-          );
-
-          // Soft squash-and-stretch on laundry basket when sweater lands
-          let bScaleX = 1,
-            bScaleY = 1;
-          if (basketBounceStart >= 0 && !reduced) {
-            const bt = (now - basketBounceStart) / 340;
-            if (bt < 1) {
-              const wave = Math.sin(bt * Math.PI * 2) * (1 - bt);
-              bScaleX = 1 + wave * 0.07;
-              bScaleY = 1 - wave * 0.07;
-            } else {
-              basketBounceStart = -1;
-            }
-          }
-          const bTf =
-            bScaleX !== 1
-              ? `translate(474 282) scale(${bScaleX.toFixed(3)} ${bScaleY.toFixed(3)}) translate(-474 -282)`
-              : "";
-          basketB.setAttribute("transform", bTf);
-          basketF.setAttribute("transform", bTf);
-
-          // Gentle floating pull-up arrow hint when dressed & idle
-          if (mode === "on" && p < 0.04) {
-            const bob = reduced ? 0 : Math.sin(now / 320) * 5;
-            hint.setAttribute("opacity", "0.92");
-            hint.setAttribute("transform", `translate(0 ${bob.toFixed(1)})`);
-          } else {
-            hint.setAttribute("opacity", "0");
-          }
-
-          // Smooth celebratory star burst
-          if (burstStart >= 0 && !reduced) {
-            const bt = (now - burstStart) / 680;
-            if (bt < 1) {
-              const dist = easeOutCubic(bt);
-              const op = bt < 0.65 ? 1 : (1 - bt) / 0.35;
-              starNodes.forEach((node, i) => {
-                const a = starAngles[i];
-                const r = (52 + (i % 3) * 18) * dist;
-                const sxp = Math.cos(a) * r;
-                const syp = Math.sin(a) * r - 14 * dist;
-                const sc = 0.55 + Math.sin(bt * Math.PI) * 0.55;
-                node.setAttribute("opacity", op.toFixed(2));
-                node.setAttribute(
-                  "transform",
-                  `translate(${sxp.toFixed(1)} ${syp.toFixed(1)}) rotate(${(bt * 90).toFixed(0)}) scale(${sc.toFixed(2)})`,
-                );
-              });
-            } else {
-              burstStart = -1;
-              starNodes.forEach((node) => node.setAttribute("opacity", "0"));
-            }
-          }
-        };
-
-        const tick = (now) => {
-          if (mode === "snap-on") {
-            // Smooth spring back to 0 if released early
-            const force = -p * 0.16;
-            vel = (vel + force) * 0.72;
-            p += vel;
-            dragDx *= 0.8;
-            if (Math.abs(p) < 0.004 && Math.abs(vel) < 0.004) {
-              p = 0;
-              vel = 0;
-              dragDx = 0;
-              mode = "on";
-            }
-          } else if (mode === "fly-off") {
-            const t = clamp((now - animStart) / animDur, 0, 1);
-            const eased = easeInOutCubic(t);
-            p = lerp(animFrom, 2, eased);
-            dragDx *= 0.88;
-            if (p >= 0.92) triggerPopOut(now);
-            if (t >= 1) {
-              p = 2;
-              dragDx = 0;
-              mode = "off";
-              basketBounceStart = now;
-            }
-          } else if (mode === "put-on") {
-            const t = clamp((now - animStart) / animDur, 0, 1);
-            const eased = easeInOutCubic(t);
-            p = lerp(animFrom, 0, eased);
-            if (t >= 1) {
-              p = 0;
-              mode = "on";
-            }
-          }
-          applyVisuals(now);
-          rafId = requestAnimationFrame(tick);
-        };
-
-        const onDown = (e) => {
-          if (pointerId !== null || (e.button !== undefined && e.button !== 0))
-            return;
-          const onSweater = !!e.target.closest("[data-toc-sweater]");
-          const onBasket = !!e.target.closest("[data-toc-basket-front]");
-          const onMaisy = !!e.target.closest("[data-toc-maisy]");
-          if (!onSweater && !onBasket && !onMaisy) return;
-
-          e.preventDefault();
-          unlock();
-          const now = performance.now();
-
-          if (mode === "off") {
-            startPutOn(now);
-            return;
-          }
-          if (mode === "fly-off" || mode === "put-on") return;
-
-          pointerId = e.pointerId;
-          svg.setPointerCapture?.(e.pointerId);
-          startPt = toSvgPoint(e);
-          moved = false;
-          mode = "drag";
-          sweater.style.cursor = "grabbing";
-        };
-
-        const onMove = (e) => {
-          if (e.pointerId !== pointerId || mode !== "drag") return;
-          e.preventDefault();
-          const pt = toSvgPoint(e);
-          const dy = startPt.y - pt.y;
-          const dx = pt.x - startPt.x;
-          if (Math.hypot(dx, dy) > 8) moved = true;
-          dragDx = clamp(dx * 0.25, -28, 28);
-          if (dy < 0) {
-            // Soft elastic resistance if pulling downward
-            p = dy * 0.0012;
-          } else {
-            p = clamp(dy / 145, 0, 1.05);
-          }
-          if (p >= 0.88) {
-            pointerId = null;
-            startFlyOff(performance.now());
-          }
-        };
-
-        const onUp = (e) => {
-          if (e.pointerId !== pointerId) return;
-          pointerId = null;
-          sweater.style.cursor = mode === "off" ? "pointer" : "grab";
-          if (mode !== "drag") return;
-          const now = performance.now();
-          if (!moved || p >= 0.3) {
-            startFlyOff(now);
-          } else {
-            mode = "snap-on";
-            vel = 0;
-          }
-        };
-
-        const onKey = (e) => {
-          if (e.key !== "Enter" && e.key !== " ") return;
-          e.preventDefault();
-          unlock();
-          const now = performance.now();
-          if (mode === "on") startFlyOff(now);
-          else if (mode === "off") startPutOn(now);
-        };
-
-        svg.addEventListener("pointerdown", onDown);
-        svg.addEventListener("pointermove", onMove);
-        svg.addEventListener("pointerup", onUp);
-        svg.addEventListener("pointercancel", onUp);
-        svg.addEventListener("keydown", onKey);
-
-        applyVisuals(performance.now());
-        rafId = requestAnimationFrame(tick);
-
-        return () => {
-          cancelAnimationFrame(rafId);
-          svg.removeEventListener("pointerdown", onDown);
-          svg.removeEventListener("pointermove", onMove);
-          svg.removeEventListener("pointerup", onUp);
-          svg.removeEventListener("pointercancel", onUp);
-          svg.removeEventListener("keydown", onKey);
-        };
-      },
-    };
-  })(),
+export const cards = [
+  videoCard(1, "Tap Maisy to splash in the bubble bath!", "bubble"),
+  videoCard(2, "Tap Maisy to put on her blue shorts and red shirt!", "zip"),
+  videoCard(3, "Tap or swipe up to take off the red shirt!", "pop"),
   card(
     4,
     "Tap the sun to wake Maisy up!",
