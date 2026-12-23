@@ -3,9 +3,23 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>好好的小游戏乐园</title>
+<title>好好的游戏</title>
 <style>
-  :root { --bg: #fff6e5; --card: #ffffff; --ink: #3a2e2a; --accent: #ff8a3d; --accent-dark: #e06b1f; --accent2: #4aa3ff; }
+  :root {
+    --bg: #fff6e5;
+    --card: #ffffff;
+    --ink: #3a2e2a;
+    --muted: #7a6a62;
+    --accent: #ff8a3d;
+    --accent-dark: #e06b1f;
+    --accent2: #4aa3ff;
+    --muzzy-bg: linear-gradient(135deg, #fff4d9 0%, #e7f9e7 100%);
+    --muzzy-border: #8fd694;
+    --muzzy-badge: #38a169;
+    --maisy-bg: linear-gradient(135deg, #e5f3ff 0%, #fff0f3 100%);
+    --maisy-border: #8ec5ff;
+    --maisy-badge: #3b82f6;
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0; min-height: 100vh;
@@ -15,7 +29,7 @@
                 radial-gradient(circle at 90% 20%, #d6ecff 0, transparent 40%),
                 var(--bg);
     display: flex; flex-direction: column; align-items: center;
-    padding: 28px 16px 48px;
+    padding: 28px 16px 52px;
   }
 
   /* Opening welcome splash so mobile/Feishu browsers always unlock and play the opening prompt tone */
@@ -65,128 +79,285 @@
     50% { transform: scale(1.04); }
   }
 
-  header { text-align: center; margin-bottom: 22px; }
+  header { text-align: center; margin-bottom: 24px; }
   header .emoji { font-size: 52px; line-height: 1; }
-  h1 { font-size: 28px; margin: 8px 0 6px; }
-  header p { margin: 0; font-size: 16px; color: #7a6a62; }
+  h1 { font-size: 30px; margin: 8px 0 6px; letter-spacing: .5px; }
+  header p { margin: 0; font-size: 15px; color: var(--muted); }
 
-  main { width: 100%; max-width: 580px; display: grid; gap: 14px; }
+  main { width: 100%; max-width: 600px; display: grid; gap: 18px; }
+
+  /* Series accordion section */
+  .series {
+    background: rgba(255, 255, 255, .72);
+    border-radius: 26px;
+    padding: 10px;
+    border: 3px solid #ffe4c8;
+    box-shadow: 0 6px 0 rgba(255, 138, 61, .14), 0 12px 24px rgba(58, 46, 42, .06);
+  }
+  .series[data-series="big-muzzy"] {
+    border-color: var(--muzzy-border);
+    box-shadow: 0 6px 0 rgba(56, 161, 105, .16), 0 12px 24px rgba(58, 46, 42, .06);
+  }
+  .series[data-series="maisy"] {
+    border-color: var(--maisy-border);
+    box-shadow: 0 6px 0 rgba(59, 130, 246, .16), 0 12px 24px rgba(58, 46, 42, .06);
+  }
+
+  .series-toggle {
+    width: 100%;
+    border: none;
+    border-radius: 20px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--ink);
+    background: var(--muzzy-bg);
+    transition: transform .12s ease, filter .15s ease;
+  }
+  .series[data-series="maisy"] .series-toggle {
+    background: var(--maisy-bg);
+  }
+  .series-toggle:active { transform: scale(.99); }
+
+  .series-icon {
+    font-size: 46px;
+    line-height: 1;
+    flex-shrink: 0;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .08));
+  }
+  .series-meta { flex: 1; min-width: 0; }
+  .series-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .series-name {
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .series-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--muzzy-badge);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .series[data-series="maisy"] .series-count {
+    background: var(--maisy-badge);
+  }
+  .series-sub {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .series-arrow {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    background: rgba(255, 255, 255, .85);
+    padding: 8px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .06);
+  }
+
+  .series-body {
+    display: none;
+    padding: 12px 4px 4px;
+    gap: 12px;
+  }
+  .series.open .series-body {
+    display: grid;
+  }
+
   a.game {
     display: flex; align-items: center; gap: 14px;
-    background: var(--card); border-radius: 20px; padding: 16px 18px;
+    background: var(--card); border-radius: 18px; padding: 14px 16px;
     text-decoration: none; color: inherit;
-    box-shadow: 0 5px 0 rgba(255, 138, 61, .22), 0 8px 20px rgba(0,0,0,.05);
-    border: 3px solid #ffe0c2;
+    box-shadow: 0 4px 0 rgba(255, 138, 61, .18), 0 6px 16px rgba(0,0,0,.04);
+    border: 2.5px solid #ffe4c8;
     transition: transform .12s ease;
   }
-  a.game:active { transform: translateY(3px); }
-  a.game .icon { font-size: 40px; line-height: 1; flex-shrink: 0; }
-  a.game .info { flex: 1; min-width: 0; }
-  a.game .title { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
-  a.game .desc { font-size: 14px; color: #7a6a62; line-height: 1.35; }
-  a.game .go {
-    background: var(--accent); color: #fff; font-weight: 700; font-size: 15px;
-    padding: 9px 14px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+  .series[data-series="big-muzzy"] a.game {
+    border-color: #d4f0d6;
+    box-shadow: 0 4px 0 rgba(56, 161, 105, .15), 0 6px 16px rgba(0,0,0,.04);
   }
+  .series[data-series="maisy"] a.game {
+    border-color: #cfe4ff;
+    box-shadow: 0 4px 0 rgba(59, 130, 246, .15), 0 6px 16px rgba(0,0,0,.04);
+  }
+  a.game:active { transform: translateY(3px); }
+  a.game .icon { font-size: 38px; line-height: 1; flex-shrink: 0; }
+  a.game .info { flex: 1; min-width: 0; }
+  a.game .title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  a.game .desc { font-size: 14px; color: var(--muted); line-height: 1.35; }
+  a.game .go {
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 14px;
+    padding: 8px 13px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+  }
+  .series[data-series="big-muzzy"] a.game .go {
+    background: var(--muzzy-badge);
+  }
+  .series[data-series="maisy"] a.game .go {
+    background: var(--maisy-badge);
+  }
+
   footer { margin-top: 32px; font-size: 14px; color: #a3938a; text-align: center; }
+
+  @media (max-width: 420px) {
+    .series-toggle { padding: 14px; gap: 12px; }
+    .series-icon { font-size: 40px; }
+    .series-name { font-size: 20px; }
+    a.game { padding: 13px 14px; gap: 12px; }
+    a.game .icon { font-size: 34px; }
+    a.game .title { font-size: 17px; }
+  }
 </style>
 </head>
 <body>
-  <div id="hub-splash" role="button" tabindex="0" aria-label="开启好好的小游戏乐园">
+  <div id="hub-splash" role="button" tabindex="0" aria-label="开启好好的游戏">
     <div class="splash-emoji">🌈</div>
-    <h2 class="splash-title">好好的小游戏乐园</h2>
-    <p class="splash-sub">Big Muzzy 英语互动全系列 · 10 课全收录</p>
-    <button id="hub-enter-btn" class="splash-btn" type="button">🎵 点我开启乐园 ▶</button>
+    <h2 class="splash-title">好好的游戏</h2>
+    <p class="splash-sub">挑一个喜欢的系列，点开就能玩！</p>
+    <button id="hub-enter-btn" class="splash-btn" type="button">🎵 点我开始玩 ▶</button>
   </div>
 
   <header>
     <div class="emoji">🌈</div>
-    <h1>好好的小游戏乐园</h1>
-    <p>Big Muzzy 英语互动全系列 · 点卡片就能玩！</p>
+    <h1>好好的游戏</h1>
+    <p>按系列分类整理，点开喜欢的系列就能玩！</p>
   </header>
+
   <main>
-    <a class="game" href="./big-muzzy-1/">
-      <div class="icon">🦖</div>
-      <div class="info">
-        <div class="title">Big Muzzy 第 1 课 · 打招呼与数数</div>
-        <div class="desc">认识角色 · 大小形容词 · 买东西 · 早中晚问候 · 数桃子</div>
+    <section class="series" data-series="big-muzzy" id="big-muzzy">
+      <button class="series-toggle" type="button" aria-expanded="false" aria-controls="series-body-big-muzzy">
+        <div class="series-icon">🦖</div>
+        <div class="series-meta">
+          <div class="series-title-row">
+            <span class="series-name">大马泽</span>
+            <span class="series-count">10 课</span>
+          </div>
+          <div class="series-sub">Big Muzzy 英语互动系列</div>
+        </div>
+        <div class="series-arrow">展开 ▾</div>
+      </button>
+      <div class="series-body" id="series-body-big-muzzy">
+        <a class="game" href="./big-muzzy-1/">
+          <div class="icon">🦖</div>
+          <div class="info">
+            <div class="title">第 1 课 · 打招呼与数数</div>
+            <div class="desc">认识角色 · 大小形容词 · 买东西 · 早中晚问候 · 数桃子</div>
+          </div>
+          <div class="go">开始玩 ▶</div>
+        </a>
+        <a class="game" href="./big-muzzy-2/">
+          <div class="icon">🐱</div>
+          <div class="info">
+            <div class="title">第 2 课 · 这是什么与喜好</div>
+            <div class="desc">What's this? · 我喜欢 / 不喜欢 · 你来自哪里？</div>
+          </div>
+          <div class="go">开始玩 ▶</div>
+        </a>
+        <a class="game" href="./big-muzzy-3/">
+          <div class="icon">🦶</div>
+          <div class="info">
+            <div class="title">第 3 课 · 身体与动作</div>
+            <div class="desc">我的身体 · 感受与帮忙 · 方位转盘 · 他们会做什么 · 裙子颜色</div>
+          </div>
+          <div class="go">开始玩 ▶</div>
+        </a>
+        <a class="game" href="./big-muzzy-4/">
+          <div class="icon">⏰</div>
+          <div class="info">
+            <div class="title">第 4 课 · 整点时间与一天</div>
+            <div class="desc">几点了 (o'clock) · 狮子的一天 · 你怎么了？</div>
+          </div>
+          <div class="go">开始玩 ▶</div>
+        </a>
+        <a class="game" href="./big-muzzy-5/">
+          <div class="icon">🌸</div>
+          <div class="info">
+            <div class="title">第 5 课 · 季节、星期与运动</div>
+            <div class="desc">四季转盘 · 星期点点乐 · 星期运动双转盘 · 听音找运动</div>
+          </div>
+          <div class="go">开始玩 ▶</div>
+        </a>
+        <a class="game" href="./big-muzzy-6/">
+          <div class="icon">🏆</div>
+          <div class="info">
+            <div class="title">第 6 课 · 名次与比一比</div>
+            <div class="desc">第 1～4 名领奖台 · 按顺序排一排 · 更大 / 更小 / 更高</div>
+          </div>
+          <div class="go">开始玩 ▶</div>
+        </a>
+        <a class="game" href="./big-muzzy-7/">
+          <div class="icon">🕧</div>
+          <div class="info">
+            <div class="title">第 7 课 · 半点一刻钟与购物</div>
+            <div class="desc">半点时钟 · 一刻钟 (past / to) · 购物小超市 · 食物点点乐</div>
+          </div>
+          <div class="go">开始玩 ▶</div>
+        </a>
+        <a class="game" href="./big-muzzy-8/">
+          <div class="icon">🎡</div>
+          <div class="info">
+            <div class="title">第 8 课 · 请求与招待</div>
+            <div class="desc">他被请求做什么 · 你想要一些…吗 · 我们去哪里找</div>
+          </div>
+          <div class="go">开始玩 ▶</div>
+        </a>
+        <a class="game" href="./big-muzzy-9/">
+          <div class="icon">🐟</div>
+          <div class="info">
+            <div class="title">第 9 课 · 一起出发与指路</div>
+            <div class="desc">Let's 一起去 · 直走 / 左转 / 右转 · 开小船拿小鱼</div>
+          </div>
+          <div class="go">开始玩 ▶</div>
+        </a>
+        <a class="game" href="./big-muzzy-10-12/">
+          <div class="icon">🧭</div>
+          <div class="info">
+            <div class="title">第 10–12 课 · 综合大冒险</div>
+            <div class="desc">计划 · 必须/不可以 · 东西南北 · 交通工具 · 房间放球 · 日期</div>
+          </div>
+          <div class="go">开始玩 ▶</div>
+        </a>
       </div>
-      <div class="go">开始玩 ▶</div>
-    </a>
-    <a class="game" href="./big-muzzy-2/">
-      <div class="icon">🐱</div>
-      <div class="info">
-        <div class="title">Big Muzzy 第 2 课 · 这是什么与喜好</div>
-        <div class="desc">What's this? · 我喜欢 / 不喜欢 · 你来自哪里？</div>
+    </section>
+
+    <section class="series" data-series="maisy" id="maisy">
+      <button class="series-toggle" type="button" aria-expanded="false" aria-controls="series-body-maisy">
+        <div class="series-icon">🐭</div>
+        <div class="series-meta">
+          <div class="series-title-row">
+            <span class="series-name">小鼠波波</span>
+            <span class="series-count">1 个游戏</span>
+          </div>
+          <div class="series-sub">Maisy 绘本互动系列</div>
+        </div>
+        <div class="series-arrow">展开 ▾</div>
+      </button>
+      <div class="series-body" id="series-body-maisy">
+        <a class="game" href="./maisy-flashcards/">
+          <div class="icon">🃏</div>
+          <div class="info">
+            <div class="title">小鼠波波互动闪卡 · 76 张卡片</div>
+            <div class="desc">6 大主题 · 原版绘本风格 · 动手小动画与英文朗读</div>
+          </div>
+          <div class="go">开始玩 ▶</div>
+        </a>
       </div>
-      <div class="go">开始玩 ▶</div>
-    </a>
-    <a class="game" href="./big-muzzy-3/">
-      <div class="icon">🦶</div>
-      <div class="info">
-        <div class="title">Big Muzzy 第 3 课 · 身体与动作</div>
-        <div class="desc">我的身体 · 感受与帮忙 · 方位转盘 · 他们会做什么 · 裙子颜色</div>
-      </div>
-      <div class="go">开始玩 ▶</div>
-    </a>
-    <a class="game" href="./big-muzzy-4/">
-      <div class="icon">⏰</div>
-      <div class="info">
-        <div class="title">Big Muzzy 第 4 课 · 整点时间与一天</div>
-        <div class="desc">几点了 (o'clock) · 狮子的一天 · 你怎么了？</div>
-      </div>
-      <div class="go">开始玩 ▶</div>
-    </a>
-    <a class="game" href="./big-muzzy-5/">
-      <div class="icon">🌸</div>
-      <div class="info">
-        <div class="title">Big Muzzy 第 5 课 · 季节、星期与运动</div>
-        <div class="desc">四季转盘 · 星期点点乐 · 星期运动双转盘 · 听音找运动</div>
-      </div>
-      <div class="go">开始玩 ▶</div>
-    </a>
-    <a class="game" href="./big-muzzy-6/">
-      <div class="icon">🏆</div>
-      <div class="info">
-        <div class="title">Big Muzzy 第 6 课 · 名次与比一比</div>
-        <div class="desc">第 1～4 名领奖台 · 按顺序排一排 · 更大 / 更小 / 更高</div>
-      </div>
-      <div class="go">开始玩 ▶</div>
-    </a>
-    <a class="game" href="./big-muzzy-7/">
-      <div class="icon">🕧</div>
-      <div class="info">
-        <div class="title">Big Muzzy 第 7 课 · 半点一刻钟与购物</div>
-        <div class="desc">半点时钟 · 一刻钟 (past / to) · 购物小超市 · 食物点点乐</div>
-      </div>
-      <div class="go">开始玩 ▶</div>
-    </a>
-    <a class="game" href="./big-muzzy-8/">
-      <div class="icon">🎡</div>
-      <div class="info">
-        <div class="title">Big Muzzy 第 8 课 · 请求与招待</div>
-        <div class="desc">他被请求做什么 · 你想要一些…吗 · 我们去哪里找</div>
-      </div>
-      <div class="go">开始玩 ▶</div>
-    </a>
-    <a class="game" href="./big-muzzy-9/">
-      <div class="icon">🐟</div>
-      <div class="info">
-        <div class="title">Big Muzzy 第 9 课 · 一起出发与指路</div>
-        <div class="desc">Let's 一起去 · 直走 / 左转 / 右转 · 开小船拿小鱼</div>
-      </div>
-      <div class="go">开始玩 ▶</div>
-    </a>
-    <a class="game" href="./big-muzzy-10-12/">
-      <div class="icon">🧭</div>
-      <div class="info">
-        <div class="title">Big Muzzy 第 10–12 课 · 综合大冒险</div>
-        <div class="desc">计划 · 必须/不可以 · 东西南北 · 交通工具 · 房间放球 · 日期</div>
-      </div>
-      <div class="go">开始玩 ▶</div>
-    </a>
+    </section>
   </main>
-  <footer>每天玩一玩，开心说英语 ⭐</footer>
+
+  <footer>每天玩一玩，开心玩中学 ⭐</footer>
 
 <script>
 (function () {
@@ -248,7 +419,6 @@
   function buildStartWav() {
     var dur = 1.35;
     var out = new Float32Array(Math.floor(dur * SAMPLE_RATE));
-    // Cheerful rising game-opening arpeggio (C5-E5-G5-C6-E6) + warm sparkle chord
     var notes = [
       [0.00, 0.36, 523.25, 0.28],
       [0.10, 0.36, 659.25, 0.28],
@@ -339,8 +509,6 @@
 
   function playSfx(name) {
     setIosPlayback();
-    // Prefer Web Audio (reliable on Android Quark/UC/WebView once unlocked by the tap);
-    // fall back to the WAV <audio> element only if Web Audio is unavailable/suspended.
     try {
       var AC0 = window.AudioContext || window.webkitAudioContext;
       if (AC0) {
@@ -367,7 +535,7 @@
 
   prepareWav();
 
-  /* ===== Splash entry & replay button ===== */
+  /* ===== Splash entry ===== */
   var splash = document.getElementById("hub-splash");
   var entered = false;
 
@@ -395,7 +563,6 @@
     });
   }
 
-  // If returning from a lesson (splash skipped), try auto-playing the welcome chime if browser permits
   if (entered) {
     window.addEventListener("load", function () {
       try {
@@ -406,6 +573,49 @@
         }
       } catch (e) {}
     });
+  }
+
+  /* ===== Series expand / collapse ===== */
+  var seriesList = document.querySelectorAll("section.series");
+
+  function setSeriesOpen(section, isOpen) {
+    var btn = section.querySelector(".series-toggle");
+    var arrow = section.querySelector(".series-arrow");
+    if (isOpen) {
+      section.classList.add("open");
+      if (btn) btn.setAttribute("aria-expanded", "true");
+      if (arrow) arrow.textContent = "收起 ▴";
+    } else {
+      section.classList.remove("open");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+      if (arrow) arrow.textContent = "展开 ▾";
+    }
+  }
+
+  for (var s = 0; s < seriesList.length; s++) {
+    (function (section) {
+      var btn = section.querySelector(".series-toggle");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var willOpen = !section.classList.contains("open");
+        setSeriesOpen(section, willOpen);
+        playSfx("pop");
+        try {
+          if (willOpen) {
+            sessionStorage.setItem("haohao_hub_open_series", section.getAttribute("data-series") || "");
+          } else if (sessionStorage.getItem("haohao_hub_open_series") === section.getAttribute("data-series")) {
+            sessionStorage.removeItem("haohao_hub_open_series");
+          }
+        } catch (e) {}
+      });
+    })(seriesList[s]);
+  }
+
+  // Open a series automatically only if requested via URL hash (#big-muzzy or #maisy)
+  var hashSeries = (window.location.hash || "").replace(/^#/, "");
+  if (hashSeries) {
+    var target = document.querySelector('section.series[data-series="' + hashSeries + '"]');
+    if (target) setSeriesOpen(target, true);
   }
 
   /* ===== Card tap pop sound ===== */
