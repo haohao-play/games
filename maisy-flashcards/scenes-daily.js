@@ -28,22 +28,22 @@ import {
   ink,
 } from "./scene.js";
 const meta = [
-  ["take-a-bath", "Take a bath", "洗澡", "daily", 1],
-  ["put-on-clothes", "Put on your clothes", "穿上你的衣服", "daily", 2],
-  ["take-off-clothes", "Take off your clothes", "脱下你的衣服", "daily", 3],
-  ["wake-up", "Wake up", "醒一醒", "daily", 4],
-  ["knock-door", "Knock the door", "敲门", "daily", 5],
-  ["open-door", "Open the door", "开门", "daily", 6],
-  ["sing-song", "Sing a song", "唱首歌", "daily", 7],
-  ["take-nap", "Take a nap", "小睡一下", "daily", 8],
-  ["brush-teeth", "Brush your teeth", "刷牙", "daily", 9],
-  ["wash-hands", "Wash your hands", "洗手", "daily", 10],
-  ["wash-face", "Wash your face", "洗脸", "daily", 11],
-  ["drink-water", "Drink water", "喝水", "daily", 12],
-  ["draw-picture", "Draw a picture", "画画", "daily", 13],
-  ["go-toilet", "Go to the toilet", "上厕所", "daily", 14],
-  ["read-book", "Read a book", "看一本书", "daily", 15],
-  ["clean-room", "Clean the room", "打扫房间", "daily", 16],
+  ["take-a-bath", "Take a bath", "", "daily", 1],
+  ["put-on-clothes", "Put on your clothes", "", "daily", 2],
+  ["take-off-clothes", "Take off your clothes", "", "daily", 3],
+  ["wake-up", "Wake up", "", "daily", 4],
+  ["knock-door", "Knock the door", "", "daily", 5],
+  ["open-door", "Open the door", "", "daily", 6],
+  ["sing-song", "Sing a song", "", "daily", 7],
+  ["take-nap", "Take a nap", "", "daily", 8],
+  ["brush-teeth", "Brush your teeth", "", "daily", 9],
+  ["wash-hands", "Wash your hands", "", "daily", 10],
+  ["wash-face", "Wash your face", "", "daily", 11],
+  ["drink-water", "Drink water", "", "daily", 12],
+  ["draw-picture", "Draw a picture", "", "daily", 13],
+  ["go-toilet", "Go to the toilet", "", "daily", 14],
+  ["read-book", "Read a book", "", "daily", 15],
+  ["clean-room", "Clean the room", "", "daily", 16],
 ];
 const card = (i, ...args) => define(meta[i - 1], ...args);
 const mouse = (x = 180, y = 71, s = 1.24, o = {}) => actor("Maisy", x, y, s, o);
@@ -136,7 +136,7 @@ const book = (x, y, s, page) =>
 export const cards = [
   card(
     1,
-    "点泡泡洗澡，再点水龙头和小黄鸭，听听它们的声音！",
+    "Tap the bubbles, the faucet, and the little yellow duck!",
     (s) =>
       shadow(315, 292, 169) +
       box(167, 262, 22, 30, 6, "#c87834") +
@@ -151,11 +151,11 @@ export const cards = [
       oval(301, 182, 172, 16, "#9edce5") +
       bubbles(167, 176, 13) +
       bubbles(301, 177, 6) +
-      hit("foam", "搓泡泡", 132, 145, 216, 82, "") +
-      hit("tap", "打开水龙头", 392, 84, 82, 82, "") +
+      hit("foam", "Pop bubbles", 132, 145, 216, 82, "") +
+      hit("tap", "Turn on the faucet", 392, 84, 82, 82, "") +
       hit(
         "duck",
-        "捏捏小黄鸭",
+        "Squeeze the duck",
         341,
         136,
         60,
@@ -183,7 +183,7 @@ export const cards = [
   ),
   card(
     2,
-    "先点蓝裤子，再点红上衣，帮波波穿好衣服。",
+    "Tap the blue pants, then the red shirt to dress Maisy!",
     (s) =>
       shadow(274, 286) +
       mouse(191, 68, 1.25, { outfit: s.n > 1 ? "redShirt" : "undies" }) +
@@ -198,10 +198,10 @@ export const cards = [
           : pants(246, 219, 1.36)
         : "") +
       (s.n < 1
-        ? hit("pants", "穿裤子", 367, 175, 95, 91, pants(377, 186, 1.42))
+        ? hit("pants", "Put on pants", 367, 175, 95, 91, pants(377, 186, 1.42))
         : "") +
       (s.n < 2
-        ? hit("shirt", "穿上衣", 442, 194, 90, 80, shirt(450, 201, 1.25))
+        ? hit("shirt", "Put on shirt", 442, 194, 90, 80, shirt(450, 201, 1.25))
         : s.pulse
           ? motion(
               shirt(239, 171, 1.32),
@@ -219,11 +219,11 @@ export const cards = [
   ),
   card(
     3,
-    "向上擦一擦红毛衣，看看是谁从领口钻出来了！",
+    "Pull up the red sweater to see who pops out!",
     (s) =>
       hit(
         "lift",
-        "向上脱毛衣",
+        "Pull off sweater",
         168,
         43,
         310,
@@ -244,11 +244,11 @@ export const cards = [
   ),
   card(
     4,
-    "点太阳叫波波起床，看她伸个大懒腰。",
+    "Tap the sun to wake Maisy up!",
     (s) =>
       hit(
         "sun",
-        "叫醒波波",
+        "Wake up Maisy",
         48,
         25,
         536,
@@ -264,7 +264,7 @@ export const cards = [
   ),
   card(
     5,
-    "在绿门上敲三下，咚、咚、咚！",
+    "Knock on the green door three times! Knock, knock, knock!",
     (s) =>
       box(258, 44, 153, 232, 5, "#dd9c5b") +
       box(59, 87, 55, 70, 4, "#a6d6dd") +
@@ -275,7 +275,7 @@ export const cards = [
       path("M463 217l-4 -26", "none", 'stroke="#53864a"') +
       hit(
         "knock",
-        "敲敲绿门",
+        "Knock on the door",
         248,
         44,
         173,
@@ -299,13 +299,13 @@ export const cards = [
         21,
         "#a07839",
       ) +
-      (s.pulse ? label(386, 103, "咚!", 26) : ""),
+      (s.pulse ? label(386, 103, "Knock!", 26) : ""),
     tap("knock", 3),
     { goal: 3 },
   ),
   card(
     6,
-    "拉开绿门，向查理说 Hello！再点一下关门。",
+    "Open the green door and say hello to Charley!",
     (s) =>
       box(312, 63, 137, 205, 5, "#9ad7dc") +
       actor("Charley", 320, 103, 0.89, { armR: -123 }) +
@@ -313,7 +313,7 @@ export const cards = [
       path("M280 145l-18 118 -19 14h41l-14 -14", "none", 'stroke-width="6"') +
       hit(
         "door",
-        "开关门",
+        "Open or close the door",
         300,
         47,
         170,
@@ -337,11 +337,11 @@ export const cards = [
   ),
   card(
     7,
-    "点波波和艾迪，让他们轮流唱一句。",
+    "Tap Maisy and Eddie to hear them sing!",
     (s) =>
       hit(
         "eddie",
-        "听艾迪唱",
+        "Hear Eddie sing",
         90,
         62,
         218,
@@ -350,7 +350,7 @@ export const cards = [
       ) +
       hit(
         "maisy",
-        "听波波唱",
+        "Hear Maisy sing",
         332,
         98,
         181,
@@ -366,11 +366,11 @@ export const cards = [
   ),
   card(
     8,
-    "拉一拉小被子，陪波波闭上眼睛睡午觉。",
+    "Pull up the blanket and let Maisy take a nap.",
     (s) =>
       hit(
         "nap",
-        "盖好被子",
+        "Pull up blanket",
         84,
         32,
         472,
@@ -386,12 +386,12 @@ export const cards = [
   ),
   card(
     9,
-    "在牙齿上来回刷三下，刷出亮晶晶的小白牙！",
+    "Brush back and forth three times for shiny clean teeth!",
     (s) =>
       mouse(132, 35, 1.51, { open: true }) +
       hit(
         "brush",
-        "来回刷牙",
+        "Brush teeth",
         245,
         91,
         190,
@@ -408,14 +408,14 @@ export const cards = [
   ),
   card(
     10,
-    "打开水龙头，再搓一搓小驴的手。",
+    "Turn on the water and wash Cyril’s hands!",
     (s) =>
       actor("Donkey", 149, 76, 1.17, { outfit: "dress", armR: -50 }) +
       box(325, 212, 30, 78, 6, white) +
       path("M268 181h150q-6 45 -79 44q-58 -3 -71 -44Z", white) +
       hit(
         "tap",
-        "开水",
+        "Turn on water",
         360,
         80,
         90,
@@ -425,7 +425,7 @@ export const cards = [
       (s.n ? stream(369, 130, 46) : "") +
       hit(
         "hands",
-        "搓手",
+        "Wash hands",
         236,
         142,
         125,
@@ -442,12 +442,12 @@ export const cards = [
   ),
   card(
     11,
-    "用白毛巾轻轻擦小鸭的脸，把水珠擦干。",
+    "Gently wipe Tallulah’s face with the towel!",
     (s) =>
       actor("Tallulah", 192, 57, 1.34, { outfit: "coat", happy: !!s.n }) +
       hit(
         "towel",
-        "擦脸",
+        "Wipe face",
         237,
         83,
         178,
@@ -464,12 +464,12 @@ export const cards = [
   ),
   card(
     12,
-    "点点杯子喝三口，看看水面在哪里。",
+    "Tap the cup to take three sips of water!",
     (s) =>
       actor("Flamingo", 177, 60, 1.28, { outfit: "coat", open: true }) +
       hit(
         "glass",
-        "喝一口水",
+        "Drink water",
         293,
         95,
         122,
@@ -492,7 +492,7 @@ export const cards = [
   ),
   card(
     13,
-    "在画板上用手指画画，每一笔都有颜色。",
+    "Draw on the board with your finger!",
     (s) =>
       mouse(71, 103, 1.01, { outfit: "smock", armR: -58 }) +
       path(
@@ -503,7 +503,7 @@ export const cards = [
       box(259, 46, 247, 183, 6, "#ae7d51") +
       hit(
         "paint",
-        "画一笔",
+        "Draw on the board",
         267,
         54,
         231,
@@ -517,7 +517,7 @@ export const cards = [
         .map((color, i) =>
           hit(
             "color" + i,
-            "选择画笔颜色",
+            "Pick a color",
             257 + i * 52,
             229,
             48,
@@ -553,7 +553,7 @@ export const cards = [
   ),
   card(
     14,
-    "先拉一段厕纸，再按冲水把手。",
+    "Pull some toilet paper, then flush the toilet!",
     (s) =>
       box(333, 106, 68, 83, 10, white) +
       box(326, 114, 23, 9, 4, blue) +
@@ -564,7 +564,7 @@ export const cards = [
       mouse(162, 65, 1.04, { outfit: "shirt" }) +
       hit(
         "paper",
-        "拉厕纸",
+        "Pull toilet paper",
         418,
         102,
         70,
@@ -572,7 +572,7 @@ export const cards = [
         box(434, 134, 38, s.n ? 64 : 27, 3, "#ffc4ca") +
           oval(450, 130, 23, 15, "#ffc4ca"),
       ) +
-      hit("flush", "按冲水把手", 312, 93, 79, 68, "") +
+      hit("flush", "Flush the toilet", 312, 93, 79, 68, "") +
       (s.n > 1 ? burst(318, 208, "water") : ""),
     (s, k) => {
       if (k !== (s.n ? "flush" : "paper")) return false;
@@ -583,7 +583,7 @@ export const cards = [
   ),
   card(
     15,
-    "翻翻图画书，每一页都藏着不同的图案。",
+    "Tap the book to turn the pages!",
     (s) =>
       box(173, 133, 24, 122, 7, blue) +
       box(174, 212, 116, 25, 6, blue) +
@@ -593,7 +593,7 @@ export const cards = [
       box(447, 222, 14, 62, 3, blue) +
       hit(
         "book",
-        "翻一页",
+        "Turn page",
         259,
         113,
         214,
@@ -615,7 +615,7 @@ export const cards = [
   ),
   card(
     16,
-    "点地上的三摊水，帮波波一摊一摊拖干净。",
+    "Tap each puddle to help Maisy mop the floor!",
     (s) =>
       mouse(95, 71, 1.09, { outfit: "smock" }) +
       box(460, 211, 61, 57, 8, green) +
@@ -625,7 +625,7 @@ export const cards = [
             ? star(258 + i * 71, 265 + (i % 2) * 32, 0.56)
             : hit(
                 String(i),
-                "拖掉这摊水",
+                "Mop puddle",
                 218 + i * 71,
                 239 + (i % 2) * 32,
                 81,

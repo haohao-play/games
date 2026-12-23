@@ -27,22 +27,22 @@ import {
   ink,
 } from "./scene.js";
 const meta = [
-  ["meow-cat", "Meow like a cat", "学猫叫", "play", 33],
-  ["neigh-horse", "Neigh like a horse", "学马叫", "play", 34],
-  ["baa-sheep", "Baa like a sheep", "学绵羊叫", "play", 35],
-  ["woof-dog", "Woof like a dog", "学狗叫", "play", 36],
-  ["hop-kangaroo", "Hop like a kangaroo", "像袋鼠一样跳", "play", 37],
-  ["walk-elephant", "Walk like an elephant", "像大象一样走路", "play", 38],
-  ["play-football", "Play football", "踢足球", "play", 39],
-  ["play-water", "Play with water", "玩水", "play", 40],
-  ["ride-bike", "Ride a bike", "骑自行车", "play", 41],
-  ["im-hungry", "I'm hungry", "我饿了", "play", 42],
-  ["drive-car", "Drive a car", "开车", "play", 43],
-  ["hide-and-seek", "Hide and seek", "捉迷藏", "play", 44],
-  ["pick-up-toys", "Pick up your toys", "收拾你的玩具", "play", 45],
-  ["play-guitar", "Play the guitar", "弹吉他", "play", 46],
-  ["go-upstairs", "Go upstairs", "上楼", "play", 47],
-  ["get-on-bus", "Get on the bus", "上公交车", "play", 48],
+  ["meow-cat", "Meow like a cat", "", "play", 33],
+  ["neigh-horse", "Neigh like a horse", "", "play", 34],
+  ["baa-sheep", "Baa like a sheep", "", "play", 35],
+  ["woof-dog", "Woof like a dog", "", "play", 36],
+  ["hop-kangaroo", "Hop like a kangaroo", "", "play", 37],
+  ["walk-elephant", "Walk like an elephant", "", "play", 38],
+  ["play-football", "Play football", "", "play", 39],
+  ["play-water", "Play with water", "", "play", 40],
+  ["ride-bike", "Ride a bike", "", "play", 41],
+  ["im-hungry", "I'm hungry", "", "play", 42],
+  ["drive-car", "Drive a car", "", "play", 43],
+  ["hide-and-seek", "Hide and seek", "", "play", 44],
+  ["pick-up-toys", "Pick up your toys", "", "play", 45],
+  ["play-guitar", "Play the guitar", "", "play", 46],
+  ["go-upstairs", "Go upstairs", "", "play", 47],
+  ["get-on-bus", "Get on the bus", "", "play", 48],
 ];
 const page = (i, prompt, draw, sound, theme = "garden", goal = 1) =>
   define(
@@ -116,7 +116,7 @@ const cycle = (s) =>
 export const cards = [
   page(
     0,
-    "摸摸蓝椅子上的猫咪，跟着它学一声 Meow。",
+    "Pet the cat on the blue chair! Meow!",
     (s) =>
       box(170, 97, 30, 157, 9, blue) +
       box(176, 209, 205, 35, 10, blue) +
@@ -133,7 +133,7 @@ export const cards = [
   ),
   page(
     1,
-    "拍拍马儿，跟着马蹄声一起学马叫。",
+    "Tap the horse to hear it neigh!",
     (s) =>
       roll(
         s.pulse
@@ -151,13 +151,13 @@ export const cards = [
   ),
   define(
     meta[2],
-    "点点车里的三只小羊，听谁在咩咩叫。",
+    "Tap the three little sheep! Baa, baa!",
     (s) =>
       roll(
         repeat(3, (i) =>
           hit(
             "sheep" + i,
-            "小羊叫",
+            "Tap sheep",
             153 + i * 78,
             91,
             79,
@@ -179,7 +179,7 @@ export const cards = [
   ),
   page(
     3,
-    "敲敲狗屋，叫小狗出来摇尾巴。",
+    "Tap the doghouse to call the puppy out! Woof!",
     (s) =>
       box(204, 128, 190, 151, 7, orange) +
       path("M182 140l118 -97 120 96 -18 17 -101 -81 -104 80Z", red) +
@@ -196,7 +196,7 @@ export const cards = [
   ),
   page(
     4,
-    "点一下，袋鼠就抱着球向前跳一大步。",
+    "Tap to make the kangaroo hop forward!",
     (s) =>
       shadow(305, 284, 101) +
       (s.pulse
@@ -211,7 +211,7 @@ export const cards = [
   ),
   page(
     5,
-    "帮艾迪踩出又大又重的脚印。",
+    "Tap to help Eddie stomp like an elephant!",
     (s) =>
       box(0, 0, 640, 360, 0, "#daeff2") +
       repeat(36, (i) =>
@@ -237,7 +237,7 @@ export const cards = [
   ),
   page(
     6,
-    "踢一下足球，把球传给另一位朋友！",
+    "Tap the football to kick it to a friend!",
     (s) =>
       actor("Maisy", 85, 79, 1.15, {
         outfit: "soccer",
@@ -256,7 +256,7 @@ export const cards = [
   ),
   page(
     7,
-    "点艾迪的长鼻子，把水喷成一道弧线。",
+    "Tap Eddie’s trunk to splash water!",
     (s) =>
       actor("Maisy", 154, 114, 1.04, { outfit: "swimsuit" }) +
       actor("Eddie", 346, 70, 1.23, { trunk: s.pulse ? -52 : 0 }) +
@@ -275,13 +275,13 @@ export const cards = [
   ),
   page(
     8,
-    "点踏板骑车，听企鹅的自行车铃叮铃铃。",
+    "Tap the pedals to ride the bike! Ring, ring!",
     (s) => roll(cycle(s), s, 74),
     "bell",
   ),
   page(
     9,
-    "点查理的肚子，猜猜饿了的他想吃什么。",
+    "Tap Charley’s tummy to see what he wants to eat!",
     (s) =>
       actor("Charley", 194, 69, 1.2, {
         armR: s.n ? 55 : 0,
@@ -301,7 +301,7 @@ export const cards = [
   ),
   page(
     10,
-    "拍拍车身，听引擎发动，让赛车向前冲！",
+    "Tap the car to zoom forward! Vroom!",
     (s) =>
       roll(art(43, 108, 84, 325, 184), s, 125) +
       (s.pulse
@@ -311,7 +311,7 @@ export const cards = [
   ),
   page(
     11,
-    "点点沙发，找找躲在靠垫后面的考拉。",
+    "Tap the sofa to find Koala hiding!",
     (s) =>
       actor("Koala", 300, s.n % 2 ? 69 : 150, 0.86) +
       box(207, 162, 223, 98, 22, orange) +
@@ -327,7 +327,7 @@ export const cards = [
   ),
   define(
     meta[12],
-    "把散落的五件玩具一个一个放进箱子里。",
+    "Tap each toy to put it away in the box!",
     (s) =>
       actor("Charley", 64, 72, 1.08) +
       box(398, 175, 141, 100, 5, "#e6a964") +
@@ -354,7 +354,7 @@ export const cards = [
               : at(411 + i * 24, 182, 0.52, p)
             : hit(
                 String(i),
-                "收起玩具",
+                "Pick up toy",
                 x - 27,
                 y - 25,
                 54,
@@ -368,7 +368,7 @@ export const cards = [
   ),
   define(
     meta[13],
-    "从上往下拨一拨琴弦，和波波一起弹吉他。",
+    "Strum the strings to play the guitar with Maisy!",
     (s) =>
       actor("Maisy", 172, 63, 1.21, { outfit: "jacket", armR: -20 }) +
       oval(303, 211, 52, 42, "#b57a42") +
@@ -377,7 +377,7 @@ export const cards = [
       oval(322, 206, 15, 13, ink) +
       hit(
         "strum",
-        "拨动吉他琴弦",
+        "Strum guitar strings",
         250,
         131,
         208,
@@ -402,7 +402,7 @@ export const cards = [
   ),
   page(
     14,
-    "每点一下上一阶台阶，一起走到最高处。",
+    "Tap to climb up the stairs step by step!",
     (s) =>
       repeat(5, (i) =>
         box(168 + i * 60, 274 - i * 34, 61, 46 + i * 34, 2, "#629ccd"),
@@ -426,7 +426,7 @@ export const cards = [
   ),
   page(
     15,
-    "先点公交车让它停下，再点波波上车。",
+    "Tap the bus to stop, then tap Maisy to get on!",
     (s) => {
       const waiting = actor("Maisy", 109, 133, 0.85, { armR: -95 });
       const arriving =

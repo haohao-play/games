@@ -20,22 +20,22 @@ import {
   orange,
 } from "./scene.js";
 const meta = [
-  ["nod-head", "Nod your head", "点点头", "body", 17],
-  ["close-eyes", "Close your eyes", "闭上眼睛", "body", 18],
-  ["happy-face", "Make a happy face", "做个开心的表情", "body", 19],
-  ["open-eyes", "Open your eyes", "睁开眼睛", "body", 20],
-  ["open-mouth", "Open your mouth", "张开嘴巴", "body", 21],
-  ["clap-hands", "Clap your hands", "拍拍手", "body", 22],
-  ["close-mouth", "Close your mouth", "闭上嘴巴", "body", 23],
-  ["hold-hands", "Hold hands", "牵牵手", "body", 24],
-  ["stomp-feet", "Stomp your feet", "跺跺脚", "body", 25],
-  ["stretch-arms", "Stretch your arms", "伸展手臂", "body", 26],
-  ["turn-around", "Turn around", "转个圈", "body", 27],
-  ["jump-jump", "Jump jump jump", "双脚跳起来", "body", 28],
-  ["stand-up", "Stand up", "站起来", "body", 29],
-  ["sit-down", "Sit down", "坐下", "body", 30],
-  ["wave-arms", "Wave your arms", "摆动手臂", "body", 31],
-  ["turn-head", "Turn your head", "转头", "body", 32],
+  ["nod-head", "Nod your head", "", "body", 17],
+  ["close-eyes", "Close your eyes", "", "body", 18],
+  ["happy-face", "Make a happy face", "", "body", 19],
+  ["open-eyes", "Open your eyes", "", "body", 20],
+  ["open-mouth", "Open your mouth", "", "body", 21],
+  ["clap-hands", "Clap your hands", "", "body", 22],
+  ["close-mouth", "Close your mouth", "", "body", 23],
+  ["hold-hands", "Hold hands", "", "body", 24],
+  ["stomp-feet", "Stomp your feet", "", "body", 25],
+  ["stretch-arms", "Stretch your arms", "", "body", 26],
+  ["turn-around", "Turn around", "", "body", 27],
+  ["jump-jump", "Jump jump jump", "", "body", 28],
+  ["stand-up", "Stand up", "", "body", 29],
+  ["sit-down", "Sit down", "", "body", 30],
+  ["wave-arms", "Wave your arms", "", "body", 31],
+  ["turn-head", "Turn your head", "", "body", 32],
 ];
 const chair = (x, y, color = blue) =>
   group(
@@ -68,7 +68,7 @@ const active = (s) => s.pulse;
 export const cards = [
   page(
     0,
-    "点点波波的头，一起上下点头说 Yes！",
+    "Tap Maisy’s head to nod up and down!",
     (s) =>
       friend("Maisy", s, {
         hat: orange,
@@ -81,7 +81,7 @@ export const cards = [
   ),
   page(
     1,
-    "轻点鸵鸟的眼睛，闭上，再睁开。",
+    "Tap Ostrich’s eyes to close and open them!",
     (s) =>
       friend("Ostrich", s, { closed: !!(s.n % 2) }) +
       (s.n % 2 ? label(440, 95, "z z z", 27, blue) : ""),
@@ -89,7 +89,7 @@ export const cards = [
   ),
   page(
     2,
-    "摸摸考拉的脸，让她笑起来！",
+    "Tap Koala’s face to make a big happy smile!",
     (s) =>
       friend("Koala", s, {
         happy: !!s.n,
@@ -102,7 +102,7 @@ export const cards = [
   ),
   page(
     3,
-    "小鸵鸟看书啦，点一下，让她睁开眼睛。",
+    "Tap Ostrich to open her eyes and read!",
     (s) =>
       friend("Ostrich", s, { closed: s.n % 2 === 0, wide: true }) +
       path(
@@ -114,7 +114,7 @@ export const cards = [
   ),
   page(
     4,
-    "点查理的嘴巴，让下巴张大，看看白牙齿。",
+    "Tap Charley’s mouth to open wide!",
     (s) =>
       chair(231, 141) +
       friend(
@@ -130,7 +130,7 @@ export const cards = [
   ),
   page(
     5,
-    "拍拍小翅膀，一起听清脆的拍手声。",
+    "Tap to clap hands together!",
     (s) =>
       friend("Tallulah", s, {
         armL: active(s) ? -78 : 57,
@@ -140,7 +140,7 @@ export const cards = [
   ),
   page(
     6,
-    "小鳄鱼的嘴巴张开了，轻点一下合起来。",
+    "Tap Charley’s mouth to close it shut!",
     (s) =>
       friend("Charley", s, { jaw: s.n % 2 ? 0 : 29 }) +
       (s.pulse ? star(407, 119, 0.55) : ""),
@@ -148,7 +148,7 @@ export const cards = [
   ),
   page(
     7,
-    "点两位好朋友中间，让他们走近牵起手。",
+    "Tap between the friends to make them hold hands!",
     (s) =>
       actor("Donkey", s.n % 2 ? 182 : 95, 70, 1.18, {
         armR: -46,
@@ -164,7 +164,7 @@ export const cards = [
   ),
   page(
     8,
-    "左脚、右脚，点一下跺一下！",
+    "Tap to stomp left foot, right foot!",
     (s) =>
       friend("Tallulah", s, {
         color: "#ef94a1",
@@ -177,7 +177,7 @@ export const cards = [
   ),
   page(
     9,
-    "帮查理把手臂向两边伸得长长的。",
+    "Tap Charley to stretch his arms out wide!",
     (s) =>
       friend("Charley", s, {
         hat: red,
@@ -190,7 +190,7 @@ export const cards = [
   ),
   page(
     10,
-    "转转椅子，让查理转一整圈。",
+    "Tap the chair to spin Charley all the way around!",
     (s) =>
       s.pulse
         ? group(
@@ -210,7 +210,7 @@ export const cards = [
   ),
   page(
     11,
-    "点床垫，让考拉在床上连跳三下！",
+    "Tap the bed to make Koala jump three times!",
     (s) =>
       box(168, 239, 307, 51, 11, red) +
       box(154, 213, 17, 84, 6, white) +
@@ -228,7 +228,7 @@ export const cards = [
   ),
   page(
     12,
-    "点波波，帮她从蹲着慢慢站直。",
+    "Tap Maisy to help her stand up tall!",
     (s) =>
       at(
         214,
@@ -247,7 +247,7 @@ export const cards = [
   ),
   page(
     13,
-    "点红椅子，波波坐好了就可以吃饭啦。",
+    "Tap the red chair so Maisy can sit down!",
     (s) =>
       chair(189, 139, red) +
       friend(
@@ -266,7 +266,7 @@ export const cards = [
   ),
   page(
     14,
-    "点松鼠，让两只手臂高高低低地摇摆。",
+    "Tap Cyril to wave his arms up and down!",
     (s) =>
       friend("Cyril", s, {
         armL: s.pulse ? (s.n % 2 ? 115 : 60) : 0,
@@ -277,7 +277,7 @@ export const cards = [
   ),
   define(
     meta[15],
-    "点考拉左边或右边，看看她朝哪里转头。",
+    "Tap left or right to make Koala turn her head!",
     (s) =>
       shadow(320, 288) +
       friend("Koala", s, {
@@ -285,10 +285,10 @@ export const cards = [
         headX: s.key === "left" ? -9 : s.key === "right" ? 9 : 0,
         outfit: "dress",
       }) +
-      hit("left", "向左看", 90, 65, 230, 210, label(163, 160, "←", 45, green)) +
+      hit("left", "Look left", 90, 65, 230, 210, label(163, 160, "←", 45, green)) +
       hit(
         "right",
-        "向右看",
+        "Look right",
         320,
         65,
         230,

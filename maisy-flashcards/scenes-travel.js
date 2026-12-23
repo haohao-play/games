@@ -22,14 +22,14 @@ import {
   ink,
 } from "./scene.js";
 const meta = [
-  ["fasten-seatbelt", "Fasten your seatbelt", "系好安全带", "travel", 69],
-  ["buy-ticket", "Buy a ticket", "买一张票", "travel", 70],
-  ["wait-bus", "Wait for the bus", "等公交车", "travel", 71],
-  ["go-security", "Go through security", "过安检", "travel", 72],
-  ["play-seesaw", "Play on the seesaw", "玩跷跷板", "travel", 73],
-  ["rocking-horse", "Ride a rocking horse", "骑摇摇马", "travel", 74],
-  ["play-slide", "Play on the slide", "玩滑滑梯", "travel", 75],
-  ["fly-kite", "Fly a kite", "放风筝", "travel", 76],
+  ["fasten-seatbelt", "Fasten your seatbelt", "", "travel", 69],
+  ["buy-ticket", "Buy a ticket", "", "travel", 70],
+  ["wait-bus", "Wait for the bus", "", "travel", 71],
+  ["go-security", "Go through security", "", "travel", 72],
+  ["play-seesaw", "Play on the seesaw", "", "travel", 73],
+  ["rocking-horse", "Ride a rocking horse", "", "travel", 74],
+  ["play-slide", "Play on the slide", "", "travel", 75],
+  ["fly-kite", "Fly a kite", "", "travel", 76],
 ];
 import { bus } from "./scenes-play.js";
 const rocker = () =>
@@ -71,7 +71,7 @@ const page = (i, prompt, draw, sound, goal = 1, theme = "garden") =>
 export const cards = [
   define(
     meta[0],
-    "点两位乘客的绿色安全带，听咔哒一声扣好了！",
+    "Tap the green seatbelts to click them tight!",
     (s) =>
       repeat(2, (i) => {
         const x = 131 + i * 208,
@@ -85,7 +85,7 @@ export const cards = [
           }) +
           hit(
             k,
-            "扣好安全带",
+            "Fasten seatbelt",
             x,
             111,
             159,
@@ -114,7 +114,7 @@ export const cards = [
   ),
   page(
     1,
-    "先付一枚硬币，再从售票窗拿走金色车票。",
+    "Pay a coin, then take the golden ticket!",
     (s) =>
       box(309, 68, 179, 192, 8, "#d75449") +
       box(300, 48, 197, 43, 6, "#ffe28d") +
@@ -139,7 +139,7 @@ export const cards = [
   ),
   page(
     2,
-    "在车站等一等，听小鸟叫，再点一下等车开过来。",
+    "Wait at the stop, then tap for the bus to arrive!",
     (s) =>
       box(89, 113, 12, 154, 3, blue) +
       box(276, 111, 12, 160, 3, blue) +
@@ -162,7 +162,7 @@ export const cards = [
   ),
   page(
     3,
-    "点波波穿过安检门，看看指示灯变成什么颜色。",
+    "Tap Maisy to walk through security!",
     (s) =>
       box(260, 52, 151, 222, 6, "#839998") +
       box(278, 79, 115, 199, 2, "#ffedca") +
@@ -184,12 +184,12 @@ export const cards = [
   ),
   define(
     meta[4],
-    "点左边或右边，让跷跷板一边升、一边降。",
+    "Tap left or right to rock the seesaw up and down!",
     (s) =>
       path("M278 279l43 -74 43 74Z", orange) +
       seesaw(s) +
-      hit("left", "压下左边", 66, 55, 254, 239, "") +
-      hit("right", "压下右边", 320, 55, 254, 239, ""),
+      hit("left", "Push left down", 66, 55, 254, 239, "") +
+      hit("right", "Push right down", 320, 55, 254, 239, ""),
     (s, k) => {
       s.previous = s.key === "left" ? -12 : s.key === "right" ? 12 : 0;
       s.n++;
@@ -199,7 +199,7 @@ export const cards = [
   ),
   page(
     5,
-    "轻点摇摇马，让弹簧前后摇一摇。",
+    "Tap the rocking horse to rock back and forth!",
     (s) =>
       box(230, 273, 175, 23, 8, orange) +
       path(
@@ -219,7 +219,7 @@ export const cards = [
   ),
   define(
     meta[6],
-    "点一只小鸭，让它爬上梯子，再沿红滑梯滑下来。",
+    "Tap a duck to climb up and slide down!",
     (s) =>
       path(
         "M393 100l60 168 M419 97l63 168 M402 134l27 -3 M414 168l28 -2 M427 204l30 -1 M441 240l31 -2",
@@ -244,7 +244,7 @@ export const cards = [
             )
           : hit(
               k,
-              "小鸭滑下来",
+              "Slide down",
               on ? 94 + i * 42 : 438 + i * 46,
               on ? 218 : 187 + (i % 2) * 20,
               62,
@@ -260,7 +260,7 @@ export const cards = [
   ),
   page(
     7,
-    "点一下拉拉风筝线，让风筝一次比一次飞得高。",
+    "Tap to pull the string and fly the kite higher!",
     (s) => {
       const n = Math.min(s.n, 4),
         x = 395 + n * 24,

@@ -9,29 +9,29 @@ import {
   burst,
 } from "./scene.js";
 const meta = [
-  ["count-1", "one", "1 · 一只小熊猫", "numbers_count", 59],
-  ["count-2", "two", "2 · 两只花小猪", "numbers_count", 60],
-  ["count-3", "three", "3 · 三只花蝴蝶", "numbers_count", 61],
-  ["count-4", "four", "4 · 四只小母鸡", "numbers_count", 62],
-  ["count-5", "five", "5 · 五只小蜜蜂", "numbers_count", 63],
-  ["count-6", "six", "6 · 六只小绵羊", "numbers_count", 64],
-  ["count-7", "seven", "7 · 七只绿甲虫", "numbers_count", 65],
-  ["count-8", "eight", "8 · 八颗大草莓", "numbers_count", 66],
-  ["count-9", "nine", "9 · 九根胡萝卜", "numbers_count", 67],
-  ["count-10", "ten", "10 · 十只小黄鸡", "numbers_count", 68],
+  ["count-1", "one", "", "numbers_count", 59],
+  ["count-2", "two", "", "numbers_count", 60],
+  ["count-3", "three", "", "numbers_count", 61],
+  ["count-4", "four", "", "numbers_count", 62],
+  ["count-5", "five", "", "numbers_count", 63],
+  ["count-6", "six", "", "numbers_count", 64],
+  ["count-7", "seven", "", "numbers_count", 65],
+  ["count-8", "eight", "", "numbers_count", 66],
+  ["count-9", "nine", "", "numbers_count", 67],
+  ["count-10", "ten", "", "numbers_count", 68],
 ];
 import { countingItem } from "./characters.js";
 const nouns = [
-  "熊猫",
-  "小猪",
-  "蝴蝶",
-  "母鸡",
-  "蜜蜂",
-  "绵羊",
-  "甲虫",
-  "草莓",
-  "胡萝卜",
-  "小鸡",
+  "panda",
+  "pig",
+  "butterfly",
+  "hen",
+  "bee",
+  "sheep",
+  "beetle",
+  "strawberry",
+  "carrot",
+  "chick",
 ];
 const moves = [
   "0 0;0 -8;0 0",
@@ -49,7 +49,7 @@ export const cards = meta.map((m, i) => {
   const n = i + 1;
   return define(
     m,
-    `点点每${i === 7 ? "颗" : i === 8 ? "根" : "只"}${nouns[i]}，听一听，一起数到 ${n}！`,
+    `Tap each ${nouns[i]} and count to ${n}!`,
     (s) => {
       const cols = n < 4 ? n : Math.ceil(n / 2),
         rows = Math.ceil(n / cols),

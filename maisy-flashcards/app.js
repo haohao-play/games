@@ -4,7 +4,13 @@ import { cards as play } from "./scenes-play.js";
 import { cards as actions } from "./scenes-numbers-act.js";
 import { cards as count } from "./scenes-numbers-count.js";
 import { cards as travel } from "./scenes-travel.js";
-import { unlock, speak, soundEnabled, stopVoice } from "./audio.js";
+import {
+  unlock,
+  speakCard,
+  registerCards,
+  soundEnabled,
+  stopVoice,
+} from "./audio.js";
 import { icon, logo, landscape } from "./illustrations.js";
 export const cards = [
   ...daily,
@@ -14,14 +20,15 @@ export const cards = [
   ...count,
   ...travel,
 ];
+registerCards(cards);
 const categories = {
-  all: ["全部闪卡", "grid", "#293d66"],
-  daily: ["日常生活", "daily", "#f5b800"],
-  body: ["身体动作", "body", "#3b6fc2"],
-  play: ["动物与玩耍", "play", "#c81d25"],
-  numbers_act: ["数字动作", "numbers_act", "#3c6e2f"],
-  numbers_count: ["数一数", "numbers_count", "#3c6e2f"],
-  travel: ["出行游乐场", "travel", "#3c6e2f"],
+  all: ["All Cards", "grid", "#293d66"],
+  daily: ["Daily Life", "daily", "#f5b800"],
+  body: ["Body & Actions", "body", "#3b6fc2"],
+  play: ["Animals & Play", "play", "#c81d25"],
+  numbers_act: ["Action Numbers", "numbers_act", "#3c6e2f"],
+  numbers_count: ["Count 1–10", "numbers_count", "#3c6e2f"],
+  travel: ["Out & About", "travel", "#3c6e2f"],
 };
 const palette = [
   "#e2f1ed",
@@ -58,8 +65,19 @@ function init() {
     active = null,
     dispose = null,
     muted = read("muted", false),
-    auto = read("auto", false),
-    scroll = 0;
+    auto = read("auto-v2", true),
+    scroll = 0,
+    lastSpokenId = null,
+    lastSpokenAt = 0;
+  const triggerCardAudio = (c, force = false) => {
+    if (!c) return;
+    if (!force && !auto) return;
+    const now = Date.now();
+    if (!force && lastSpokenId === c.id && now - lastSpokenAt < 500) return;
+    lastSpokenId = c.id;
+    lastSpokenAt = now;
+    speakCard(c);
+  };
   const filtered = () =>
     cards.filter((c) => category === "all" || c.category === category);
   const totals = () => {
@@ -67,24 +85,26 @@ function init() {
       icon("star") + `<b>${stars.size}</b><span>/ 76</span>`;
     $("#stars").setAttribute(
       "aria-label",
-      `已获得 ${stars.size} 颗星，共 76 颗`,
+      `${stars.size} of 76 stars collected`,
     );
   };
   const sound = () => {
     soundEnabled(!muted);
     $("#sound").innerHTML = icon(muted ? "mute" : "sound");
     $("#sound").setAttribute("aria-pressed", String(!muted));
-    $("#sound").title = $("#sound").ariaLabel = muted ? "打开声音" : "关闭声音";
+    $("#sound").title = $("#sound").ariaLabel = muted
+      ? "Unmute sound"
+      : "Mute sound";
   };
   sound();
   totals();
   $("#brandmark").innerHTML = logo();
   $("#landscape").innerHTML = landscape();
-  $("#start").innerHTML = icon("start") + "开始玩闪卡";
-  $("#wall-title").innerHTML = icon("book") + "闪卡收藏墙";
+  $("#start").innerHTML = icon("start") + "Start Playing";
+  $("#wall-title").innerHTML = icon("book") + "Flashcards";
   const grid = () => {
     const visible = filtered();
-    $("#wall-count").textContent = "共 " + visible.length + " 张闪卡";
+    $("#wall-count").textContent = visible.length + " cards";
     $("#tabs").innerHTML = Object.entries(categories)
       .map(
         ([k, [name, ic, color]]) =>
@@ -94,7 +114,7 @@ function init() {
     $("#grid").innerHTML = visible
       .map(
         (c) =>
-          `<button class="flash" data-id="${c.id}" style="--field:${palette[(c.num - 1) % palette.length]};--category:${categories[c.category][2]}"><span class="picture"><span class="num">${String(c.num).padStart(2, "0")}</span><span class="cardstar ${stars.has(c.id) ? "won" : ""}">${icon(stars.has(c.id) ? "star" : "empty")}</span><img src="${file(c.num)}" loading="${c.num <= 8 ? "eager" : "lazy"}" alt="" draggable="false"></span><span class="caption"><span class="card-copy"><strong lang="en">${c.en}</strong><span class="zh">${c.zh}</span></span><span class="card-arrow">${icon("arrow")}</span></span></button>`,
+          `<button class="flash" data-id="${c.id}" style="--field:${palette[(c.num - 1) % palette.length]};--category:${categories[c.category][2]}"><span class="picture"><span class="num">${String(c.num).padStart(2, "0")}</span><span class="cardstar ${stars.has(c.id) ? "won" : ""}">${icon(stars.has(c.id) ? "star" : "empty")}</span><img src="${file(c.num)}" loading="${c.num <= 8 ? "eager" : "lazy"}" alt="" draggable="false"></span><span class="caption"><span class="card-copy"><strong lang="en">${c.en}</strong></span><span class="card-arrow">${icon("arrow")}</span></span></button>`,
       )
       .join("");
   };
@@ -106,37 +126,50 @@ function init() {
     }
     const star = $("#earned");
     if (star) {
-      star.innerHTML = icon("star") + " 已收集";
+      star.innerHTML = icon("star") + " Starred";
       star.classList.add("won");
     }
   };
   const stage = (c) => {
     dispose?.();
-    stopVoice();
     const deck = filtered(),
       i = deck.indexOf(c);
     $("#hub").hidden = true;
     $("#stage").hidden = false;
     const [cat, ic, color] = categories[c.category];
     $("#stage").innerHTML =
-      `<div class="stage-top"><button id="wall">${icon("back")}返回闪卡墙</button><span>${i + 1} / ${deck.length}</span></div><article class="playcard" style="--category:${color}"><div class="stage-label"><span>${icon(ic)} ${cat}</span><span id="earned" class="${stars.has(c.id) ? "won" : ""}">${icon(stars.has(c.id) ? "star" : "empty")} ${stars.has(c.id) ? "已收集" : "待收集"}</span></div><div id="scene"></div><div class="lesson"><h1 lang="en">${c.en}</h1><h2>${c.zh}</h2><p>${c.prompt}</p><div class="speech"><button id="en">${icon("sound")}读英文</button><button id="zh">${icon("chat")}听中文意思</button><label><input id="auto" type="checkbox" ${auto ? "checked" : ""}>自动朗读</label></div></div></article><div class="controls"><button id="prev" ${i === 0 ? "disabled" : ""}>${icon("back")}上一个</button><button id="replay">${icon("repeat")}再玩一次</button><button id="next" ${i === deck.length - 1 ? "disabled" : ""}>下一个${icon("arrow")}</button></div>`;
+      `<div class="stage-top"><button id="wall">${icon("back")}All Cards</button><span>${i + 1} / ${deck.length}</span></div><article class="playcard" style="--category:${color}"><div class="stage-label"><span>${icon(ic)} ${cat}</span><span id="earned" class="${stars.has(c.id) ? "won" : ""}">${icon(stars.has(c.id) ? "star" : "empty")} ${stars.has(c.id) ? "Starred" : "Tap to Play"}</span></div><div id="scene"></div><div class="lesson"><h1 lang="en">${c.en}</h1><p lang="en">${c.prompt}</p><div class="speech"><button id="en">${icon("sound")}Listen</button><label><input id="auto" type="checkbox" ${auto ? "checked" : ""}>Auto-read</label></div></div></article><div class="controls"><button id="prev" ${i === 0 ? "disabled" : ""}>${icon("back")}Prev</button><button id="replay">${icon("repeat")}Replay</button><button id="next" ${i === deck.length - 1 ? "disabled" : ""}>Next${icon("arrow")}</button></div>`;
     dispose = c.mount($("#scene"), () => mark(c));
-    $("#wall").onclick = () => (location.hash = "");
-    $("#en").onclick = () => speak(c.en);
-    $("#zh").onclick = () => speak(`${c.zh}。好好，${c.prompt}`, "zh-CN");
+    $("#wall").onclick = () => {
+      stopVoice();
+      location.hash = "";
+    };
+    $("#en").onclick = () => {
+      unlock();
+      triggerCardAudio(c, true);
+    };
     $("#auto").onchange = (e) => {
+      unlock();
       auto = e.target.checked;
-      save("auto", auto);
-      if (auto) speak(c.en);
+      save("auto-v2", auto);
+      if (auto) triggerCardAudio(c, true);
       else stopVoice();
     };
     $("#prev").onclick = () => open(deck[i - 1]);
     $("#next").onclick = () => open(deck[i + 1]);
-    $("#replay").onclick = () => stage(c);
-    if (auto) speak(c.en);
+    $("#replay").onclick = () => {
+      unlock();
+      triggerCardAudio(c, true);
+      stage(c);
+    };
+    triggerCardAudio(c, false);
   };
   const open = (c) => {
-    if (c) location.hash = "card/" + c.id;
+    if (!c) return;
+    unlock();
+    // Play synchronously inside the user tap/click gesture for iOS/Feishu/WeChat
+    triggerCardAudio(c, false);
+    location.hash = "card/" + c.id;
   };
   const route = () => {
     const c = cards.find((c) => "#card/" + c.id === location.hash);
@@ -164,6 +197,7 @@ function init() {
     }
   };
   $("#tabs").onclick = (e) => {
+    unlock();
     const b = e.target.closest("button");
     if (b) {
       category = b.dataset.cat;
@@ -182,9 +216,11 @@ function init() {
     muted = !muted;
     save("muted", muted);
     sound();
+    if (!muted && active) triggerCardAudio(active, true);
   };
-  window.addEventListener("pointerdown", unlock, { once: true, capture: true });
-  window.addEventListener("keydown", unlock, { once: true, capture: true });
+  for (const ev of ["touchstart", "pointerdown", "click", "keydown"]) {
+    window.addEventListener(ev, unlock, { capture: true, passive: true });
+  }
   window.addEventListener("hashchange", route);
   window.addEventListener("keydown", (e) => {
     if (!active) return;

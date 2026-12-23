@@ -1,22 +1,22 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#fff9ed" />
-    <title>Maisy’s Flashcards · 小鼠波波互动闪卡</title>
+    <title>Maisy’s Flashcards</title>
     <link rel="icon" href="./art/item-8.webp" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <header class="top">
       <div class="top-in">
-        <a class="brand" href="#" aria-label="波波闪卡墙"
+        <a class="brand" href="#" aria-label="Maisy’s Flashcards Wall"
           ><span id="brandmark"></span><span>Maisy’s Playhouse</span></a
         >
         <div class="top-actions">
           <span id="stars" class="stars" aria-live="polite"></span
-          ><button id="sound" class="sound" aria-label="关闭声音"></button>
+          ><button id="sound" class="sound" aria-label="Mute sound"></button>
         </div>
       </div>
     </header>
@@ -25,9 +25,9 @@
         <section class="hero">
           <div id="landscape" aria-hidden="true"></div>
           <div class="hero-copy">
-            <span class="ribbon"><i></i>好好的双语游乐场</span>
+            <span class="ribbon"><i></i>Maisy’s English Playground</span>
             <h1>Maisy’s Flashcards</h1>
-            <p>小鼠波波互动闪卡乐园</p>
+            <p>Tap, play, and learn with Maisy!</p>
             <button id="start" class="primary"></button>
           </div>
         </section>
@@ -36,13 +36,13 @@
             <h2 id="wall-title"></h2>
             <span id="wall-count"></span>
           </div>
-          <nav id="tabs" aria-label="闪卡分类"></nav>
+          <nav id="tabs" aria-label="Flashcard Categories"></nav>
           <div id="grid"></div>
         </section>
       </div>
       <section id="stage" hidden></section>
     </main>
-    <footer><a href="../">← 返回游乐场首页</a></footer>
+    <footer><a href="../">← Back to Playground</a></footer>
     <script type="module" src="./app.js"></script>
   </body>
 </html>
