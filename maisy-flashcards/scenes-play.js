@@ -20,7 +20,7 @@ const meta = [
 ];
 
 const specs = [
-  ["Tap the cat to hear it meow!", "meow"],
+  ["Tap the cat to hear it meow! Meow, meow, meow!", "meow", { hasAudio: true, fallbackSound: "meow" }],
   ["Tap the horse to hear it neigh!", "hooves"],
   ["Tap the three little sheep! Baa, baa!", "baa"],
   ["Tap the puppy to hear it woof!", "woof"],
@@ -38,4 +38,4 @@ const specs = [
   ["Tap to get on the big red bus!", "horn"],
 ];
 
-export const cards = meta.map((m, i) => defineVideo(m, specs[i][0], specs[i][1]));
+export const cards = meta.map((m, i) => defineVideo(m, specs[i][0], specs[i][1], specs[i][2]));

@@ -1,6 +1,7 @@
 let ctx,
   enabled = true,
   player = null,
+  sfxPlayer = null,
   playToken = 0,
   musicGain = null,
   musicToken = 0;
@@ -49,6 +50,12 @@ export function unlock() {
 
 export function stopMusic() {
   musicToken++;
+  try {
+    if (sfxPlayer) {
+      sfxPlayer.pause();
+      sfxPlayer.currentTime = 0;
+    }
+  } catch {}
   try {
     if (musicGain && ctx) {
       const g = musicGain;
@@ -424,7 +431,34 @@ export function fx(key = "ding", n = 1) {
     case "door":
       note(370, 180, 0, 0.36, "sawtooth", 0.035);
       break;
-    case "meow":
+    case "meow": {
+      try {
+        if (typeof Audio !== "undefined") {
+          if (!sfxPlayer) {
+            sfxPlayer = new Audio();
+            sfxPlayer.preload = "auto";
+            sfxPlayer.playsInline = true;
+            sfxPlayer.setAttribute("playsinline", "");
+            sfxPlayer.setAttribute("webkit-playsinline", "");
+          }
+          if (!sfxPlayer.src || !sfxPlayer.src.endsWith("/audio/sfx-meow.mp3")) {
+            sfxPlayer.src = "./audio/sfx-meow.mp3";
+          }
+          sfxPlayer.currentTime = 0;
+          const p = sfxPlayer.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => {
+              note(520, 740, 0, 0.18, "triangle", 0.08);
+              note(740, 390, 0.18, 0.28, "triangle", 0.06);
+            });
+          }
+          break;
+        }
+      } catch {}
+      note(520, 740, 0, 0.18, "triangle", 0.08);
+      note(740, 390, 0.18, 0.28, "triangle", 0.06);
+      break;
+    }
     case "neigh":
     case "baa":
     case "woof":
