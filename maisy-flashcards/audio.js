@@ -1,7 +1,9 @@
 let ctx,
   enabled = true,
   player = null,
-  playToken = 0;
+  playToken = 0,
+  musicGain = null,
+  musicToken = 0;
 
 const numMap = {
   "1": "num-1", one: "num-1",
@@ -45,9 +47,28 @@ export function unlock() {
   } catch {}
 }
 
+export function stopMusic() {
+  musicToken++;
+  try {
+    if (musicGain && ctx) {
+      const g = musicGain;
+      musicGain = null;
+      const now = ctx.currentTime;
+      g.gain.cancelScheduledValues(now);
+      g.gain.setTargetAtTime(0.0001, now, 0.02);
+      setTimeout(() => {
+        try { g.disconnect(); } catch {}
+      }, 120);
+    }
+  } catch {}
+}
+
 export function soundEnabled(value) {
   enabled = value;
-  if (!value) stopVoice();
+  if (!value) {
+    stopVoice();
+    stopMusic();
+  }
 }
 
 export function stopVoice() {
@@ -164,6 +185,163 @@ function noise(d, hz, delay = 0) {
   src.start(ctx.currentTime + delay);
 }
 
+
+function playSongMusic() {
+  if (!enabled || !ctx) return;
+  stopMusic();
+  const token = ++musicToken;
+
+  const schedule = () => {
+    if (!enabled || !ctx || token !== musicToken) return;
+    const master = ctx.createGain();
+    const lpf = ctx.createBiquadFilter();
+    lpf.type = "lowpass";
+    lpf.frequency.value = 3800;
+    master.gain.value = 0.95;
+    lpf.connect(master).connect(ctx.destination);
+    musicGain = master;
+
+    const t0 = ctx.currentTime + 0.03;
+    const beat = 0.25; // 16 beats = 4.00s, synced to 07.mp4 (4.04s)
+
+    const bellNote = (freq, startBeat, durBeats, vol = 0.16) => {
+      const start = t0 + startBeat * beat;
+      const dur = Math.max(0.12, durBeats * beat);
+
+      // Warm xylophone/glockenspiel fundamental
+      const o1 = ctx.createOscillator();
+      const g1 = ctx.createGain();
+      o1.type = "triangle";
+      o1.frequency.setValueAtTime(freq, start);
+      g1.gain.setValueAtTime(0.0001, start);
+      g1.gain.linearRampToValueAtTime(vol, start + 0.012);
+      g1.gain.exponentialRampToValueAtTime(vol * 0.45, start + dur * 0.45);
+      g1.gain.exponentialRampToValueAtTime(0.0001, start + dur + 0.08);
+      o1.connect(g1).connect(lpf);
+      o1.start(start);
+      o1.stop(start + dur + 0.1);
+
+      // Bright 2nd harmonic
+      const o2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      o2.type = "sine";
+      o2.frequency.setValueAtTime(freq * 2, start);
+      g2.gain.setValueAtTime(0.0001, start);
+      g2.gain.linearRampToValueAtTime(vol * 0.24, start + 0.008);
+      g2.gain.exponentialRampToValueAtTime(0.0001, start + Math.min(dur * 0.7, 0.22));
+      o2.connect(g2).connect(lpf);
+      o2.start(start);
+      o2.stop(start + dur + 0.05);
+
+      // Gentle bell ping on 3rd harmonic
+      const o3 = ctx.createOscillator();
+      const g3 = ctx.createGain();
+      o3.type = "sine";
+      o3.frequency.setValueAtTime(freq * 3, start);
+      g3.gain.setValueAtTime(0.0001, start);
+      g3.gain.linearRampToValueAtTime(vol * 0.08, start + 0.005);
+      g3.gain.exponentialRampToValueAtTime(0.0001, start + 0.07);
+      o3.connect(g3).connect(lpf);
+      o3.start(start);
+      o3.stop(start + 0.09);
+    };
+
+    const chord = (freqs, bassFreq, startBeat, durBeats) => {
+      const start = t0 + startBeat * beat;
+      const dur = durBeats * beat;
+
+      // Soft warm bass
+      const ob = ctx.createOscillator();
+      const gb = ctx.createGain();
+      ob.type = "sine";
+      ob.frequency.setValueAtTime(bassFreq, start);
+      gb.gain.setValueAtTime(0.0001, start);
+      gb.gain.linearRampToValueAtTime(0.11, start + 0.02);
+      gb.gain.exponentialRampToValueAtTime(0.0001, start + dur + 0.05);
+      ob.connect(gb).connect(lpf);
+      ob.start(start);
+      ob.stop(start + dur + 0.08);
+
+      // Strummed ukulele/marimba triad
+      freqs.forEach((f, idx) => {
+        const s = start + idx * 0.018;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(f, s);
+        g.gain.setValueAtTime(0.0001, s);
+        g.gain.linearRampToValueAtTime(0.055, s + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, s + dur + 0.04);
+        o.connect(g).connect(lpf);
+        o.start(s);
+        o.stop(s + dur + 0.07);
+      });
+    };
+
+    const shaker = (startBeat) => {
+      const start = t0 + startBeat * beat;
+      const len = Math.ceil(0.045 * ctx.sampleRate);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2.2;
+      }
+      const src = ctx.createBufferSource();
+      const flt = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      flt.type = "highpass";
+      flt.frequency.value = 3200;
+      g.gain.value = 0.032;
+      src.buffer = buf;
+      src.connect(flt).connect(g).connect(master);
+      src.start(start);
+    };
+
+    // Twinkle Twinkle Little Star (happy C-major nursery arrangement)
+    const melody = [
+      [523.25, 0, 0.92],
+      [523.25, 1, 0.92],
+      [783.99, 2, 0.92],
+      [783.99, 3, 0.92],
+      [880.0, 4, 0.92],
+      [880.0, 5, 0.92],
+      [783.99, 6, 1.85],
+      [698.46, 8, 0.92],
+      [698.46, 9, 0.92],
+      [659.25, 10, 0.92],
+      [659.25, 11, 0.92],
+      [587.33, 12, 0.92],
+      [587.33, 13, 0.92],
+      [523.25, 14, 2.1],
+    ];
+    for (const [f, b, d] of melody) bellNote(f, b, d);
+
+    // Warm chord progression
+    chord([261.63, 329.63, 392.0], 130.81, 0, 1.9);
+    chord([261.63, 329.63, 392.0], 196.0, 2, 1.9);
+    chord([261.63, 349.23, 440.0], 174.61, 4, 1.9);
+    chord([261.63, 329.63, 392.0], 130.81, 6, 1.9);
+    chord([261.63, 349.23, 440.0], 174.61, 8, 1.9);
+    chord([261.63, 329.63, 392.0], 130.81, 10, 1.9);
+    chord([246.94, 293.66, 392.0], 196.0, 12, 1.9);
+    chord([261.63, 329.63, 392.0], 130.81, 14, 2.1);
+
+    // Gentle playful off-beat shaker groove
+    for (const b of [1, 3, 5, 7, 9, 11, 13]) shaker(b);
+
+    // Sparkling finish arpeggio right before video ends
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) =>
+      bellNote(f, 15.0 + idx * 0.22, 0.7, 0.09),
+    );
+  };
+
+  if (ctx.state === "suspended") {
+    ctx.resume().then(schedule).catch(() => {});
+  } else {
+    schedule();
+  }
+}
+
 export function fx(key = "ding", n = 1) {
   if (!enabled) return;
   unlock();
@@ -176,7 +354,11 @@ export function fx(key = "ding", n = 1) {
       note(pitch, pitch, 0, 0.35, "triangle");
       note(pitch * 3, pitch * 3, 0, 0.09, "sine", 0.04);
       break;
+    case "music":
+      playSongMusic();
+      break;
     case "win":
+    case "cheer":
     case "song":
     case "sleep":
       (key === "sleep"

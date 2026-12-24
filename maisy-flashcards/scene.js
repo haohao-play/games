@@ -14,7 +14,7 @@ import {
   yellow,
   ink,
 } from "./characters.js";
-import { fx, speak, unlock } from "./audio.js";
+import { fx, speak, unlock, stopMusic } from "./audio.js";
 export * from "./characters.js";
 export const art = (n, x, y, w, h) =>
   `<image href="./art/${String(n).padStart(2, "0")}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
@@ -413,6 +413,7 @@ export function defineVideo(metaItem, prompt, startSound = "pop") {
       stage.addEventListener("keydown", onKeyDown);
 
       return () => {
+        stopMusic();
         el.classList.remove("is-video");
         vid.removeEventListener("ended", onEnded);
         stage.removeEventListener("pointerdown", onPointerDown);
