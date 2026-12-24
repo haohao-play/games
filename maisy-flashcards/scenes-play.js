@@ -20,7 +20,7 @@ const meta = [
 ];
 
 const specs = [
-  ["Tap the cat to hear it meow! Meow, meow, meow!", "meow", { hasAudio: true, fallbackSound: "meow" }],
+  ["Tap to hear the cat meow, then Maisy meow back!", "meow", { hasAudio: true, fallbackSound: "meow" }],
   ["Tap the horse to hear it neigh!", "hooves"],
   ["Tap the three little sheep! Baa, baa!", "baa"],
   ["Tap the puppy to hear it woof!", "woof"],
