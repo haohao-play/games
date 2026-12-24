@@ -21,9 +21,9 @@ const meta = [
 
 const specs = [
   ["Tap to hear the cat meow, then Maisy meow back!", "meow", { hasAudio: true, fallbackSound: "meow" }],
-  ["Tap the horse to hear it neigh!", "hooves"],
-  ["Tap the three little sheep! Baa, baa!", "baa"],
-  ["Tap the puppy to hear it woof!", "woof"],
+  ["Tap the horse to hear it neigh!", "neigh", { hasAudio: true, fallbackSound: "neigh" }],
+  ["Tap the three little sheep! Baa, baa!", "baa", { hasAudio: true, fallbackSound: "baa" }],
+  ["Tap the puppy to hear it woof!", "woof", { hasAudio: true, fallbackSound: "woof" }],
   ["Tap to make the kangaroo hop!", "boing"],
   ["Tap Eddie to stomp like an elephant!", "step"],
   ["Tap to kick the football!", "kick"],

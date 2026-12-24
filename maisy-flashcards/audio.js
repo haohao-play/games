@@ -49,6 +49,7 @@ export function unlock() {
 }
 
 export function stopMusic() {
+  sfxToken++;
   musicToken++;
   try {
     if (sfxPlayer) {
@@ -353,6 +354,55 @@ function playSongMusic() {
   }
 }
 
+function synthAnimal(key) {
+  const [a, b, c] = {
+    meow: [360, 700, 310],
+    neigh: [590, 970, 440],
+    baa: [230, 300, 215],
+    woof: [185, 110, 75],
+    trumpet: [190, 580, 320],
+  }[key];
+  note(a, b, 0, 0.15, "sawtooth", 0.055);
+  note(b, c, 0.15, 0.22, "sawtooth", 0.045);
+}
+
+// Play a recorded sound-effect MP3; run fallbackFn (synth) if playback is unavailable or fails.
+let sfxToken = 0;
+function playSfxFile(url, fallbackFn) {
+  const token = ++sfxToken;
+  const fallback = () => {
+    if (token === sfxToken) fallbackFn();
+  };
+  try {
+    if (typeof Audio !== "undefined") {
+      if (!sfxPlayer) {
+        sfxPlayer = new Audio();
+        sfxPlayer.preload = "auto";
+        sfxPlayer.playsInline = true;
+        sfxPlayer.setAttribute("playsinline", "");
+        sfxPlayer.setAttribute("webkit-playsinline", "");
+      }
+      const file = url.replace(/^\.\//, "/");
+      if (!sfxPlayer.src || !sfxPlayer.src.endsWith(file)) {
+        sfxPlayer.src = url;
+      }
+      try {
+        sfxPlayer.currentTime = 0;
+      } catch {}
+      const p = sfxPlayer.play();
+      if (p && typeof p.catch === "function") {
+        p.catch((err) => {
+          // Ignore aborts caused by switching cards / stopping; only fall back on real failures.
+          if (err && err.name === "AbortError") return;
+          fallback();
+        });
+      }
+      return;
+    }
+  } catch {}
+  fallback();
+}
+
 export function fx(key = "ding", n = 1) {
   if (!enabled) return;
   unlock();
@@ -431,47 +481,19 @@ export function fx(key = "ding", n = 1) {
     case "door":
       note(370, 180, 0, 0.36, "sawtooth", 0.035);
       break;
-    case "meow": {
-      try {
-        if (typeof Audio !== "undefined") {
-          if (!sfxPlayer) {
-            sfxPlayer = new Audio();
-            sfxPlayer.preload = "auto";
-            sfxPlayer.playsInline = true;
-            sfxPlayer.setAttribute("playsinline", "");
-            sfxPlayer.setAttribute("webkit-playsinline", "");
-          }
-          if (!sfxPlayer.src || !sfxPlayer.src.endsWith("/audio/sfx-meow.mp3")) {
-            sfxPlayer.src = "./audio/sfx-meow.mp3";
-          }
-          sfxPlayer.currentTime = 0;
-          const p = sfxPlayer.play();
-          if (p && typeof p.catch === "function") {
-            p.catch(() => {
-              note(520, 740, 0, 0.18, "triangle", 0.08);
-              note(740, 390, 0.18, 0.28, "triangle", 0.06);
-            });
-          }
-          break;
-        }
-      } catch {}
-      note(520, 740, 0, 0.18, "triangle", 0.08);
-      note(740, 390, 0.18, 0.28, "triangle", 0.06);
+    case "meow":
+      playSfxFile("./audio/sfx-meow.mp3", () => {
+        note(520, 740, 0, 0.18, "triangle", 0.08);
+        note(740, 390, 0.18, 0.28, "triangle", 0.06);
+      });
       break;
-    }
     case "neigh":
     case "baa":
     case "woof":
+      playSfxFile(`./audio/sfx-${key}.mp3`, () => synthAnimal(key));
+      break;
     case "trumpet": {
-      const [a, b, c] = {
-        meow: [360, 700, 310],
-        neigh: [590, 970, 440],
-        baa: [230, 300, 215],
-        woof: [185, 110, 75],
-        trumpet: [190, 580, 320],
-      }[key];
-      note(a, b, 0, 0.15, "sawtooth", 0.055);
-      note(b, c, 0.15, 0.22, "sawtooth", 0.045);
+      synthAnimal(key);
       break;
     }
     case "squeak":
