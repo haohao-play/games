@@ -28,7 +28,7 @@ import {
   orange,
   ink,
   background,
-} from "./scene.js?v=20261224bus";
+} from "./scene.js?v=20261224n";
 import { fx, unlock } from "./audio.js";
 const meta = [
   ["take-a-bath", "Take a bath", "", "daily", 1],

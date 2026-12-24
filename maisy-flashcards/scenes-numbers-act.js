@@ -1,4 +1,4 @@
-import { defineVideo } from "./scene.js?v=20261224bus";
+import { defineVideo } from "./scene.js?v=20261224n";
 
 const meta = [
   ["num-act-1", "Give 1 hug", "", "numbers_act", 49],
@@ -14,16 +14,16 @@ const meta = [
 ];
 
 const specs = [
-  ["Tap to give 1 big hug!", "kiss", "pop", "Hug!", 1, 0],
-  ["Tap twice to touch your toes 2 times!", "boing", "nod", "Touch!", 2, 0],
-  ["Tap to blink your eyes 3 times!", "ding", "blink", "Blink!", 3, 0],
-  ["Tap to help Maisy hop 4 times!", "boing", "jump", "Hop!", 4, 0],
-  ["Tap to take 5 steps back!", "step", "stomp", "Back!", 5, -14],
-  ["Tap to stomp 6 times with Maisy!", "step", "stomp", "Stomp!", 6, 0],
-  ["Tap to give 7 sweet kisses!", "kiss", "pop", "♥", 7, 0],
-  ["Tap to wave your hand 8 times!", "wind", "wave", "Wave!", 8, 0],
-  ["Tap to walk 9 steps forward!", "step", "stomp", "Forward!", 9, 10],
-  ["Tap to clap 10 times with Maisy!", "clap", "wave", "Clap!", 10, 0],
+  ["Tap to give 1 big hug!", "num-act-1", "pop", "Hug!", 1, 0],
+  ["Tap to touch your toes 2 times!", "num-act-2", "nod", "Touch!", 2, 0],
+  ["Tap to blink your eyes 3 times!", "num-act-3", "blink", "Blink!", 3, 0],
+  ["Tap to help Maisy hop 4 times!", "num-act-4", "jump", "Hop!", 4, 0],
+  ["Tap to take 5 steps back!", "num-act-5", "stomp", "Back!", 5, -14],
+  ["Tap to stomp 6 times with Maisy!", "num-act-6", "stomp", "Stomp!", 6, 0],
+  ["Tap to give 7 sweet kisses!", "num-act-7", "pop", "♥", 7, 0],
+  ["Tap to wave your hand 8 times!", "num-act-8", "wave", "Wave!", 8, 0],
+  ["Tap to walk 9 steps forward!", "num-act-9", "stomp", "Forward!", 9, 10],
+  ["Tap to clap 10 times with Maisy!", "num-act-10", "wave", "Clap!", 10, 0],
 ];
 
 export const cards = meta.map((m, i) =>
