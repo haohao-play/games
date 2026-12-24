@@ -1,4 +1,4 @@
-import { defineVideo } from "./scene.js?v=20261224i";
+import { defineVideo } from "./scene.js?v=20261224j";
 
 const meta = [
   ["fasten-seatbelt", "Fasten your seatbelt", "", "travel", 69],
@@ -18,7 +18,7 @@ const specs = [
   ["Tap Maisy to walk through security and send her suitcase along the conveyor belt! Beep!", "security", { hasAudio: true, fallbackSound: "security" }],
   ["Tap to rock the seesaw up and down!", "boing", "seesaw", "Up & down!", 1],
   ["Tap to ride the rocking horse!", "boing", "seesaw", "Giddy up!", 1],
-  ["Tap to slide down the red slide! Wheee!", "wind", "climb", "Wheee!", 3],
+  ["Tap to slide down the red slide! Wheee!", "playslide", "climb", "Wheee!", 3],
   ["Tap to fly the kite high in the sky!", "wind", "wave", "Whoosh!", 1],
 ];
 

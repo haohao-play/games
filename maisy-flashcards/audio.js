@@ -1,4 +1,4 @@
-const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261224i");
+const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261224j");
 let ctx,
   enabled = true,
   player = null,
@@ -542,6 +542,11 @@ export function fx(key = "ding", n = 1) {
         0.045,
       );
       if (key === "horn") note(515, 500, 0, 0.34, "sawtooth", 0.04);
+      break;
+    case "playslide":
+      playSfxFile(`./audio/sfx-play-slide.mp3?v=${ASSET_V}`, () => {
+        note(920, 260, 0, 0.55);
+      });
       break;
     case "slide":
     case "boing":

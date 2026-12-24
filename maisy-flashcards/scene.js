@@ -14,9 +14,9 @@ import {
   yellow,
   ink,
 } from "./characters.js";
-import { fx, speak, unlock, stopMusic, isSoundEnabled } from "./audio.js?v=20261224i";
+import { fx, speak, unlock, stopMusic, isSoundEnabled } from "./audio.js?v=20261224j";
 export * from "./characters.js";
-const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261224i");
+const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261224j");
 export const art = (n, x, y, w, h) =>
   `<image href="./art/${String(n).padStart(2, "0")}.webp?v=${ASSET_V}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 export const actor = (name, x, y, s = 1, o = {}) =>
