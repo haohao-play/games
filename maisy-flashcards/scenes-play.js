@@ -1,4 +1,4 @@
-import { defineVideo } from "./scene.js?v=20261224g";
+import { defineVideo } from "./scene.js?v=20261224h";
 
 const meta = [
   ["meow-cat", "Meow like a cat", "", "play", 33],

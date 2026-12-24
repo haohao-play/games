@@ -1,4 +1,4 @@
-import { defineVideo } from "./scene.js?v=20261224g";
+import { defineVideo } from "./scene.js?v=20261224h";
 
 const meta = [
   ["fasten-seatbelt", "Fasten your seatbelt", "", "travel", 69],
@@ -12,7 +12,7 @@ const meta = [
 ];
 
 const specs = [
-  ["Tap to click the seatbelts tight!", "click", "pop", "Click!", 2],
+  ["Tap to buckle the loose seatbelts tight! Click!", "seatbelt", { hasAudio: true, fallbackSound: "seatbelt" }],
   ["Tap to buy a train ticket at the station!", "click", "pop", "Ticket!", 1],
   ["Tap to wait for the bus!", "chirp", "wave", "Bus!", 1],
   ["Tap Maisy to walk through security!", "bell", "drive", "Beep!", 1],
@@ -23,5 +23,5 @@ const specs = [
 ];
 
 export const cards = meta.map((m, i) =>
-  defineVideo(m, specs[i][0], specs[i][1]),
+  defineVideo(m, specs[i][0], specs[i][1], typeof specs[i][2] === "object" ? specs[i][2] : undefined),
 );

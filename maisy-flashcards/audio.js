@@ -1,4 +1,4 @@
-const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261224g");
+const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261224h");
 let ctx,
   enabled = true,
   player = null,
@@ -508,6 +508,12 @@ export function fx(key = "ding", n = 1) {
       playSfxFile(`./audio/sfx-hide-seek.mp3?v=${ASSET_V}`, () => {
         note(523, 659, 0, 0.16, "triangle", 0.12);
         note(659, 784, 0.14, 0.22, "triangle", 0.12);
+      });
+      break;
+    case "seatbelt":
+      playSfxFile(`./audio/sfx-seatbelt.mp3?v=${ASSET_V}`, () => {
+        note(880, 1200, 0, 0.06, "triangle", 0.14);
+        note(880, 1200, 0.35, 0.06, "triangle", 0.14);
       });
       break;
     case "trumpet": {
