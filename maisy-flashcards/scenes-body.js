@@ -1,4 +1,4 @@
-import { defineArtCard } from "./scene.js";
+import { defineArtCard, defineVideo } from "./scene.js";
 
 const meta = [
   ["nod-head", "Nod your head", "", "body", 17],
@@ -38,10 +38,14 @@ const specs = [
   ["Tap Koala to turn your head!", "ding", "turn", "Look!"],
 ];
 
+const videoReady = new Set([17, 18, 19, 20]);
+
 export const cards = meta.map((m, i) =>
-  defineArtCard(m, specs[i][0], {
-    sound: specs[i][1],
-    motion: specs[i][2],
-    badge: specs[i][3],
-  }),
+  videoReady.has(m[4])
+    ? defineVideo(m, specs[i][0], specs[i][1])
+    : defineArtCard(m, specs[i][0], {
+        sound: specs[i][1],
+        motion: specs[i][2],
+        badge: specs[i][3],
+      }),
 );

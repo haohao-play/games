@@ -1,4 +1,4 @@
-import { defineArtCard } from "./scene.js";
+import { defineVideo } from "./scene.js";
 
 const meta = [
   ["fasten-seatbelt", "Fasten your seatbelt", "", "travel", 69],
@@ -23,10 +23,5 @@ const specs = [
 ];
 
 export const cards = meta.map((m, i) =>
-  defineArtCard(m, specs[i][0], {
-    sound: specs[i][1],
-    motion: specs[i][2],
-    badge: specs[i][3],
-    goal: specs[i][4],
-  }),
+  defineVideo(m, specs[i][0], specs[i][1]),
 );
