@@ -492,6 +492,12 @@ export function fx(key = "ding", n = 1) {
     case "woof":
       playSfxFile(`./audio/sfx-${key}.mp3`, () => synthAnimal(key));
       break;
+    case "hop":
+      playSfxFile("./audio/sfx-hop.mp3", () => note(240, 620, 0, 0.22, "sine", 0.12));
+      break;
+    case "elephant":
+      playSfxFile("./audio/sfx-elephant.mp3", () => synthAnimal("trumpet"));
+      break;
     case "trumpet": {
       synthAnimal(key);
       break;
