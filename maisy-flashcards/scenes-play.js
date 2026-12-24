@@ -1,4 +1,4 @@
-import { defineArtCard } from "./scene.js";
+import { defineArtCard, defineVideo } from "./scene.js";
 
 const meta = [
   ["meow-cat", "Meow like a cat", "", "play", 33],
@@ -38,11 +38,15 @@ const specs = [
   ["Tap to get on the big red bus!", "horn", "drive", "Beep beep!", 1],
 ];
 
+const videoReady = new Set([33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44]);
+
 export const cards = meta.map((m, i) =>
-  defineArtCard(m, specs[i][0], {
-    sound: specs[i][1],
-    motion: specs[i][2],
-    badge: specs[i][3],
-    goal: specs[i][4],
-  }),
+  videoReady.has(m[4])
+    ? defineVideo(m, specs[i][0], specs[i][1])
+    : defineArtCard(m, specs[i][0], {
+        sound: specs[i][1],
+        motion: specs[i][2],
+        badge: specs[i][3],
+        goal: specs[i][4],
+      }),
 );
