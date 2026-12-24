@@ -1,17 +1,17 @@
-import { cards as daily } from "./scenes-daily.js";
-import { cards as body } from "./scenes-body.js";
-import { cards as play } from "./scenes-play.js";
-import { cards as actions } from "./scenes-numbers-act.js";
-import { cards as count } from "./scenes-numbers-count.js";
-import { cards as travel } from "./scenes-travel.js";
+import { cards as daily } from "./scenes-daily.js?v=20261224d";
+import { cards as body } from "./scenes-body.js?v=20261224d";
+import { cards as play } from "./scenes-play.js?v=20261224d";
+import { cards as actions } from "./scenes-numbers-act.js?v=20261224d";
+import { cards as count } from "./scenes-numbers-count.js?v=20261224d";
+import { cards as travel } from "./scenes-travel.js?v=20261224d";
 import {
   unlock,
   speakCard,
   registerCards,
   soundEnabled,
   stopVoice,
-} from "./audio.js";
-import { icon, logo, landscape } from "./illustrations.js";
+} from "./audio.js?v=20261224d";
+import { icon, logo, landscape } from "./illustrations.js?v=20261224d";
 export const cards = [
   ...daily,
   ...body,
@@ -40,7 +40,8 @@ const palette = [
   "#fce2ce",
   "#e1e9f1",
 ];
-const file = (n) => "./art/" + String(n).padStart(2, "0") + ".webp";
+const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261224d");
+const file = (n) => "./art/" + String(n).padStart(2, "0") + ".webp?v=" + ASSET_V;
 function read(k, d) {
   try {
     return JSON.parse(localStorage.getItem("maisy-" + k)) ?? d;

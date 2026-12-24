@@ -1,3 +1,4 @@
+const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261224d");
 let ctx,
   enabled = true,
   player = null,
@@ -482,7 +483,7 @@ export function fx(key = "ding", n = 1) {
       note(370, 180, 0, 0.36, "sawtooth", 0.035);
       break;
     case "meow":
-      playSfxFile("./audio/sfx-meow.mp3", () => {
+      playSfxFile(`./audio/sfx-meow.mp3?v=${ASSET_V}`, () => {
         note(520, 740, 0, 0.18, "triangle", 0.08);
         note(740, 390, 0.18, 0.28, "triangle", 0.06);
       });
@@ -490,13 +491,13 @@ export function fx(key = "ding", n = 1) {
     case "neigh":
     case "baa":
     case "woof":
-      playSfxFile(`./audio/sfx-${key}.mp3`, () => synthAnimal(key));
+      playSfxFile(`./audio/sfx-${key}.mp3?v=${ASSET_V}`, () => synthAnimal(key));
       break;
     case "hop":
-      playSfxFile("./audio/sfx-hop.mp3", () => note(240, 620, 0, 0.22, "sine", 0.12));
+      playSfxFile(`./audio/sfx-hop.mp3?v=${ASSET_V}`, () => note(240, 620, 0, 0.22, "sine", 0.12));
       break;
     case "elephant":
-      playSfxFile("./audio/sfx-elephant.mp3", () => synthAnimal("trumpet"));
+      playSfxFile(`./audio/sfx-elephant.mp3?v=${ASSET_V}`, () => synthAnimal("trumpet"));
       break;
     case "trumpet": {
       synthAnimal(key);

@@ -14,10 +14,11 @@ import {
   yellow,
   ink,
 } from "./characters.js";
-import { fx, speak, unlock, stopMusic, isSoundEnabled } from "./audio.js";
+import { fx, speak, unlock, stopMusic, isSoundEnabled } from "./audio.js?v=20261224d";
 export * from "./characters.js";
+const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261224d");
 export const art = (n, x, y, w, h) =>
-  `<image href="./art/${String(n).padStart(2, "0")}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+  `<image href="./art/${String(n).padStart(2, "0")}.webp?v=${ASSET_V}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 export const actor = (name, x, y, s = 1, o = {}) =>
   group(
     character(name, o),
@@ -329,7 +330,7 @@ export function defineVideo(metaItem, prompt, startSound = "pop", opts = {}) {
     mount(el, win = () => {}) {
       el.classList.add("is-video");
       el.innerHTML = `<div class="vstage" role="button" tabindex="0" aria-label="${en} — Tap to play">
-  <video class="vstage-vid" src="./videos/${pad}.mp4" poster="./videos/${pad}.webp" ${opts.hasAudio ? "" : "muted "}playsinline webkit-playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>
+  <video class="vstage-vid" src="./videos/${pad}.mp4?v=${ASSET_V}" poster="./videos/${pad}.webp?v=${ASSET_V}" ${opts.hasAudio ? "" : "muted "}playsinline webkit-playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>
   <div class="vstage-sparkles" aria-hidden="true"></div>
   <div class="vstage-hint"><span class="vstage-dot">▶</span><span>Tap to play</span></div>
 </div>`;
@@ -470,7 +471,7 @@ export function defineArtCard(
       el.classList.add("is-video", "is-art");
       el.innerHTML = `<div class="astage" role="button" tabindex="0" aria-label="${en} — Tap to play">
   <div class="astage-frame">
-    <img class="astage-img" src="./art/${pad}.webp" alt="${en}" draggable="false" />
+    <img class="astage-img" src="./art/${pad}.webp?v=${ASSET_V}" alt="${en}" draggable="false" />
   </div>
   ${badge ? `<div class="astage-badge" aria-hidden="true">${badge}</div>` : ""}
   ${goal > 1 ? `<div class="astage-count" aria-live="polite">0 / ${goal}</div>` : ""}
