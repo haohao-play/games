@@ -155,34 +155,5 @@ export const cards = [
   videoCard(13, "Tap Maisy to draw a flower on the easel!", "brush"),
   videoCard(14, "Tap Maisy to use the toilet and flush!", "flush"),
   videoCard(15, "Tap Maisy to open the book and turn the pages!", "page"),
-  card(
-    16,
-    "Tap each puddle to help Maisy mop the floor!",
-    (s) =>
-      mouse(95, 71, 1.09, { outfit: "smock" }) +
-      box(460, 211, 61, 57, 8, green) +
-      [0, 1, 2]
-        .map((i) =>
-          s.seen.includes(String(i))
-            ? star(258 + i * 71, 265 + (i % 2) * 32, 0.56)
-            : hit(
-                String(i),
-                "Mop puddle",
-                218 + i * 71,
-                239 + (i % 2) * 32,
-                81,
-                53,
-                oval(258 + i * 71, 268 + (i % 2) * 32, 38, 13, "#93d5e1"),
-              ),
-        )
-        .join("") +
-      group(
-        path("M0 0l-59 107", "none", 'stroke="#97734b" stroke-width="8"') +
-          path("M-57 99l-20 15q12 10 40 4l-13 -18Z", "#e2c894"),
-        `translate(${s.n ? 314 + Number(s.key) * 71 : 247} ${s.n ? 158 + (Number(s.key) % 2) * 32 : 128})`,
-        'pointer-events="none"',
-      ),
-    (s, k) => collect(s, k, "wipe", 3),
-    { goal: 3 },
-  ),
+  videoCard(16, "Tap Maisy to sweep the floor with her broom!", "wipe"),
 ];
