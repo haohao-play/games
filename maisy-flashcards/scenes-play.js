@@ -1,4 +1,4 @@
-import { defineArtCard, defineVideo } from "./scene.js";
+import { defineVideo } from "./scene.js";
 
 const meta = [
   ["meow-cat", "Meow like a cat", "", "play", 33],
@@ -20,33 +20,22 @@ const meta = [
 ];
 
 const specs = [
-  ["Tap the cat to hear it meow!", "meow", "pop", "Meow!", 1],
-  ["Tap the horse to hear it neigh!", "hooves", "bounce", "Neigh!", 1],
-  ["Tap the three little sheep! Baa, baa!", "baa", "bounce", "Baa!", 3],
-  ["Tap the puppy to hear it woof!", "woof", "pop", "Woof!", 1],
-  ["Tap to make the kangaroo hop!", "boing", "jump", "Hop!", 1],
-  ["Tap Eddie to stomp like an elephant!", "step", "stomp", "Stomp!", 1],
-  ["Tap to kick the football!", "kick", "bounce", "Goal!", 1],
-  ["Tap to splash and play with water!", "water", "wave", "Splash!", 1],
-  ["Tap to ride the bike! Ring, ring!", "bell", "drive", "Ring ring!", 1],
-  ["Tap Charley to hear his hungry tummy!", "rumble", "pop", "Yummy!", 1],
-  ["Tap the car to zoom forward! Vroom!", "engine", "drive", "Vroom!", 1],
-  ["Tap the sofa to play hide and seek!", "ding", "pop", "Peekaboo!", 1],
-  ["Tap to help Charley pick up the toys!", "click", "wave", "Tidy up!", 3],
-  ["Tap Maisy to strum the guitar!", "guitar", "wave", "♪ ♫ ♪", 1],
-  ["Tap Maisy to climb up the stairs!", "count", "climb", "Step up!", 3],
-  ["Tap to get on the big red bus!", "horn", "drive", "Beep beep!", 1],
+  ["Tap the cat to hear it meow!", "meow"],
+  ["Tap the horse to hear it neigh!", "hooves"],
+  ["Tap the three little sheep! Baa, baa!", "baa"],
+  ["Tap the puppy to hear it woof!", "woof"],
+  ["Tap to make the kangaroo hop!", "boing"],
+  ["Tap Eddie to stomp like an elephant!", "step"],
+  ["Tap to kick the football!", "kick"],
+  ["Tap to splash and play with water!", "water"],
+  ["Tap to ride the bike! Ring, ring!", "bell"],
+  ["Tap Charley to hear his hungry tummy!", "rumble"],
+  ["Tap the car to zoom forward! Vroom!", "engine"],
+  ["Tap the sofa to play hide and seek!", "ding"],
+  ["Tap to help Charley pick up the toys!", "click"],
+  ["Tap Maisy to strum the guitar!", "guitar"],
+  ["Tap Maisy to climb up the stairs!", "count"],
+  ["Tap to get on the big red bus!", "horn"],
 ];
 
-const videoReady = new Set([33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44]);
-
-export const cards = meta.map((m, i) =>
-  videoReady.has(m[4])
-    ? defineVideo(m, specs[i][0], specs[i][1])
-    : defineArtCard(m, specs[i][0], {
-        sound: specs[i][1],
-        motion: specs[i][2],
-        badge: specs[i][3],
-        goal: specs[i][4],
-      }),
-);
+export const cards = meta.map((m, i) => defineVideo(m, specs[i][0], specs[i][1]));
