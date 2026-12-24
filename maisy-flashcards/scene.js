@@ -444,3 +444,137 @@ export function defineVideo(metaItem, prompt, startSound = "pop", opts = {}) {
     },
   };
 }
+
+
+export function defineArtCard(
+  metaItem,
+  prompt,
+  {
+    sound = "ding",
+    motion = "bounce",
+    badge = "",
+    goal = 1,
+    stepShift = 0,
+  } = {},
+) {
+  const [id, en, zh, category, num] = metaItem;
+  const pad = String(num).padStart(2, "0");
+  return {
+    id,
+    en,
+    zh,
+    category,
+    num,
+    prompt,
+    mount(el, win = () => {}) {
+      el.classList.add("is-video", "is-art");
+      el.innerHTML = `<div class="astage" role="button" tabindex="0" aria-label="${en} — Tap to play">
+  <div class="astage-frame">
+    <img class="astage-img" src="./art/${pad}.webp" alt="${en}" draggable="false" />
+  </div>
+  ${badge ? `<div class="astage-badge" aria-hidden="true">${badge}</div>` : ""}
+  ${goal > 1 ? `<div class="astage-count" aria-live="polite">0 / ${goal}</div>` : ""}
+  <div class="vstage-sparkles" aria-hidden="true"></div>
+  <div class="vstage-hint"><span class="vstage-dot">★</span><span>${goal > 1 ? `Tap ${goal} times` : "Tap to play"}</span></div>
+</div>`;
+      const stage = el.querySelector(".astage");
+      const frame = el.querySelector(".astage-frame");
+      const img = el.querySelector(".astage-img");
+      const badgeEl = el.querySelector(".astage-badge");
+      const countEl = el.querySelector(".astage-count");
+      const hint = el.querySelector(".vstage-hint");
+      const sparkles = el.querySelector(".vstage-sparkles");
+      let count = 0;
+      let won = false;
+      let animTimer = null;
+
+      const burstStars = () => {
+        sparkles.innerHTML = "";
+        const colors = ["#f5b800", "#e63946", "#3b6fc2", "#3c6e2f", "#ff8c42"];
+        for (let i = 0; i < 10; i++) {
+          const s = document.createElement("span");
+          s.className = "vstage-star";
+          const angle = (i / 10) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+          const dist = 65 + Math.random() * 55;
+          s.textContent = "★";
+          s.style.color = colors[i % colors.length];
+          s.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+          s.style.setProperty("--dy", Math.sin(angle) * dist - 18 + "px");
+          sparkles.appendChild(s);
+        }
+      };
+
+      const trigger = () => {
+        unlock();
+        count++;
+        if (goal > 1) {
+          const shown = Math.min(count, goal);
+          if (countEl) countEl.textContent = `${shown} / ${goal}`;
+          fx(sound, shown);
+        } else {
+          fx(sound, count);
+        }
+
+        if (stepShift) {
+          const steps = count % (goal + 1);
+          const shiftPx = steps * stepShift;
+          frame.style.transform = `translateX(${shiftPx}px)`;
+        }
+
+        img.classList.remove(`anim-${motion}`);
+        void img.offsetWidth;
+        img.classList.add(`anim-${motion}`);
+
+        if (badgeEl) {
+          badgeEl.classList.remove("show");
+          void badgeEl.offsetWidth;
+          badgeEl.classList.add("show");
+        }
+
+        clearTimeout(animTimer);
+        animTimer = setTimeout(() => {
+          img.classList.remove(`anim-${motion}`);
+        }, 760);
+
+        if (count >= goal) {
+          hint.innerHTML = '<span class="vstage-dot">↻</span><span>Tap to play again</span>';
+          if (!won) {
+            won = true;
+            fx("cheer");
+            burstStars();
+            win();
+          } else {
+            burstStars();
+          }
+          if (goal > 1 && count > goal) {
+            count = 1;
+            if (countEl) countEl.textContent = `1 / ${goal}`;
+            if (stepShift) frame.style.transform = `translateX(${stepShift}px)`;
+          }
+        }
+      };
+
+      const onPointerDown = (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        trigger();
+      };
+      const onKeyDown = (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          trigger();
+        }
+      };
+
+      stage.addEventListener("pointerdown", onPointerDown);
+      stage.addEventListener("keydown", onKeyDown);
+
+      return () => {
+        clearTimeout(animTimer);
+        el.classList.remove("is-video", "is-art");
+        stage.removeEventListener("pointerdown", onPointerDown);
+        stage.removeEventListener("keydown", onKeyDown);
+      };
+    },
+  };
+}
