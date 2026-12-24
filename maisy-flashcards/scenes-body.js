@@ -1,4 +1,4 @@
-import { defineArtCard, defineVideo } from "./scene.js";
+import { defineVideo } from "./scene.js";
 
 const meta = [
   ["nod-head", "Nod your head", "", "body", 17],
@@ -19,33 +19,24 @@ const meta = [
   ["turn-head", "Turn your head", "", "body", 32],
 ];
 
-const specs = [
-  ["Tap Maisy to nod your head!", "ding", "nod", "Nod!"],
-  ["Tap Ostrich to close your eyes!", "sleep", "blink", "Shhh..."],
-  ["Tap Koala to make a big happy smile!", "kiss", "pop", "Smile!"],
-  ["Tap Ostrich to open your eyes!", "bell", "blink", "Peek!"],
-  ["Tap Charley to open your mouth wide!", "boing", "pop", "Aaaah!"],
-  ["Tap Tallulah to clap your hands!", "clap", "wave", "Clap!"],
-  ["Tap Charley to close your mouth!", "snap", "pop", "Mmm!"],
-  ["Tap to help the friends hold hands!", "ding", "wave", "Friends!"],
-  ["Tap Tallulah to stomp your feet!", "step", "stomp", "Stomp!"],
-  ["Tap Charley to stretch your arms wide!", "zip", "stretch", "Stretch!"],
-  ["Tap Charley to turn all the way around!", "wind", "spin", "Spin!"],
-  ["Tap Koala to jump, jump, jump!", "boing", "jump", "Jump!"],
-  ["Tap Maisy to stand up tall!", "boing", "stretch", "Up!"],
-  ["Tap Maisy to sit down!", "step", "nod", "Sit!"],
-  ["Tap Cyril to wave your arms!", "wind", "wave", "Wave!"],
-  ["Tap Koala to turn your head!", "ding", "turn", "Look!"],
+const videoCard = (i, prompt, startSound = "pop", opts = {}) =>
+  defineVideo(meta[i], prompt, startSound, opts);
+
+export const cards = [
+  videoCard(0, "Tap Maisy to nod your head!", "ding"),
+  videoCard(1, "Tap Ostrich to close your eyes!", "sleep"),
+  videoCard(2, "Tap Koala to make a big happy smile!", "kiss"),
+  videoCard(3, "Tap Ostrich to open your eyes!", "bell"),
+  videoCard(4, "Tap Charley to open your mouth wide!", "boing"),
+  videoCard(5, "Tap Tallulah to clap your hands!", "clap"),
+  videoCard(6, "Tap Charley to close your mouth!", "snap"),
+  videoCard(7, "Tap to help the friends hold hands!", "ding"),
+  videoCard(8, "Tap Tallulah to stomp your feet!", "step"),
+  videoCard(9, "Tap Charley to stretch your arms wide!", "zip"),
+  videoCard(10, "Tap Charley to turn all the way around!", "wind"),
+  videoCard(11, "Tap Koala to jump, jump, jump!", "boing"),
+  videoCard(12, "Tap Maisy to stand up tall!", "boing"),
+  videoCard(13, "Tap Maisy to sit down!", "step"),
+  videoCard(14, "Tap Cyril to wave your arms!", "wind"),
+  videoCard(15, "Tap Koala to turn your head!", "ding"),
 ];
-
-const videoReady = new Set([17, 18, 19, 20]);
-
-export const cards = meta.map((m, i) =>
-  videoReady.has(m[4])
-    ? defineVideo(m, specs[i][0], specs[i][1])
-    : defineArtCard(m, specs[i][0], {
-        sound: specs[i][1],
-        motion: specs[i][2],
-        badge: specs[i][3],
-      }),
-);
