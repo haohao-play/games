@@ -82,10 +82,10 @@ function init() {
     cards.filter((c) => category === "all" || c.category === category);
   const totals = () => {
     $("#stars").innerHTML =
-      icon("star") + `<b>${stars.size}</b><span>/ 76</span>`;
+      icon("star") + `<b>${stars.size}</b><span>/ ${cards.length}</span>`;
     $("#stars").setAttribute(
       "aria-label",
-      `${stars.size} of 76 stars collected`,
+      `${stars.size} of ${cards.length} stars collected`,
     );
   };
   const sound = () => {
@@ -114,7 +114,7 @@ function init() {
     $("#grid").innerHTML = visible
       .map(
         (c) =>
-          `<button class="flash" data-id="${c.id}" style="--field:${palette[(c.num - 1) % palette.length]};--category:${categories[c.category][2]}"><span class="picture"><span class="num">${String(c.num).padStart(2, "0")}</span><span class="cardstar ${stars.has(c.id) ? "won" : ""}">${icon(stars.has(c.id) ? "star" : "empty")}</span><img src="${file(c.num)}" loading="${c.num <= 8 ? "eager" : "lazy"}" alt="" draggable="false"></span><span class="caption"><span class="card-copy"><strong lang="en">${c.en}</strong></span><span class="card-arrow">${icon("arrow")}</span></span></button>`,
+          `<button class="flash" data-id="${c.id}" style="--field:${palette[cards.indexOf(c) % palette.length]};--category:${categories[c.category][2]}"><span class="picture"><span class="num">${String(cards.indexOf(c) + 1).padStart(2, "0")}</span><span class="cardstar ${stars.has(c.id) ? "won" : ""}">${icon(stars.has(c.id) ? "star" : "empty")}</span><img src="${file(c.num)}" loading="${c.num <= 8 ? "eager" : "lazy"}" alt="" draggable="false"></span><span class="caption"><span class="card-copy"><strong lang="en">${c.en}</strong></span><span class="card-arrow">${icon("arrow")}</span></span></button>`,
       )
       .join("");
   };
