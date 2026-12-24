@@ -136,15 +136,15 @@ const book = (x, y, s, page) =>
         ),
       ][page],
   );
-const videoCard = (num, prompt, startSound = "pop") =>
-  defineVideo(meta[num - 1], prompt, startSound);
+const videoCard = (num, prompt, startSound = "pop", opts = {}) =>
+  defineVideo(meta[num - 1], prompt, startSound, opts);
 
 export const cards = [
   videoCard(1, "Tap Maisy to splash in the bubble bath!", "bubble"),
   videoCard(2, "Tap Maisy to put on her blue shorts and red shirt!", "zip"),
   videoCard(3, "Tap or swipe up to take off the red shirt!", "pop"),
   videoCard(4, "Tap Maisy to stretch and wake up!", "bell"),
-  videoCard(5, "Tap Maisy to knock on the green door! Knock, knock, knock!", "knock"),
+  videoCard(5, "Tap Maisy to knock on the green door! Knock, knock, knock!", "knock3", { hasAudio: true, fallbackSound: "knock3" }),
   videoCard(6, "Tap to open the green door and welcome Charley!", "door"),
   videoCard(7, "Tap Eddie and Maisy to sing a happy song!", "music"),
   videoCard(8, "Tap Maisy to cuddle her panda and take a nap!", "lullaby"),

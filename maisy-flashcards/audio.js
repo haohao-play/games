@@ -63,6 +63,10 @@ export function stopMusic() {
   } catch {}
 }
 
+export function isSoundEnabled() {
+  return enabled;
+}
+
 export function soundEnabled(value) {
   enabled = value;
   if (!value) {
@@ -402,6 +406,15 @@ export function fx(key = "ding", n = 1) {
       noise(0.25, 1800);
       noise(0.2, 3200, 0.18);
       break;
+    case "knock3": {
+      [0.65, 1.45, 2.25].forEach((delay, idx) => {
+        const f = [134, 139, 131][idx];
+        note(f * 1.18, f * 0.92, delay, 0.14, "sine", 0.34);
+        note(f * 2.2, f * 1.9, delay, 0.06, "triangle", 0.18);
+        noise(0.035, 950, delay);
+      });
+      break;
+    }
     case "knock":
     case "step":
     case "kick":

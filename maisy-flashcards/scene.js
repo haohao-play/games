@@ -14,7 +14,7 @@ import {
   yellow,
   ink,
 } from "./characters.js";
-import { fx, speak, unlock, stopMusic } from "./audio.js";
+import { fx, speak, unlock, stopMusic, isSoundEnabled } from "./audio.js";
 export * from "./characters.js";
 export const art = (n, x, y, w, h) =>
   `<image href="./art/${String(n).padStart(2, "0")}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
@@ -316,7 +316,7 @@ export function collect(s, k, sound, goal) {
   return { sound, done: s.n === goal };
 }
 
-export function defineVideo(metaItem, prompt, startSound = "pop") {
+export function defineVideo(metaItem, prompt, startSound = "pop", opts = {}) {
   const [id, en, zh, category, num] = metaItem;
   const pad = String(num).padStart(2, "0");
   return {
@@ -329,7 +329,7 @@ export function defineVideo(metaItem, prompt, startSound = "pop") {
     mount(el, win = () => {}) {
       el.classList.add("is-video");
       el.innerHTML = `<div class="vstage" role="button" tabindex="0" aria-label="${en} — Tap to play">
-  <video class="vstage-vid" src="./videos/${pad}.mp4" poster="./videos/${pad}.webp" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>
+  <video class="vstage-vid" src="./videos/${pad}.mp4" poster="./videos/${pad}.webp" ${opts.hasAudio ? "" : "muted "}playsinline webkit-playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>
   <div class="vstage-sparkles" aria-hidden="true"></div>
   <div class="vstage-hint"><span class="vstage-dot">▶</span><span>Tap to play</span></div>
 </div>`;
@@ -365,15 +365,31 @@ export function defineVideo(metaItem, prompt, startSound = "pop") {
         playing = true;
         stage.classList.add("playing");
         stage.classList.remove("done");
-        fx(startSound);
+        const useVideoAudio = Boolean(opts.hasAudio) && isSoundEnabled();
+        vid.muted = !useVideoAudio;
+        if (!useVideoAudio) {
+          fx(startSound);
+        }
         try {
           vid.currentTime = 0;
         } catch {}
         const p = vid.play();
         if (p && typeof p.catch === "function") {
           p.catch(() => {
-            playing = false;
-            stage.classList.remove("playing");
+            if (useVideoAudio) {
+              vid.muted = true;
+              fx(opts.fallbackSound || startSound);
+              const p2 = vid.play();
+              if (p2 && typeof p2.catch === "function") {
+                p2.catch(() => {
+                  playing = false;
+                  stage.classList.remove("playing");
+                });
+              }
+            } else {
+              playing = false;
+              stage.classList.remove("playing");
+            }
           });
         }
       };
