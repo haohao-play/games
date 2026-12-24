@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#5cc4ff" />
+<title>为什么红气球飞到天上炸了？ · 好好的十万个为什么</title>
+<style>
+  :root { --gold:#ffd66b; --gold2:#ffbf45; --ink:#fff8e7; --panel:rgba(20,28,70,.55); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
+  html, body { margin:0; height:100%; width:100%; overflow:hidden; overscroll-behavior:none; }
+  body {
+    font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    color:var(--ink); background:#7fd0ff; user-select:none; -webkit-user-select:none;
+    touch-action:manipulation;
+  }
+  button { font-family:inherit; cursor:pointer; border:none; color:inherit; }
+  #app { position:fixed; inset:0; display:flex; flex-direction:column; max-width:100vw; overflow:hidden;
+    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+    background:linear-gradient(180deg,#62c2fb 0%, #9fdcff 60%, #c9f0c0 100%); }
+
+  /* ---------- top bar ---------- */
+  #topbar { display:flex; align-items:center; gap:8px; padding:6px 10px 4px; }
+  #topbar .home { text-decoration:none; font-size:15px; font-weight:800; background:rgba(255,255,255,.85); color:#2b4a8a; border-radius:14px; padding:8px 11px; line-height:1.2; white-space:nowrap; box-shadow:0 3px 0 rgba(40,80,150,.3); }
+  #topbar h1 { flex:1; margin:0; font-size:clamp(13px,3.9vw,19px); line-height:1.15; font-weight:900; text-align:center; color:#fff; text-shadow:0 2px 0 #d6404f, 0 3px 10px rgba(120,20,40,.35); white-space:normal; }
+  #tips-btn { background:rgba(255,255,255,.85); border-radius:14px; padding:8px 10px; font-size:14px; font-weight:800; color:#8a4a10; white-space:nowrap; box-shadow:0 3px 0 rgba(160,100,20,.3); }
+
+  /* ---------- tabs ---------- */
+  #tabs { display:flex; gap:8px; padding:2px 10px 6px; }
+  .tab { flex:1; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:6px;
+    background:rgba(255,255,255,.55); border:2px solid rgba(255,255,255,.7); border-radius:18px; padding:6px 4px;
+    font-size:clamp(14px,4.2vw,18px); font-weight:900; color:#3b4f8a; transition:transform .12s, background .2s; min-height:50px; }
+  .tab .e { font-size:clamp(20px,6vw,26px); line-height:1; }
+  .tab.on { background:linear-gradient(180deg,#ffe08a,#ffbf45); color:#5a3400; border-color:#fff1bf; box-shadow:0 4px 0 #c9861a, 0 6px 18px rgba(255,190,70,.35); }
+  .tab:active { transform:translateY(2px); }
+
+  /* ---------- stage ---------- */
+  #stage-wrap { position:relative; flex:1 1 auto; min-height:0; margin:0 8px; border-radius:22px; overflow:hidden;
+    box-shadow:0 0 0 3px rgba(255,255,255,.6), 0 10px 30px rgba(20,40,90,.3); background:#8fd6ff; }
+  canvas#cv { display:block; width:100%; height:100%; touch-action:none; }
+
+  /* altitude stops (mode fly) */
+  #stops { position:absolute; right:6px; top:8px; bottom:8px; display:flex; flex-direction:column; justify-content:space-between; gap:6px; z-index:5; }
+  #stops.hide { display:none; }
+  .stop { width:62px; flex:0 1 auto; min-height:46px; border-radius:16px; background:rgba(255,255,255,.78); color:#2d3f70; font-weight:900; font-size:12px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; box-shadow:0 3px 0 rgba(30,50,110,.25); padding:3px 2px; }
+  .stop .e { font-size:20px; line-height:1.1; }
+  .stop.on { background:linear-gradient(180deg,#ffe08a,#ffbf45); color:#5a3400; box-shadow:0 3px 0 #c9861a, 0 0 0 3px #fff6cf; transform:scale(1.06); }
+  .stop:active { transform:translateY(2px); }
+
+  /* pop overlay */
+  #pop-card { position:absolute; left:50%; bottom:10px; transform:translate(-50%, 20px); width:calc(100% - 20px); max-width:420px; z-index:8;
+    background:rgba(255,252,240,.96); color:#5a2a3a; border-radius:24px; border:4px solid #ffd66b; padding:12px 14px 14px; text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.35); opacity:0; pointer-events:none; transition:opacity .35s ease, transform .35s cubic-bezier(.2,1.4,.4,1); }
+  #pop-card.on { opacity:1; pointer-events:auto; transform:translate(-50%, 0); }
+  #pop-card .bang { font-size:clamp(30px,9vw,44px); font-weight:900; color:#e23b4e; line-height:1.1; text-shadow:0 3px 0 #ffd66b; }
+  #pop-card p { margin:4px 0 10px; font-size:clamp(14px,3.9vw,17px); font-weight:800; line-height:1.4; color:#4a3358; }
+  #pop-card .row { display:flex; gap:10px; justify-content:center; }
+  #pop-card button { flex:1; max-width:210px; min-height:54px; border-radius:999px; font-size:clamp(17px,5vw,21px); font-weight:900; color:#5a3400;
+    background:linear-gradient(180deg,#ffe9a0,#ffbf45); box-shadow:0 5px 0 #c9861a; }
+  #pop-card button.alt { background:linear-gradient(180deg,#ffc2d6,#ff7fa6); color:#6a1035; box-shadow:0 5px 0 #c94a78; }
+  #pop-card button:active { transform:translateY(3px); }
+
+  /* floating tag near balloon */
+  #tag { position:absolute; z-index:4; pointer-events:none; background:rgba(255,255,255,.9); color:#d6404f; font-weight:900; border-radius:999px; padding:4px 12px;
+    font-size:clamp(14px,4vw,18px); box-shadow:0 3px 0 rgba(160,60,70,.25); opacity:0; transition:opacity .3s; white-space:nowrap; transform:translate(-50%,-50%); }
+  #tag.on { opacity:1; }
+
+  #bubble-row { display:flex; justify-content:center; padding:6px 10px 0; }
+  #bubble { position:relative; max-width:100%; min-height:22px; display:flex; align-items:center; gap:8px;
+    background:rgba(255,252,240,.96); color:#3b2a55; border-radius:18px; padding:7px 14px 7px 8px; font-size:clamp(14px,4vw,18px); font-weight:800;
+    line-height:1.35; text-align:center; box-shadow:0 4px 0 rgba(60,90,150,.25), 0 8px 20px rgba(0,0,0,.15);
+    transition:transform .25s cubic-bezier(.2,1.4,.4,1); }
+  #bubble.pop { animation:bpop .35s ease; }
+  #bubble .say { flex-shrink:0; font-size:20px; background:#ffe08a; border-radius:50%; width:36px; height:36px; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 0 #d99a1e; }
+  @keyframes bpop { 0%{transform:scale(.85)} 60%{transform:scale(1.04)} 100%{transform:scale(1)} }
+
+  /* ---------- controls ---------- */
+  #controls { padding:6px 10px 8px; display:flex; flex-direction:column; gap:6px; }
+  .ctl-panel { display:none; flex-direction:column; gap:6px; }
+  .ctl-panel.on { display:flex; }
+  .ctl-row { display:flex; gap:8px; align-items:stretch; }
+  .big { flex:1; min-height:62px; border-radius:22px; font-size:clamp(17px,5vw,22px); font-weight:900; color:#fff;
+    background:linear-gradient(180deg,#6f8cff,#4b63e0); box-shadow:0 5px 0 #2d3f9e, 0 8px 18px rgba(0,0,0,.25); transition:transform .08s, box-shadow .08s;
+    display:flex; align-items:center; justify-content:center; gap:6px; padding:6px 6px; touch-action:manipulation; text-align:center; line-height:1.15; }
+  #ctl-lab .big { font-size:clamp(14px,4.3vw,20px); }
+  .big:active { transform:translateY(4px); box-shadow:0 1px 0 #2d3f9e; }
+  .big.gold { background:linear-gradient(180deg,#ffe08a,#ffbf45); color:#5a3400; box-shadow:0 5px 0 #c9861a, 0 8px 18px rgba(0,0,0,.2); }
+  .big.gold:active { box-shadow:0 1px 0 #c9861a; }
+  .big.mint { background:linear-gradient(180deg,#8fd0ff,#4aa3f0); color:#0b2f5e; box-shadow:0 5px 0 #2a6fb8, 0 8px 18px rgba(0,0,0,.2); }
+  .big.mint:active { box-shadow:0 1px 0 #2a6fb8; }
+  .big.pink { background:linear-gradient(180deg,#ffb0d8,#f06fb0); color:#5a0f38; box-shadow:0 5px 0 #b8407f, 0 8px 18px rgba(0,0,0,.2); }
+  .big.pink:active { box-shadow:0 1px 0 #b8407f; }
+  .big.red { background:linear-gradient(180deg,#ff8a8a,#f04a5a); color:#fff; box-shadow:0 5px 0 #b82a3c, 0 8px 18px rgba(0,0,0,.2); }
+  .big.red:active { box-shadow:0 1px 0 #b82a3c; }
+  .big[disabled] { opacity:.55; }
+
+  /* hug meter */
+  #hug-meter { display:flex; align-items:center; justify-content:center; gap:6px; min-height:34px; background:rgba(255,255,255,.6); border-radius:16px; padding:3px 10px; }
+  #hug-meter .lbl { font-size:14px; font-weight:900; color:#2b4a8a; white-space:nowrap; }
+  #hug-meter i { font-style:normal; font-size:22px; line-height:1; transition:transform .2s, opacity .2s; }
+  #hug-meter i.off { opacity:.22; transform:scale(.8); filter:grayscale(1); }
+
+  /* mom tip card */
+  #mom-card { display:none; background:rgba(255,250,240,.95); color:#4a3358; border-radius:18px; border:3px solid #ffe08a; padding:7px 10px; font-size:clamp(12.5px,3.5vw,15px); line-height:1.4; font-weight:700; }
+  #mom-card.on { display:flex; gap:8px; align-items:center; }
+  #mom-card b { color:#c2410c; }
+  #mom-card .say { flex-shrink:0; font-size:20px; background:#ffe08a; border-radius:50%; width:38px; height:38px; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 0 #d99a1e; }
+
+  /* ---------- splash ---------- */
+  #splash { position:fixed; inset:0; z-index:5000; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px;
+    background:radial-gradient(circle at 50% 30%, #bfe9ff 0%, #6fc6fb 45%, #3f8fe0 100%); transition:opacity .5s ease, transform .5s ease; overflow:hidden; }
+  #splash.hidden { opacity:0; pointer-events:none; transform:scale(1.05); }
+  .sp-balloon { font-size:min(140px,36vw); line-height:1; filter:drop-shadow(0 10px 24px rgba(200,30,50,.35)); animation:floaty 3s ease-in-out infinite; }
+  @keyframes floaty { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-14px) rotate(3deg)} }
+  .sp-kid { font-size:min(64px,17vw); margin-top:-6px; animation:bob 1.2s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-6px) rotate(3deg)} }
+  .sp-title { font-size:clamp(28px,8vw,46px); font-weight:900; margin:12px 0 6px; color:#fff; text-shadow:0 4px 0 #d6404f, 0 8px 24px rgba(160,30,50,.35); }
+  .sp-sub { font-size:clamp(15px,4.2vw,19px); color:#f2f8ff; margin:0 0 26px; font-weight:800; }
+  #start-btn { border-radius:999px; padding:18px 46px; font-size:clamp(24px,7vw,32px); font-weight:900; color:#5a3400;
+    background:linear-gradient(180deg,#ffe9a0,#ffbf45); box-shadow:0 7px 0 #c9861a, 0 14px 30px rgba(255,190,70,.45); animation:pulse 1.6s ease-in-out infinite; }
+  #start-btn:active { transform:translateY(5px); box-shadow:0 2px 0 #c9861a; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+  .sp-star { position:absolute; color:#fff; opacity:.85; animation:tw 2s ease-in-out infinite; pointer-events:none; }
+  @keyframes tw { 0%,100%{opacity:.35} 50%{opacity:1} }
+
+  /* ---------- modal ---------- */
+  .modal { position:fixed; inset:0; z-index:4000; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(10,20,50,.6); }
+  .modal.on { display:flex; }
+  .card { width:100%; max-width:520px; max-height:90vh; overflow:auto; background:#fffaf0; color:#3b2a55; border-radius:26px; padding:20px 18px 18px; box-shadow:0 10px 40px rgba(0,0,0,.5); border:4px solid #ffe08a; }
+  .card h2 { margin:0 0 10px; font-size:22px; text-align:center; color:#b5303f; }
+  .card .tip { background:#fff2d6; border-radius:16px; padding:10px 12px; margin:8px 0; font-size:16px; line-height:1.5; }
+  .card .tip b { color:#b5651d; }
+  .card .close { display:block; width:100%; margin-top:12px; border-radius:999px; padding:13px; font-size:19px; font-weight:900; color:#5a3400; background:linear-gradient(180deg,#ffe9a0,#ffbf45); box-shadow:0 5px 0 #c9861a; }
+
+  /* landscape phones: compact */
+  @media (orientation:landscape) and (max-height:520px) {
+    #topbar { padding:3px 10px 2px; }
+    #tabs { padding:1px 10px 4px; }
+    .tab { min-height:38px; }
+    .big { min-height:46px; }
+    #bubble { font-size:14px; padding:4px 12px 4px 6px; }
+    #mom-card { display:none !important; }
+    .stop { min-height:36px; width:56px; }
+    .stop .e { font-size:16px; }
+  }
+  @media (max-height:640px) {
+    #mom-card { font-size:12px; padding:5px 8px; }
+    .big { min-height:54px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <a class="home" href="../why/" aria-label="回到十万个为什么">← 十万个为什么</a>
+    <h1>为什么红气球<br/>飞到天上炸了？</h1>
+    <button id="tips-btn" type="button">👩 贴士</button>
+  </div>
+  <div id="tabs">
+    <button class="tab on" type="button" data-mode="fly"><span class="e">🎈</span><span>放飞红气球</span></button>
+    <button class="tab" type="button" data-mode="lab"><span class="e">🤗</span><span>空气抱抱小实验</span></button>
+  </div>
+  <div id="stage-wrap">
+    <canvas id="cv"></canvas>
+    <div id="stops">
+      <button class="stop" type="button" data-alt="1"><span class="e">🌌</span><span>深蓝高空</span></button>
+      <button class="stop" type="button" data-alt="0.66"><span class="e">✈️</span><span>飞机</span></button>
+      <button class="stop" type="button" data-alt="0.33"><span class="e">☁️</span><span>云朵</span></button>
+      <button class="stop on" type="button" data-alt="0"><span class="e">🌱</span><span>草地</span></button>
+    </div>
+    <div id="tag"></div>
+    <div id="pop-card">
+      <div class="bang" id="pop-bang">砰！炸开啦！🎉</div>
+      <p id="pop-text">飞得越高，外面的空气抱抱越松，里面的小气点把气球撑得越来越大，红色外衣拉不动了，就砰地炸开啦！</p>
+      <div class="row">
+        <button id="again-btn" type="button">🔁 再飞一次！</button>
+      </div>
+    </div>
+  </div>
+  <div id="bubble-row"><div id="bubble"><button class="say" id="bubble-say" type="button" aria-label="再听一遍">🔊</button><span id="bubble-text">点「往上飞！」或者用小手指把红气球往上拖！</span></div></div>
+  <div id="controls">
+    <div class="ctl-panel on" id="ctl-fly">
+      <div class="ctl-row">
+        <button class="big mint" id="btn-down" type="button">⬇️ 往下飞</button>
+        <button class="big red" id="btn-up" type="button">往上飞！ ⬆️</button>
+      </div>
+    </div>
+    <div class="ctl-panel" id="ctl-lab">
+      <div id="hug-meter"><span class="lbl">空气抱抱</span><i>🤗</i><i>🤗</i><i>🤗</i><i>🤗</i><i>🤗</i><i>🤗</i></div>
+      <div class="ctl-row">
+        <button class="big mint" id="btn-hug" type="button">🤗 多来点空气抱抱</button>
+        <button class="big pink" id="btn-loose" type="button">👐 松开抱抱</button>
+      </div>
+      <div id="mom-card"><button class="say" id="mom-say" type="button" aria-label="听妈妈比划">🔊</button><div>👐 <b>和妈妈一起比划：</b>妈妈两只手轻轻抱住好好的小拳头——“空气紧紧抱！”慢慢松开手，小拳头张开——“气球变大啦！”最后张开双手——“砰！”</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="splash">
+  <div class="sp-balloon">🎈</div>
+  <div class="sp-kid">👧🏻</div>
+  <div class="sp-title">为什么红气球<br/>飞到天上炸了？</div>
+  <p class="sp-sub">和好好一起放飞红气球，找找答案 ✨</p>
+  <button id="start-btn" type="button">开始玩 ✨</button>
+</div>
+
+<div class="modal" id="tips-modal">
+  <div class="card">
+    <h2>👩 妈妈小贴士 · 红气球为什么会炸</h2>
+    <div class="tip">🎈 <b>地面上</b>：空气其实一直在从外面挤着气球。好多空气小伙伴像一双大手，把红气球紧紧抱住，里面的小气点乖乖待着，气球大小刚刚好。</div>
+    <div class="tip">⬆️ <b>越飞越高</b>：越高的地方空气越稀薄，外面挤气球的力气变小了——“抱抱变松啦！”里面的小气点就往外推，把气球撑得越来越大。</div>
+    <div class="tip">💥 <b>最高处</b>：气球的皮被撑到拉不动了，就“砰”地炸开。所以有的高空气球升空前不会吹得太满，给它留出变大的空间。</div>
+    <div class="tip">👐 <b>和妈妈一起比划</b>：妈妈两只手轻轻抱住好好的小拳头——“空气紧紧抱！”慢慢松开手，小拳头张开——“气球变大啦！”最后张开双手——“砰！”</div>
+    <div class="tip">🤗 <b>玩小实验</b>：在「空气抱抱小实验」里，点蓝色空气小伙伴可以让它飞走，点虚线小圈可以把它叫回来；也可以用下面两个大按钮。</div>
+    <button class="close" id="tips-close" type="button">知道啦 💛</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  /* =====================================================================
+     Audio engine (same mobile/Feishu-reliable approach as moon-walk):
+     Web Audio primary for SFX + MP3 voice clips, <audio> fallback,
+     speechSynthesis last resort. Unlocked by the splash tap.
+     ===================================================================== */
+  var LINES = {
+ "welcome": "你好呀好好！我们一起放飞红气球，看看它为什么飞到天上，会砰地炸开！",
+ "mode_fly": "放飞红气球！点一点往上飞，或者用小手指把气球往上拖！",
+ "ground": "在草地上，好多蓝色的空气小伙伴，像一双大手，紧紧地抱住红气球！里面的小气点暖暖和和的，气球圆圆的，刚刚好！",
+ "climb1": "飞到云朵啦！外面的空气小伙伴变少了，抱抱变松啦！里面的小气点开始伸懒腰，红气球变大了一点点！",
+ "climb2": "飞到飞机那么高啦！空气小伙伴越来越少，抱抱更松了！小气点使劲伸懒腰，红气球变得更大、更圆、更亮啦！",
+ "climb3": "飞到高高的深蓝天空啦！外面几乎没有空气小伙伴抱着它了，红气球被撑得鼓鼓的，马上就要砰啦！",
+ "down": "飞下来啦！空气小伙伴又回来，把红气球紧紧抱住，气球又变回原来的样子啦！",
+ "pop": "砰！炸开啦！飞得越高，外面的空气抱抱就越松。里面的小气点一直往外推，红气球被撑得越来越大，红色外衣再也拉不长，就砰地炸开啦！",
+ "mode_lab": "空气抱抱小实验！抱抱紧，气球就变小；抱抱松开，气球就鼓起来！点一点蓝色的空气小伙伴，也能让它们来或者走哦！",
+ "hug_more": "空气小伙伴跑来紧紧抱住红气球，气球被抱得小小的、紧紧的！",
+ "hug_all": "好多好多空气小伙伴，把红气球抱得紧紧的，它变成一个小小的红气球啦！",
+ "hug_less": "空气小伙伴松开抱抱，飘走啦！小气点伸懒腰，红气球鼓起来啦！",
+ "lab_big": "抱抱越来越松，红气球越来越大，越来越鼓啦！",
+ "lab_pop": "砰！抱抱全都松开了，小气点把红气球撑开啦！原来外面的空气抱抱，能让气球保持刚刚好的大小！",
+ "mom_tip": "和妈妈一起比划吧！妈妈用两只手轻轻抱住好好的小拳头，说空气紧紧抱！再慢慢松开手，小拳头张开，气球就变大啦！最后张开双手，砰！"
+};
+  var Sound = (function () {
+    var ctx = null, master = null, noiseBuf = null;
+    var bufs = {}, loading = {};
+    var voiceSrc = null, voiceEl = null, voiceToken = 0;
+    var gestureSeen = false;
+    var SILENT_WAV = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
+    var el = document.createElement("audio");
+    el.preload = "auto"; el.setAttribute("playsinline", ""); el.setAttribute("webkit-playsinline", "");
+    el.style.display = "none";
+    var CLIPS = Object.keys(LINES);
+
+    function ensureCtx() {
+      try {
+        if (!ctx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+          master = ctx.createGain(); master.gain.value = 0.9;
+          if (ctx.createDynamicsCompressor) {
+            var comp = ctx.createDynamicsCompressor();
+            try { comp.threshold.value = -10; comp.ratio.value = 6; } catch (e) {}
+            master.connect(comp); comp.connect(ctx.destination);
+          } else master.connect(ctx.destination);
+        }
+      } catch (e) { ctx = null; }
+      return ctx;
+    }
+    function running() { return !!ctx && ctx.state === "running"; }
+    function resume() {
+      var c = ensureCtx();
+      if (c && c.state !== "running" && c.state !== "closed" && c.resume) { try { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+      return c;
+    }
+    var htmlUnlocked = false, htmlTries = 0;
+    function unlockHtml() {
+      if (htmlUnlocked || htmlTries >= 3) return;
+      try {
+        htmlTries++;
+        el.src = SILENT_WAV;
+        var p = el.play();
+        if (p && p.then) p.then(function () { htmlUnlocked = true; try { el.pause(); } catch (e) {} }, function () {});
+        else htmlUnlocked = true;
+      } catch (e) {}
+    }
+    function unlock(inGesture) {
+      if (inGesture !== false) {
+        gestureSeen = true;
+        try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch (e) {}
+      }
+      var c = resume();
+      if (c) { try { var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch (e) {} }
+      unlockHtml();
+      if (document.body && !el.parentNode) document.body.appendChild(el);
+      preloadAll();
+      return c;
+    }
+    ["touchstart", "touchend", "pointerdown", "mousedown", "click", "keydown"].forEach(function (ev) {
+      document.addEventListener(ev, function () { unlock(true); }, { passive: true, capture: true });
+    });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && gestureSeen) resume(); });
+
+    function decode(ab) {
+      return new Promise(function (resolve, reject) {
+        var c = ensureCtx();
+        if (!c) { reject(new Error("no ctx")); return; }
+        try {
+          var p = c.decodeAudioData(ab, function (buf) { resolve(buf); }, function (err) { reject(err); });
+          if (p && p.then) p.then(resolve, reject);
+        } catch (e) { reject(e); }
+      });
+    }
+    function load(name) {
+      if (bufs[name]) return Promise.resolve(bufs[name]);
+      if (loading[name]) return loading[name];
+      if (!window.fetch) return Promise.reject(new Error("no fetch"));
+      loading[name] = fetch("./audio/" + name + ".mp3").then(function (r) {
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.arrayBuffer();
+      }).then(decode).then(function (buf) { bufs[name] = buf; return buf; }, function (err) { loading[name] = null; throw err; });
+      return loading[name];
+    }
+    function preloadAll() { CLIPS.forEach(function (n) { load(n).catch(function () {}); }); }
+
+    function stopVoice() {
+      voiceToken++;
+      if (voiceSrc) { try { voiceSrc.onended = null; voiceSrc.stop(0); } catch (e) {} voiceSrc = null; }
+      if (voiceEl) { try { voiceEl.pause(); } catch (e) {} }
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    function speakFallback(text) {
+      try {
+        if (!text || !window.speechSynthesis) return;
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "zh-CN"; u.rate = 0.9; u.pitch = 1.15;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    function playHtml(name, token, text) {
+      try {
+        if (!voiceEl) { voiceEl = new Audio(); voiceEl.preload = "auto"; voiceEl.setAttribute("playsinline", ""); voiceEl.setAttribute("webkit-playsinline", ""); }
+        voiceEl.src = "./audio/" + name + ".mp3";
+        try { voiceEl.load(); } catch (e) {}
+        var p = voiceEl.play();
+        if (p && p.catch) p.catch(function () { if (token === voiceToken) speakFallback(text); });
+      } catch (e) { speakFallback(text); }
+    }
+    function say(name) {
+      stopVoice();
+      var token = voiceToken;
+      var text = LINES[name] || "";
+      resume();
+      if (running() || ensureCtx()) {
+        load(name).then(function (buf) {
+          if (token !== voiceToken) return;
+          var c = ensureCtx();
+          if (!running()) {
+            var tries = 0;
+            (function wait() {
+              if (token !== voiceToken) return;
+              if (running()) start(buf); else if (++tries < 12) setTimeout(wait, 50); else playHtml(name, token, text);
+            })();
+            return;
+          }
+          start(buf);
+          function start(b) {
+            try {
+              var s = c.createBufferSource(); s.buffer = b;
+              var g = c.createGain(); g.gain.value = 1.0;
+              s.connect(g); g.connect(master);
+              s.onended = function () { if (voiceSrc === s) voiceSrc = null; };
+              s.start(0); voiceSrc = s;
+            } catch (e) { playHtml(name, token, text); }
+          }
+        }).catch(function () { if (token === voiceToken) playHtml(name, token, text); });
+      } else playHtml(name, token, text);
+    }
+
+    /* ---------- synth SFX ---------- */
+    function env(g, t, vol, attack, dur) {
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    }
+    function osc(type, freq, t, dur, vol, o) {
+      o = o || {};
+      var c = ctx, s = c.createOscillator(), g = c.createGain();
+      s.type = type; s.frequency.setValueAtTime(freq, t);
+      if (o.to) s.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur));
+      env(g, t, vol, o.attack || 0.008, dur);
+      s.connect(g); g.connect(master);
+      s.start(t); s.stop(t + dur + 0.05);
+    }
+    function noise(t, dur, vol, f0, f1, type) {
+      var c = ctx;
+      if (!noiseBuf) {
+        noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      var s = c.createBufferSource(); s.buffer = noiseBuf;
+      var f = c.createBiquadFilter(); f.type = type || "bandpass"; f.Q.value = 1.1;
+      f.frequency.setValueAtTime(f0, t);
+      if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      var g = c.createGain(); env(g, t, vol, 0.01, dur);
+      s.connect(f); f.connect(g); g.connect(master);
+      s.start(t); s.stop(t + dur + 0.05);
+    }
+    function bell(freq, t, dur, vol) {
+      osc("sine", freq, t, dur, vol, { attack: 0.004 });
+      osc("sine", freq * 2.76, t, dur * 0.45, vol * 0.28, { attack: 0.003 });
+      osc("sine", freq * 5.4, t, dur * 0.2, vol * 0.1, { attack: 0.002 });
+    }
+    function ready() { resume(); return running(); }
+    var sfx = {
+      click: function () { if (!ready()) return; var t = ctx.currentTime; osc("triangle", 880, t, 0.08, 0.12, { to: 1200 }); },
+      // soft airy whoosh (going up = rising, down = falling)
+      whoosh: function (up) { if (!ready()) return; var t = ctx.currentTime; if (up === false) noise(t, 0.45, 0.16, 1600, 260); else noise(t, 0.45, 0.16, 300, 1900); },
+      // rubber stretch squeak: rising wobbly tone
+      squeak: function (amount) {
+        if (!ready()) return; var t = ctx.currentTime;
+        var base = 520 + (amount || 0) * 260;
+        var s = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+        s.type = "sawtooth"; s.frequency.setValueAtTime(base, t); s.frequency.exponentialRampToValueAtTime(base * 1.7, t + 0.28);
+        lfo.frequency.value = 22; lg.gain.value = 30; lfo.connect(lg); lg.connect(s.frequency);
+        var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 2400;
+        env(g, t, 0.07, 0.03, 0.32);
+        s.connect(f); f.connect(g); g.connect(master);
+        s.start(t); lfo.start(t); s.stop(t + 0.4); lfo.stop(t + 0.4);
+      },
+      // soft rubber relax (shrinking)
+      relax: function () { if (!ready()) return; var t = ctx.currentTime; osc("sine", 700, t, 0.25, 0.1, { to: 380 }); },
+      // cheerful cartoon pop: short thump + bright blip + confetti sparkle
+      pop: function () {
+        if (!ready()) return; var t = ctx.currentTime + 0.005;
+        noise(t, 0.09, 0.55, 1800, 400, "lowpass");
+        osc("sine", 320, t, 0.16, 0.5, { to: 70, attack: 0.002 });
+        osc("triangle", 900, t + 0.02, 0.14, 0.22, { to: 1800 });
+        [1318.5, 1760, 2093, 2637, 3136].forEach(function (f, i) { bell(f, t + 0.12 + i * 0.07, 0.6, 0.12); });
+      },
+      sparkle: function () {
+        if (!ready()) return; var t = ctx.currentTime + 0.01;
+        [1318.5, 1568, 2093, 2637].forEach(function (f, i) { bell(f, t + i * 0.06, 0.5, 0.12); });
+      },
+      boop: function () { if (!ready()) return; var t = ctx.currentTime; osc("sine", 620, t, 0.14, 0.18, { to: 980 }); },
+      chime: function () {
+        if (!ready()) return false; var t = ctx.currentTime + 0.02;
+        [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach(function (f, i) { bell(f, t + i * 0.11, i === 4 ? 0.9 : 0.4, 0.2); });
+        return true;
+      }
+    };
+    return { unlock: unlock, say: say, stopVoice: stopVoice, sfx: sfx, preload: preloadAll,
+      state: function () { return ctx ? ctx.state : "none"; } };
+  })();
+  window.BalloonSound = Sound;
+
+  /* =====================================================================
+     Helpers
+     ===================================================================== */
+  var $ = function (id) { return document.getElementById(id); };
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function hash(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function hex2rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function mix(h1, h2, t) { var a = hex2rgb(h1), b = hex2rgb(h2); return "rgb(" + Math.round(lerp(a[0], b[0], t)) + "," + Math.round(lerp(a[1], b[1], t)) + "," + Math.round(lerp(a[2], b[2], t)) + ")"; }
+  // piece-wise gradient across altitude stops
+  var SKY = [
+    { a: 0.00, top: "#4fb4f7", bot: "#c4ecff" },
+    { a: 0.33, top: "#3f8fe6", bot: "#9fd0ff" },
+    { a: 0.66, top: "#2b4aa8", bot: "#6f86e0" },
+    { a: 1.00, top: "#070a2a", bot: "#232a66" }
+  ];
+  function skyColors(a) {
+    for (var i = 0; i < SKY.length - 1; i++) {
+      if (a <= SKY[i + 1].a) { var t = (a - SKY[i].a) / (SKY[i + 1].a - SKY[i].a); return [mix(SKY[i].top, SKY[i + 1].top, t), mix(SKY[i].bot, SKY[i + 1].bot, t)]; }
+    }
+    return [SKY[3].top, SKY[3].bot];
+  }
+
+  var cv = $("cv"), ctx = cv.getContext("2d");
+  var W = 300, H = 300, DPR = 1;
+  function resize() {
+    var r = cv.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+    W = Math.max(50, r.width); H = Math.max(50, r.height);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener("resize", function () { resize(); });
+  window.addEventListener("orientationchange", function () { setTimeout(resize, 250); });
+
+  /* =====================================================================
+     State
+     ===================================================================== */
+  var mode = "fly";
+  var started = false;
+  var time = 0;
+  // fly mode
+  var alt = 0, altTarget = 0;         // 0 = grass .. 1 = deep sky
+  var flyPopped = false, flyPopT = -10;
+  var flyZone = 0;                    // last announced zone
+  // lab mode
+  var HUGS_MAX = 6;
+  var hugs = HUGS_MAX;                 // how many air friends are hugging
+  var labPopped = false, labPopT = -10;
+  var labScaleAnim = 1;
+  // shared visuals
+  var R0 = 50;                        // base balloon radius (recomputed from canvas size)
+  var balloon = { x: 0, y: 0, r: 50, scale: 1 };
+  var parts = [];                     // confetti / stars
+  var floaters = [];                  // air friends flying away / arriving
+  var wiggle = 0;                     // stretchy wiggle timer
+  var drag = null;
+  var lastSay = { name: "", text: "" };
+
+  var AIR = [];   // air friend slots around the balloon (angles)
+  for (var ai = 0; ai < 14; ai++) AIR.push({ ang: -Math.PI / 2 + ai * (Math.PI * 2 / 14) + 0.1, ph: hash(ai + 3) * 6.28, sz: 0.85 + hash(ai + 9) * 0.3 });
+  var GAS = [];
+  for (var gi = 0; gi < 7; gi++) { var ga = gi * (Math.PI * 2 / 7) + 0.4; GAS.push({ ang: ga, d: gi === 0 ? 0 : 0.5, ph: hash(gi + 21) * 6.28 }); }
+  GAS[0].d = 0;
+
+  var stars = [];
+  for (var si = 0; si < 70; si++) stars.push({ x: hash(si * 3 + 1), y: hash(si * 3 + 2), s: 0.6 + hash(si * 3 + 3) * 1.8, p: hash(si * 7) * 6.28 });
+
+  function setBubble(name, text) {
+    $("bubble-text").textContent = text || LINES[name] || "";
+    var b = $("bubble"); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+    lastSay = { name: name, text: text };
+  }
+  function sayLine(name, text) { setBubble(name, text); Sound.say(name); }
+
+  /* =====================================================================
+     Zones & sizes
+     ===================================================================== */
+  var STOPS = [0, 0.33, 0.66, 1];
+  function zoneOf(a) { if (a < 0.17) return 0; if (a < 0.5) return 1; if (a < 0.84) return 2; return 3; }
+  var ZONE_LINE = ["ground", "climb1", "climb2", "climb3"];
+  var ZONE_TAG = ["🤗 空气紧紧抱", "抱抱变松啦！", "伸懒腰！", "快撑不住啦！"];
+  var ZONE_BUBBLE = [
+    "🌱 地面：好多空气小伙伴紧紧抱住红气球，气球刚刚好！",
+    "☁️ 云朵：空气小伙伴变少了，抱抱变松啦！小气点开始伸懒腰！",
+    "✈️ 飞机：抱抱更松了，小气点使劲伸懒腰，气球更大更亮啦！",
+    "🌌 深蓝高空：几乎没有空气抱抱了，气球鼓鼓的，马上要砰啦！"
+  ];
+
+  function flyScale(a) { return 1 + 0.62 * Math.pow(a, 1.15); }
+  var LAB_SCALE = [1.78, 1.62, 1.46, 1.31, 1.18, 1.08, 1.0]; // index = hugs
+  function labTargetScale() { return LAB_SCALE[clamp(hugs, 0, HUGS_MAX)]; }
+
+  function computeR0() {
+    var reserve = mode === "fly" ? 76 : 10; // right side altitude stops
+    R0 = clamp(Math.min((W - reserve) / 5.2, H / 5.0), 26, 78);
+  }
+
+  /* =====================================================================
+     Drawing
+     ===================================================================== */
+  function drawSky(a, t) {
+    var c = skyColors(a);
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, c[0]); g.addColorStop(1, c[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // stars fade in high up
+    var sa = clamp((a - 0.45) / 0.5, 0, 1);
+    if (sa > 0) {
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        ctx.globalAlpha = sa * (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2 + s.p)));
+        ctx.fillStyle = "#fffbe0";
+        ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.s, 0, 6.2832); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    // sun low altitudes
+    var sunA = clamp(1 - a / 0.6, 0, 1);
+    if (sunA > 0) {
+      var sx = W * 0.16, sy = H * 0.12, sr = Math.min(W, H) * 0.07;
+      ctx.globalAlpha = sunA;
+      ctx.fillStyle = "rgba(255,236,140,.35)"; ctx.beginPath(); ctx.arc(sx, sy, sr * 1.7, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "#ffe066"; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 6.2832); ctx.fill();
+      ctx.strokeStyle = "#ffcf3d"; ctx.lineWidth = 3; ctx.lineCap = "round";
+      for (var k = 0; k < 8; k++) { var an = k * Math.PI / 4 + t * 0.2; ctx.beginPath(); ctx.moveTo(sx + Math.cos(an) * sr * 1.25, sy + Math.sin(an) * sr * 1.25); ctx.lineTo(sx + Math.cos(an) * sr * 1.6, sy + Math.sin(an) * sr * 1.6); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+    }
+  }
+  function drawCloud(x, y, s, alpha) {
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(x, y, 18 * s, 0, 6.2832); ctx.arc(x + 20 * s, y - 10 * s, 22 * s, 0, 6.2832); ctx.arc(x + 44 * s, y, 17 * s, 0, 6.2832);
+    ctx.rect(x - 4 * s, y - 2 * s, 52 * s, 16 * s);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  function drawPlane(x, y, s) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.fillStyle = "#f4f7ff"; ctx.strokeStyle = "#8aa0d8"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(0, 0, 46, 13, 0, 0, 6.2832); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ff7f9f";
+    ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-30, 24); ctx.lineTo(-14, 24); ctx.lineTo(8, 2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-36, -2); ctx.lineTo(-48, -20); ctx.lineTo(-38, -20); ctx.lineTo(-26, -4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#5aa0ff";
+    for (var i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(-8 + i * 12, -3, 3.2, 0, 6.2832); ctx.fill(); }
+    ctx.fillStyle = "#2d3f70"; ctx.beginPath(); ctx.arc(36, -2, 2.5, 0, 6.2832); ctx.fill();
+    ctx.restore();
+  }
+  function drawScenery(a, t) {
+    // drifting background clouds: scroll down as we climb so it feels like rising
+    var cloudA = clamp(1 - Math.abs(a - 0.33) / 0.42, 0, 1) * 0.95;
+    if (cloudA > 0.02) {
+      for (var i = 0; i < 4; i++) {
+        var cx = ((hash(i + 40) * W + t * (8 + i * 3)) % (W + 120)) - 60;
+        var cy = H * (0.25 + hash(i + 60) * 0.6) + (0.33 - a) * H * 0.8;
+        drawCloud(cx, cy, 0.7 + hash(i + 80) * 0.6, cloudA * 0.85);
+      }
+    }
+    // plane passes by around a ≈ 0.66
+    var planeA = clamp(1 - Math.abs(a - 0.66) / 0.25, 0, 1);
+    if (planeA > 0.02) {
+      ctx.globalAlpha = planeA;
+      var px = ((t * 40) % (W + 200)) - 100;
+      drawPlane(px, H * 0.2 + (0.66 - a) * H * 0.6, Math.min(1, W / 380) + 0.3);
+      ctx.globalAlpha = 1;
+    }
+    // grass & hills at the bottom, only near ground
+    var gA = clamp(1 - a / 0.3, 0, 1);
+    if (gA > 0.01) {
+      var gh = H * 0.16;
+      ctx.globalAlpha = gA;
+      ctx.fillStyle = "#8edb6c";
+      ctx.beginPath(); ctx.moveTo(0, H);
+      ctx.lineTo(0, H - gh * 0.7);
+      ctx.quadraticCurveTo(W * 0.25, H - gh * 1.25, W * 0.5, H - gh * 0.8);
+      ctx.quadraticCurveTo(W * 0.75, H - gh * 0.4, W, H - gh * 0.9);
+      ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#6cc653";
+      ctx.fillRect(0, H - gh * 0.35, W, gh * 0.35);
+      // flowers
+      for (var f = 0; f < 6; f++) {
+        var fx = W * (0.06 + f * 0.17), fy = H - gh * (0.15 + hash(f + 2) * 0.25);
+        ctx.fillStyle = ["#ff7fa6", "#ffd84a", "#ffffff"][f % 3];
+        for (var p = 0; p < 5; p++) { var pa = p * 1.2566; ctx.beginPath(); ctx.arc(fx + Math.cos(pa) * 4, fy + Math.sin(pa) * 4, 3.2, 0, 6.2832); ctx.fill(); }
+        ctx.fillStyle = "#ff9f1c"; ctx.beginPath(); ctx.arc(fx, fy, 2.6, 0, 6.2832); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function face(x, y, s, happy, color) {
+    ctx.fillStyle = color || "#1d3b6e";
+    ctx.beginPath(); ctx.arc(x - 3.2 * s, y - 1.5 * s, 1.7 * s, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 3.2 * s, y - 1.5 * s, 1.7 * s, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle = color || "#1d3b6e"; ctx.lineWidth = 1.5 * s; ctx.lineCap = "round";
+    ctx.beginPath();
+    if (happy) ctx.arc(x, y + 1.2 * s, 3.2 * s, 0.15 * Math.PI, 0.85 * Math.PI);
+    else ctx.arc(x, y + 1.5 * s, 2.6 * s, 0.2 * Math.PI, 0.8 * Math.PI);
+    ctx.stroke();
+    // blush
+    ctx.fillStyle = "rgba(255,120,150,.45)";
+    ctx.beginPath(); ctx.arc(x - 5.5 * s, y + 1.5 * s, 1.8 * s, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 5.5 * s, y + 1.5 * s, 1.8 * s, 0, 6.2832); ctx.fill();
+  }
+
+  // cute little blue air-bubble friend
+  function drawAirFriend(x, y, r, t, ph, alpha, hugDir) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    var bob = Math.sin(t * 2 + ph) * r * 0.12;
+    y += bob;
+    var g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
+    g.addColorStop(0, "#ffffff"); g.addColorStop(0.35, "#bfe6ff"); g.addColorStop(1, "#5fb2f5");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = Math.max(1.2, r * 0.1); ctx.stroke();
+    // little arms reaching toward the balloon (hugging)
+    if (hugDir !== undefined) {
+      ctx.strokeStyle = "#4a9be0"; ctx.lineWidth = Math.max(1.5, r * 0.16); ctx.lineCap = "round";
+      var a1 = hugDir - 0.55, a2 = hugDir + 0.55;
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a1) * r * 0.8, y + Math.sin(a1) * r * 0.8); ctx.lineTo(x + Math.cos(a1) * r * 1.55, y + Math.sin(a1) * r * 1.55); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a2) * r * 0.8, y + Math.sin(a2) * r * 0.8); ctx.lineTo(x + Math.cos(a2) * r * 1.55, y + Math.sin(a2) * r * 1.55); ctx.stroke();
+    }
+    face(x, y, r / 11, true, "#1c4a86");
+    ctx.restore();
+  }
+  function drawEmptySlot(x, y, r, t) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(x, y, r * (1 + 0.05 * Math.sin(t * 3)), 0, 6.2832); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "bold " + Math.round(r * 1.1) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("+", x, y + 1);
+    ctx.restore();
+  }
+
+  // smiling gas dot inside the balloon, stretching arms outward as stretch grows
+  function drawGasDot(x, y, r, stretch, t, ph, outward) {
+    var wig = Math.sin(t * 6 + ph) * r * 0.08 * stretch;
+    ctx.fillStyle = "#fff3b0";
+    ctx.strokeStyle = "#f2b93b"; ctx.lineWidth = Math.max(1, r * 0.12);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); ctx.stroke();
+    if (stretch > 0.05) {
+      // arms stretching outward (left & right, perpendicular to outward direction)
+      var armLen = r * (0.9 + 2.6 * stretch) + wig;
+      var side = outward + Math.PI / 2;
+      ctx.strokeStyle = "#ffd35c"; ctx.lineWidth = Math.max(2.5, r * 0.36); ctx.lineCap = "round";
+      for (var k = -1; k <= 1; k += 2) {
+        var ax = x + Math.cos(side) * k * r * 0.8, ay = y + Math.sin(side) * k * r * 0.8;
+        var bx = x + Math.cos(side) * k * (r * 0.8 + armLen), by = y + Math.sin(side) * k * (r * 0.8 + armLen);
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+        ctx.fillStyle = "#ffe08a"; ctx.strokeStyle = "#f2b93b"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(bx, by, r * 0.45, 0, 6.2832); ctx.fill(); ctx.stroke();
+      }
+      // arms pushing outward too
+      var ox = x + Math.cos(outward) * (r + armLen * 0.7), oy = y + Math.sin(outward) * (r + armLen * 0.7);
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(outward) * r * 0.8, y + Math.sin(outward) * r * 0.8); ctx.lineTo(ox, oy); ctx.stroke();
+    }
+    face(x, y, r / 10, stretch > 0.3, "#8a5410");
+  }
+
+  function drawBalloon(x, y, r, stretch, t, opts) {
+    opts = opts || {};
+    var wob = Math.sin(t * 5.5) * 0.035 * (0.3 + stretch) + (wiggle > 0 ? Math.sin(wiggle * 40) * 0.06 * wiggle : 0);
+    var rx = r * (1 + wob), ry = r * 1.08 * (1 - wob);
+    ctx.save();
+    ctx.translate(x, y);
+    // soft glow when big & shiny
+    if (stretch > 0.3) {
+      ctx.globalAlpha = 0.25 * stretch;
+      ctx.fillStyle = "#ffd1d8"; ctx.beginPath(); ctx.ellipse(0, 0, rx * 1.18, ry * 1.18, 0, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    // string
+    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, ry + r * 0.16);
+    ctx.quadraticCurveTo(r * 0.25 + Math.sin(t * 2) * 6, ry + r * 0.7, Math.sin(t * 1.5) * 8, ry + r * 1.3);
+    ctx.stroke();
+    // knot
+    ctx.fillStyle = "#d6293f";
+    ctx.beginPath(); ctx.moveTo(-r * 0.13, ry - 1); ctx.lineTo(r * 0.13, ry - 1); ctx.lineTo(r * 0.08, ry + r * 0.17); ctx.lineTo(-r * 0.08, ry + r * 0.17); ctx.closePath(); ctx.fill();
+    // body
+    var g = ctx.createRadialGradient(-rx * 0.35, -ry * 0.4, rx * 0.1, 0, 0, rx * 1.15);
+    g.addColorStop(0, "#ff9aa6"); g.addColorStop(0.35, "#f5404f"); g.addColorStop(0.8, "#d81f38"); g.addColorStop(1, "#a8122a");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle = "rgba(120,10,30,.35)"; ctx.lineWidth = 2; ctx.stroke();
+    // stretch lines when stretched
+    if (stretch > 0.35) {
+      ctx.strokeStyle = "rgba(255,220,225," + (0.35 * stretch).toFixed(2) + ")"; ctx.lineWidth = 1.5;
+      for (var i = 0; i < 6; i++) {
+        var an = i * Math.PI / 3 + 0.3;
+        ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.92, ry * 0.92, 0, an, an + 0.35); ctx.stroke();
+      }
+    }
+    // highlight (shinier as it stretches)
+    ctx.fillStyle = "rgba(255,255,255," + (0.55 + 0.35 * stretch).toFixed(2) + ")";
+    ctx.beginPath(); ctx.ellipse(-rx * 0.38, -ry * 0.45, rx * 0.16, ry * 0.26, -0.6, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.7)";
+    ctx.beginPath(); ctx.arc(-rx * 0.2, -ry * 0.66, rx * 0.06, 0, 6.2832); ctx.fill();
+    ctx.restore();
+    return { rx: rx, ry: ry };
+  }
+
+  // positions of air friends around balloon
+  function airPositions(bx, by, br, count, t) {
+    var out = [];
+    var n = AIR.length;
+    for (var i = 0; i < n; i++) {
+      var a = AIR[i];
+      var rr = br + R0 * 0.36 * a.sz;
+      out.push({ x: bx + Math.cos(a.ang) * rr * 1.02, y: by + Math.sin(a.ang) * rr * 1.08, ang: a.ang, r: R0 * 0.25 * a.sz, ph: a.ph, i: i });
+    }
+    return out;
+  }
+  // which air friends are present given a hug fraction (0..1)
+  function presentCount(frac) { return Math.round(clamp(frac, 0, 1) * AIR.length); }
+  function isPresent(i, count) {
+    // spread present ones evenly: use a fixed priority order
+    return AIR_ORDER.indexOf(i) < count;
+  }
+  var AIR_ORDER = [0, 7, 3, 10, 5, 12, 1, 8, 4, 11, 6, 13, 2, 9];
+
+  function drawHugHands(bx, by, br, frac, t) {
+    // two big soft "hands" arc around the balloon when hugged tightly
+    if (frac < 0.15) return;
+    ctx.save();
+    ctx.globalAlpha = 0.55 * frac;
+    ctx.strokeStyle = "#bfe6ff"; ctx.lineWidth = R0 * 0.22; ctx.lineCap = "round";
+    var rr = br + R0 * 0.78;
+    var squeeze = Math.sin(t * 2.2) * 0.03;
+    ctx.beginPath(); ctx.arc(bx, by, rr * (1 - squeeze), Math.PI * 0.62, Math.PI * 1.38); ctx.stroke();
+    ctx.beginPath(); ctx.arc(bx, by, rr * (1 - squeeze), -Math.PI * 0.38, Math.PI * 0.38); ctx.stroke();
+    ctx.restore();
+  }
+
+  /* =====================================================================
+     Particles
+     ===================================================================== */
+  var CONF = ["#ff5a6e", "#ffd84a", "#5fd38d", "#5ab0ff", "#c88bff", "#ff9f43", "#ffffff", "#ff8fd0"];
+  function burst(x, y, r) {
+    for (var i = 0; i < 70; i++) {
+      var an = Math.random() * 6.2832, sp = 120 + Math.random() * 320;
+      parts.push({ x: x, y: y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - 80, rot: Math.random() * 6, vr: (Math.random() - .5) * 12,
+        life: 2.2 + Math.random() * 1.4, age: 0, c: CONF[i % CONF.length], star: i % 3 === 0, s: 5 + Math.random() * 7 });
+    }
+    // red balloon shreds
+    for (var j = 0; j < 10; j++) {
+      var a2 = Math.random() * 6.2832, sp2 = 160 + Math.random() * 220;
+      parts.push({ x: x, y: y, vx: Math.cos(a2) * sp2, vy: Math.sin(a2) * sp2 - 60, rot: Math.random() * 6, vr: (Math.random() - .5) * 14,
+        life: 2 + Math.random(), age: 0, c: "#e62b42", star: false, s: 9 + Math.random() * 8, shred: true });
+    }
+  }
+  function drawStar(x, y, r, rot, c) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = c; ctx.beginPath();
+    for (var i = 0; i < 10; i++) { var rr = i % 2 ? r * 0.45 : r; var an = i * Math.PI / 5 - Math.PI / 2; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); }
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  function updateParts(dt) {
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.age += dt;
+      if (p.age > p.life) { parts.splice(i, 1); continue; }
+      p.vy += 260 * dt; p.vx *= (1 - 0.6 * dt);
+      p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      var al = clamp(1 - (p.age - p.life + 0.6) / 0.6, 0, 1);
+      ctx.globalAlpha = al;
+      if (p.star) drawStar(p.x, p.y, p.s, p.rot, p.c);
+      else { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c; if (p.shred) { ctx.beginPath(); ctx.moveTo(-p.s, -p.s * .4); ctx.quadraticCurveTo(0, -p.s, p.s, -p.s * .2); ctx.quadraticCurveTo(0, p.s * .5, -p.s, p.s * .4); ctx.fill(); } else ctx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * 0.66); ctx.restore(); }
+    }
+    ctx.globalAlpha = 1;
+    for (var k = floaters.length - 1; k >= 0; k--) {
+      var f = floaters[k];
+      f.age += dt;
+      if (f.age > f.life) { floaters.splice(k, 1); continue; }
+      var tt = f.age / f.life;
+      var fx = f.x + f.vx * f.age, fy = f.y + f.vy * f.age;
+      if (f.arrive) { fx = lerp(f.sx, f.x, Math.min(1, tt * 1.2)); fy = lerp(f.sy, f.y, Math.min(1, tt * 1.2)); }
+      drawAirFriend(fx, fy, f.r, time, f.ph || 0, f.arrive ? 1 : 1 - tt, undefined);
+    }
+  }
+  function flyAway(x, y, r) {
+    var an = Math.atan2(y - balloon.y, x - balloon.x) + (Math.random() - .5) * 0.6;
+    floaters.push({ x: x, y: y, vx: Math.cos(an) * 90, vy: Math.sin(an) * 90 - 30, age: 0, life: 1.1, r: r, ph: Math.random() * 6 });
+  }
+  function flyIn(x, y, r) {
+    var an = Math.random() * 6.2832;
+    floaters.push({ x: x, y: y, sx: x + Math.cos(an) * 160, sy: y + Math.sin(an) * 160, arrive: true, age: 0, life: 0.7, r: r, ph: Math.random() * 6 });
+  }
+
+  /* =====================================================================
+     Scene: fly
+     ===================================================================== */
+  function flyBalloonPos() {
+    var top = H * 0.24, bot = H * 0.70;
+    return { x: (W - 70) * 0.5, y: lerp(bot, top, alt) + Math.sin(time * 1.6) * 3 };
+  }
+  function drawFly() {
+    drawSky(alt, time);
+    drawScenery(alt, time);
+    var p = flyBalloonPos();
+    var popped = flyPopped;
+    var sc = flyScale(alt);
+    var r = R0 * sc;
+    balloon.x = p.x; balloon.y = p.y; balloon.r = r; balloon.scale = sc;
+    var hugFrac = 1 - alt;
+    if (!popped) {
+      drawHugHands(p.x, p.y, r, hugFrac, time);
+      var dims = drawBalloon(p.x, p.y, r, alt, time);
+      // inside gas dots
+      var stretch = alt;
+      for (var g = 0; g < GAS.length; g++) {
+        var gd = GAS[g];
+        var dist = gd.d * r * 0.55;
+        var gx = p.x + Math.cos(gd.ang) * dist, gy = p.y + Math.sin(gd.ang) * dist * 1.05;
+        var outward = gd.d === 0 ? -Math.PI / 2 : gd.ang;
+        drawGasDot(gx, gy, R0 * 0.13 * (1 + 0.25 * stretch), stretch, time, gd.ph, outward);
+      }
+      // balloon's own cute face near bottom
+      face(p.x, p.y + r * 0.62, R0 * 0.075 * sc, true, "rgba(255,240,240,.95)");
+    }
+    // outside air friends
+    var count = presentCount(hugFrac);
+    var slots = airPositions(p.x, p.y, r, count, time);
+    flySlots = slots;
+    for (var i = 0; i < slots.length; i++) {
+      if (isPresent(i, count) && !popped) drawAirFriend(slots[i].x, slots[i].y, slots[i].r, time, slots[i].ph, 1, slots[i].ang + Math.PI);
+    }
+    // drag hint arrow
+    if (!popped && started && alt < 0.05 && !drag) {
+      var hy = p.y - r - R0 * 0.9 + Math.sin(time * 4) * 5;
+      ctx.fillStyle = "rgba(255,255,255,.9)";
+      ctx.beginPath(); ctx.moveTo(p.x, hy - 16); ctx.lineTo(p.x - 14, hy); ctx.lineTo(p.x - 5, hy); ctx.lineTo(p.x - 5, hy + 14); ctx.lineTo(p.x + 5, hy + 14); ctx.lineTo(p.x + 5, hy); ctx.lineTo(p.x + 14, hy); ctx.closePath(); ctx.fill();
+    }
+    updateTag(popped ? null : ZONE_TAG[zoneOf(alt)], p.x, p.y - r - R0 * 0.55);
+  }
+  var flySlots = [];
+
+  /* =====================================================================
+     Scene: lab
+     ===================================================================== */
+  var labSlots = [];
+  function drawLab() {
+    drawSky(0.05, time);
+    drawScenery(0.0, time);
+    var p = { x: W * 0.5, y: H * 0.47 };
+    var ts = labTargetScale();
+    labScaleAnim = lerp(labScaleAnim, ts, 0.12);
+    var r = R0 * labScaleAnim * 0.92;
+    balloon.x = p.x; balloon.y = p.y; balloon.r = r; balloon.scale = labScaleAnim;
+    var hugFrac = hugs / HUGS_MAX;
+    var stretch = 1 - hugFrac;
+    if (!labPopped) {
+      drawHugHands(p.x, p.y, r, hugFrac, time);
+      drawBalloon(p.x, p.y, r, stretch, time);
+      for (var g = 0; g < GAS.length; g++) {
+        var gd = GAS[g];
+        var dist = gd.d * r * 0.55;
+        var gx = p.x + Math.cos(gd.ang) * dist, gy = p.y + Math.sin(gd.ang) * dist * 1.05;
+        var outward = gd.d === 0 ? -Math.PI / 2 : gd.ang;
+        drawGasDot(gx, gy, R0 * 0.125 * (1 + 0.25 * stretch), stretch, time, gd.ph, outward);
+      }
+      face(p.x, p.y + r * 0.62, R0 * 0.07 * labScaleAnim, true, "rgba(255,240,240,.95)");
+    }
+    var count = Math.round(hugFrac * AIR.length);
+    var slots = airPositions(p.x, p.y, r, count, time);
+    labSlots = slots;
+    for (var i = 0; i < slots.length; i++) {
+      if (labPopped) break;
+      if (isPresent(i, count)) drawAirFriend(slots[i].x, slots[i].y, slots[i].r * 1.1, time, slots[i].ph, 1, slots[i].ang + Math.PI);
+      else drawEmptySlot(slots[i].x, slots[i].y, slots[i].r * 1.05, time);
+    }
+    var tagText = labPopped ? null : (hugs === HUGS_MAX ? "🤗 空气紧紧抱" : (hugs >= 4 ? "抱抱有点松～" : (hugs >= 2 ? "伸懒腰！气球变大啦！" : "快撑不住啦！")));
+    updateTag(tagText, p.x, p.y - r - R0 * 0.55);
+  }
+
+  var tag = $("tag");
+  function updateTag(text, x, y) {
+    if (!text) { tag.classList.remove("on"); return; }
+    if (tag.textContent !== text) tag.textContent = text;
+    tag.style.left = clamp(x, 60, W - 60) + "px";
+    tag.style.top = Math.max(18, y) + "px";
+    tag.classList.add("on");
+  }
+
+  /* =====================================================================
+     Game logic: fly
+     ===================================================================== */
+  var prevAirCount = AIR.length;
+  function setAltTarget(a, silent) {
+    if (flyPopped) return;
+    altTarget = clamp(a, 0, 1);
+  }
+  function announceZone(z, goingDown) {
+    flyZone = z;
+    updateStops();
+    if (z === 3 && altTarget >= 0.999) return; // pop voice will follow
+    if (goingDown && z === 0) sayLine("down");
+    else { setBubble(ZONE_LINE[z], ZONE_BUBBLE[z]); Sound.say(ZONE_LINE[z]); }
+  }
+  function updateStops() {
+    var z = zoneOf(alt);
+    var btns = document.querySelectorAll(".stop");
+    for (var i = 0; i < btns.length; i++) {
+      var a = parseFloat(btns[i].getAttribute("data-alt"));
+      btns[i].classList.toggle("on", zoneOf(a) === z);
+    }
+  }
+  function stepUp() {
+    if (flyPopped) { return; }
+    Sound.sfx.whoosh(true);
+    var next = 1;
+    for (var i = 0; i < STOPS.length; i++) if (STOPS[i] > altTarget + 0.05) { next = STOPS[i]; break; }
+    altTarget = next;
+  }
+  function stepDown() {
+    if (flyPopped) { replayFly(true); return; }
+    Sound.sfx.whoosh(false);
+    var prev = 0;
+    for (var i = STOPS.length - 1; i >= 0; i--) if (STOPS[i] < altTarget - 0.05) { prev = STOPS[i]; break; }
+    altTarget = prev;
+  }
+  function popFly() {
+    if (flyPopped) return;
+    flyPopped = true; flyPopT = time;
+    burst(balloon.x, balloon.y, balloon.r);
+    Sound.sfx.pop();
+    showPopCard("fly");
+    setTimeout(function () { if (flyPopped && mode === "fly") sayLine("pop"); }, 650);
+    setBubble("pop", "砰！炸开啦！🎉 飞得越高，外面的空气抱抱越松，气球被撑得越大！");
+  }
+  function replayFly(keepGoingDown) {
+    flyPopped = false;
+    $("pop-card").classList.remove("on");
+    parts = [];
+    altTarget = 0;
+    if (!keepGoingDown) { alt = 0; }
+    flyZone = 0; updateStops();
+    Sound.sfx.sparkle();
+    sayLine("mode_fly", "再飞一次！点「往上飞！」或者用小手指把红气球往上拖！");
+  }
+  function showPopCard(which) {
+    var card = $("pop-card");
+    if (which === "fly") {
+      $("pop-bang").textContent = "砰！炸开啦！🎉";
+      $("pop-text").textContent = "飞得越高，外面的空气抱抱越松。里面的小气点把气球撑得越来越大，红色外衣拉不动了，就砰地炸开啦！";
+      $("again-btn").textContent = "🔁 再飞一次！";
+    } else {
+      $("pop-bang").textContent = "砰！炸开啦！🎉";
+      $("pop-text").textContent = "空气抱抱全都松开了，小气点把红气球撑开啦！外面的空气抱抱，能让气球保持刚刚好～";
+      $("again-btn").textContent = "🤗 再抱一次！";
+    }
+    setTimeout(function () { card.classList.add("on"); }, 500);
+  }
+
+  function updateFly(dt) {
+    var prev = alt;
+    var speed = drag ? 9 : 1.6;
+    alt = lerp(alt, altTarget, Math.min(1, dt * speed));
+    if (Math.abs(alt - altTarget) < 0.002) alt = altTarget;
+    // air friends leaving as we climb
+    var cnt = presentCount(1 - alt);
+    if (!flyPopped && cnt !== prevAirCount && flySlots.length) {
+      if (cnt < prevAirCount) {
+        for (var i = 0; i < flySlots.length; i++) if (isPresent(i, prevAirCount) && !isPresent(i, cnt)) flyAway(flySlots[i].x, flySlots[i].y, flySlots[i].r);
+      }
+      prevAirCount = cnt;
+    }
+    if (!flyPopped && alt > prev + 0.0005 && Math.random() < dt * 1.2) Sound.sfx.squeak(alt);
+    if (wiggle > 0) wiggle = Math.max(0, wiggle - dt * 1.5);
+    // zone announcements when settled
+    if (!flyPopped && !drag && Math.abs(alt - altTarget) < 0.01) {
+      var z = zoneOf(alt);
+      if (z !== flyZone) announceZone(z, alt < prev + 0.0001 && z < flyZone);
+      if (altTarget >= 0.999 && alt > 0.985) popFly();
+    }
+    updateStopsLive();
+  }
+  var lastStopZone = -1;
+  function updateStopsLive() { var z = zoneOf(alt); if (z !== lastStopZone) { lastStopZone = z; updateStops(); } }
+
+  /* =====================================================================
+     Game logic: lab
+     ===================================================================== */
+  function updateMeter() {
+    var icons = document.querySelectorAll("#hug-meter i");
+    for (var i = 0; i < icons.length; i++) icons[i].classList.toggle("off", i >= hugs);
+  }
+  function labBubble() {
+    if (hugs === HUGS_MAX) return "🤗 空气小伙伴紧紧抱住红气球，气球小小的、紧紧的！";
+    if (hugs >= 4) return "抱抱有点松了，红气球变大了一点点～";
+    if (hugs >= 2) return "👐 抱抱变松啦！小气点伸懒腰，气球越来越大！";
+    return "😮 只剩一点点抱抱了，气球鼓鼓的，再松一下就砰啦！";
+  }
+  function setHugs(n, cause) {
+    if (labPopped) return;
+    n = clamp(n, 0, HUGS_MAX);
+    if (n === hugs) {
+      if (cause === "more" && hugs === HUGS_MAX) { Sound.sfx.boop(); sayLine("hug_all"); }
+      return;
+    }
+    var before = hugs;
+    var cntBefore = Math.round(before / HUGS_MAX * AIR.length);
+    hugs = n;
+    var cntAfter = Math.round(hugs / HUGS_MAX * AIR.length);
+    wiggle = 1;
+    updateMeter();
+    if (hugs === 0) { popLab(); return; }
+    if (hugs < before) {
+      for (var i = 0; i < labSlots.length; i++) if (isPresent(i, cntBefore) && !isPresent(i, cntAfter)) flyAway(labSlots[i].x, labSlots[i].y, labSlots[i].r);
+      Sound.sfx.whoosh(true); setTimeout(function () { Sound.sfx.squeak(1 - hugs / HUGS_MAX); }, 120);
+    } else {
+      for (var j = 0; j < labSlots.length; j++) if (!isPresent(j, cntBefore) && isPresent(j, cntAfter)) flyIn(labSlots[j].x, labSlots[j].y, labSlots[j].r);
+      Sound.sfx.boop(); setTimeout(function () { Sound.sfx.relax(); }, 100);
+    }
+    setBubble("", labBubble());
+    var now = performance.now();
+    if (now - lastLabVoice > 2600 || cause === "btn") {
+      lastLabVoice = now;
+      if (hugs > before) Sound.say(hugs === HUGS_MAX ? "hug_all" : "hug_more");
+      else Sound.say(hugs <= 2 ? "lab_big" : "hug_less");
+    }
+  }
+  var lastLabVoice = 0;
+  function popLab() {
+    labPopped = true; labPopT = time;
+    burst(balloon.x, balloon.y, balloon.r);
+    Sound.sfx.pop();
+    updateMeter();
+    showPopCard("lab");
+    setBubble("lab_pop", "砰！抱抱全都松开了，小气点把红气球撑开啦！");
+    setTimeout(function () { if (labPopped && mode === "lab") sayLine("lab_pop", "砰！抱抱全都松开了，小气点把红气球撑开啦！"); }, 650);
+  }
+  function resetLab(voice) {
+    labPopped = false; hugs = HUGS_MAX; labScaleAnim = 1;
+    $("pop-card").classList.remove("on");
+    parts = []; updateMeter();
+    Sound.sfx.sparkle();
+    if (voice !== false) sayLine("mode_lab", "空气小伙伴又回来紧紧抱住红气球啦！点「松开抱抱」试试～");
+  }
+
+  /* =====================================================================
+     Pointer: drag balloon (fly) / tap air friends (lab)
+     ===================================================================== */
+  function canvasPos(e) {
+    var r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function altFromY(y) {
+    var top = H * 0.24, bot = H * 0.70;
+    return clamp((bot - y) / (bot - top), 0, 1);
+  }
+  cv.addEventListener("pointerdown", function (e) {
+    if (!started) return;
+    var p = canvasPos(e);
+    if (mode === "fly") {
+      if (flyPopped) return;
+      drag = { id: e.pointerId, y0: p.y, alt0: altTarget, moved: false, off: altFromY(p.y) - altTarget };
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    } else {
+      // lab: tap an air friend to send it away, tap an empty slot to call one back
+      if (labPopped) return;
+      var count = Math.round(hugs / HUGS_MAX * AIR.length);
+      var best = -1, bd = 1e9, bestPresent = false;
+      for (var i = 0; i < labSlots.length; i++) {
+        var s = labSlots[i];
+        var d = Math.hypot(p.x - s.x, p.y - s.y);
+        if (d < Math.max(26, s.r * 1.9) && d < bd) { bd = d; best = i; bestPresent = isPresent(i, count); }
+      }
+      if (best >= 0) {
+        if (bestPresent) setHugs(hugs - 1, "tap"); else setHugs(hugs + 1, "tap");
+      } else if (Math.hypot(p.x - balloon.x, p.y - balloon.y) < balloon.r) {
+        wiggle = 1; Sound.sfx.squeak(1 - hugs / HUGS_MAX);
+      }
+    }
+    e.preventDefault();
+  });
+  cv.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id || mode !== "fly" || flyPopped) return;
+    var p = canvasPos(e);
+    if (Math.abs(p.y - drag.y0) > 6) drag.moved = true;
+    if (drag.moved) {
+      var top = H * 0.24, bot = H * 0.70;
+      altTarget = clamp(drag.alt0 - (p.y - drag.y0) / (bot - top), 0, 1);
+    }
+    e.preventDefault();
+  });
+  function endDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    var wasMoved = drag.moved;
+    drag = null;
+    if (mode !== "fly" || flyPopped) return;
+    if (!wasMoved) {
+      // a tap on the balloon: cheerful squish
+      wiggle = 1; Sound.sfx.boop();
+      return;
+    }
+    // snap to the nearest stop so the story beats are clear
+    var best = 0, bd = 9;
+    for (var i = 0; i < STOPS.length; i++) { var d = Math.abs(STOPS[i] - altTarget); if (d < bd) { bd = d; best = STOPS[i]; } }
+    if (altTarget > 0.9) best = 1;
+    altTarget = best;
+    Sound.sfx.whoosh(true);
+  }
+  cv.addEventListener("pointerup", endDrag);
+  cv.addEventListener("pointercancel", endDrag);
+
+  /* =====================================================================
+     UI wiring
+     ===================================================================== */
+  function setMode(m, voice) {
+    mode = m;
+    var tabs = document.querySelectorAll(".tab");
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("on", tabs[i].getAttribute("data-mode") === m);
+    $("ctl-fly").classList.toggle("on", m === "fly");
+    $("ctl-lab").classList.toggle("on", m === "lab");
+    $("mom-card").classList.toggle("on", m === "lab");
+    $("stops").classList.toggle("hide", m !== "fly");
+    $("pop-card").classList.remove("on");
+    parts = []; floaters = []; drag = null;
+    if (m === "fly") {
+      if (flyPopped) { flyPopped = false; alt = 0; altTarget = 0; flyZone = 0; }
+      if (voice !== false) sayLine("mode_fly", "放飞红气球！点「往上飞！」或者用小手指把红气球往上拖！");
+    } else {
+      if (labPopped) { labPopped = false; hugs = HUGS_MAX; }
+      updateMeter();
+      if (voice !== false) sayLine("mode_lab");
+    }
+    resize(); computeR0();
+  }
+  var tabBtns = document.querySelectorAll(".tab");
+  for (var ti = 0; ti < tabBtns.length; ti++) tabBtns[ti].addEventListener("click", function () { Sound.sfx.click(); setMode(this.getAttribute("data-mode")); });
+
+  $("btn-up").addEventListener("click", stepUp);
+  $("btn-down").addEventListener("click", stepDown);
+  var stopBtns = document.querySelectorAll(".stop");
+  for (var si2 = 0; si2 < stopBtns.length; si2++) stopBtns[si2].addEventListener("click", function () {
+    if (flyPopped) { flyPopped = false; $("pop-card").classList.remove("on"); parts = []; alt = 0; }
+    var a = parseFloat(this.getAttribute("data-alt"));
+    Sound.sfx.whoosh(a >= altTarget);
+    altTarget = a;
+  });
+  $("btn-hug").addEventListener("click", function () { if (labPopped) { resetLab(); return; } setHugs(hugs + 2, "btn"); });
+  $("btn-loose").addEventListener("click", function () { if (labPopped) { resetLab(); return; } setHugs(hugs - 2, "btn"); });
+  $("again-btn").addEventListener("click", function () { if (mode === "fly") replayFly(false); else resetLab(); });
+  $("bubble-say").addEventListener("click", function () { if (lastSay.name) Sound.say(lastSay.name); });
+  $("mom-say").addEventListener("click", function () { Sound.sfx.click(); sayLine("mom_tip"); });
+
+  $("tips-btn").addEventListener("click", function () { Sound.sfx.click(); $("tips-modal").classList.add("on"); });
+  $("tips-close").addEventListener("click", function () { Sound.sfx.click(); $("tips-modal").classList.remove("on"); });
+  $("tips-modal").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("on"); });
+
+  function startGame() {
+    if (started) return;
+    started = true;
+    Sound.unlock(true);
+    Sound.sfx.chime();
+    setTimeout(function () { sayLine("welcome"); }, 650);
+    $("splash").classList.add("hidden");
+    setTimeout(function () { $("splash").style.display = "none"; resize(); computeR0(); }, 550);
+    resize(); computeR0();
+  }
+  $("start-btn").addEventListener("click", startGame);
+  $("splash").addEventListener("click", startGame);
+
+  (function () {
+    var sp = $("splash");
+    for (var i = 0; i < 22; i++) {
+      var s = document.createElement("span");
+      s.className = "sp-star"; s.textContent = i % 3 === 0 ? "☁️" : (i % 3 === 1 ? "✦" : "·");
+      s.style.left = (hash(i + 11) * 100) + "%"; s.style.top = (hash(i + 77) * 100) + "%";
+      s.style.fontSize = (10 + hash(i + 5) * 18) + "px"; s.style.animationDelay = (hash(i) * 2) + "s";
+      sp.appendChild(s);
+    }
+  })();
+
+  /* =====================================================================
+     Main loop
+     ===================================================================== */
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    time += dt;
+    computeR0();
+    ctx.clearRect(0, 0, W, H);
+    if (mode === "fly") { updateFly(dt); drawFly(); }
+    else { if (wiggle > 0) wiggle = Math.max(0, wiggle - dt * 1.5); drawLab(); }
+    updateParts(dt);
+    requestAnimationFrame(frame);
+  }
+  resize(); computeR0(); updateMeter();
+  requestAnimationFrame(frame);
+  window.addEventListener("load", function () { Sound.preload(); });
+
+  // debug/testing hook
+  window.__balloon = {
+    get: function () { return { mode: mode, alt: alt, altTarget: altTarget, flyPopped: flyPopped, hugs: hugs, labPopped: labPopped, scale: balloon.scale, started: started }; },
+    balloon: function () { return { x: balloon.x, y: balloon.y, r: balloon.r }; },
+    labSlots: function () { var c = Math.round(hugs / HUGS_MAX * AIR.length); return labSlots.map(function (s) { return { x: s.x, y: s.y, present: isPresent(s.i, c) }; }); }
+  };
+})();
+</script>
+</body>
+</html>
