@@ -150,7 +150,7 @@ export const cards = [
   videoCard(8, "Tap Maisy to cuddle her panda and take a nap!", "lullaby"),
   videoCard(9, "Tap Maisy to brush her teeth shiny clean!", "brush"),
   videoCard(10, "Tap to wash hands with soap and bubbles!", "water"),
-  videoCard(11, "Tap to gently wipe her face with the towel!", "pop"),
+  videoCard(11, "Tap to wash her face squeaky clean!", "water"),
   videoCard(12, "Tap to take three happy sips of water!", "gulp"),
   videoCard(13, "Tap Maisy to paint a colorful picture!", "brush"),
   videoCard(14, "Tap Maisy to use the toilet and flush!", "flush"),
