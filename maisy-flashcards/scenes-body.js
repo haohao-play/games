@@ -1,4 +1,4 @@
-import { defineVideo } from "./scene.js?v=20261225turnaround";
+import { defineVideo } from "./scene.js?v=20261225standup";
 
 const meta = [
   ["nod-head", "Nod your head", "", "body", 17],
