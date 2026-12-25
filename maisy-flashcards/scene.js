@@ -14,9 +14,9 @@ import {
   yellow,
   ink,
 } from "./characters.js";
-import { fx, speak, unlock, stopMusic, isSoundEnabled } from "./audio.js?v=20261225recheck";
+import { fx, speak, unlock, stopMusic, isSoundEnabled } from "./audio.js?v=20261225brisk";
 export * from "./characters.js";
-const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225recheck");
+const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225brisk");
 export const art = (n, x, y, w, h) =>
   `<image href="./art/${String(n).padStart(2, "0")}.webp?v=${ASSET_V}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 export const actor = (name, x, y, s = 1, o = {}) =>
@@ -317,6 +317,36 @@ export function collect(s, k, sound, goal) {
   return { sound, done: s.n === goal };
 }
 
+const DEFAULT_VIDEO_SPEED = 1.4;
+const VIDEO_SPEED_OVERRIDES = {
+  2: 1.5,
+  3: 1.5,
+  4: 1.5,
+  14: 1.5,
+  17: 1.5,
+  18: 1.5,
+  21: 1.5,
+  22: 1.15,
+  29: 1.5,
+  33: 1.2,
+  34: 1.2,
+  35: 1.2,
+  36: 1.2,
+  37: 1.45,
+  38: 1.5,
+  44: 1.5,
+  45: 1.5,
+  46: 1.2,
+  48: 1.5,
+  54: 1.35,
+  55: 1.35,
+  56: 1.35,
+  57: 1.35,
+  58: 1.35,
+  71: 1.5,
+  72: 1.5,
+};
+
 export function defineVideo(metaItem, prompt, startSound = "pop", opts = {}) {
   const [id, en, zh, category, num] = metaItem;
   const pad = String(num).padStart(2, "0");
@@ -341,6 +371,17 @@ export function defineVideo(metaItem, prompt, startSound = "pop", opts = {}) {
       let playing = false;
       let won = false;
       let downY = 0;
+      const targetRate = opts.playbackRate || VIDEO_SPEED_OVERRIDES[num] || DEFAULT_VIDEO_SPEED;
+      const applyPlaybackRate = () => {
+        try {
+          vid.defaultPlaybackRate = targetRate;
+          vid.playbackRate = targetRate;
+          if ("preservesPitch" in vid) vid.preservesPitch = true;
+          if ("webkitPreservesPitch" in vid) vid.webkitPreservesPitch = true;
+          if ("mozPreservesPitch" in vid) vid.mozPreservesPitch = true;
+        } catch {}
+      };
+      applyPlaybackRate();
 
       const burstStars = () => {
         sparkles.innerHTML = "";
@@ -374,6 +415,7 @@ export function defineVideo(metaItem, prompt, startSound = "pop", opts = {}) {
         try {
           vid.currentTime = 0;
         } catch {}
+        applyPlaybackRate();
         const p = vid.play();
         if (p && typeof p.catch === "function") {
           p.catch(() => {
@@ -408,6 +450,9 @@ export function defineVideo(metaItem, prompt, startSound = "pop", opts = {}) {
         }
       };
 
+      vid.addEventListener("loadedmetadata", applyPlaybackRate);
+      vid.addEventListener("play", applyPlaybackRate);
+      vid.addEventListener("playing", applyPlaybackRate);
       vid.addEventListener("ended", onEnded);
 
       const onPointerDown = (e) => {
@@ -432,6 +477,9 @@ export function defineVideo(metaItem, prompt, startSound = "pop", opts = {}) {
       return () => {
         stopMusic();
         el.classList.remove("is-video");
+        vid.removeEventListener("loadedmetadata", applyPlaybackRate);
+        vid.removeEventListener("play", applyPlaybackRate);
+        vid.removeEventListener("playing", applyPlaybackRate);
         vid.removeEventListener("ended", onEnded);
         stage.removeEventListener("pointerdown", onPointerDown);
         stage.removeEventListener("pointerup", onPointerUp);
