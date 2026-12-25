@@ -1,4 +1,4 @@
-import { defineVideo } from "./scene.js?v=20261225water";
+import { defineVideo } from "./scene.js?v=20261225actionsfx";
 
 const meta = [
   ["meow-cat", "Meow like a cat", "", "play", 33],
@@ -26,16 +26,16 @@ const specs = [
   ["Tap to hear the puppy woof, then Maisy woof back!", "woof", { hasAudio: true, fallbackSound: "woof" }],
   ["Tap to watch the kangaroo hop, then Maisy hop too!", "hop", { hasAudio: true, fallbackSound: "hop" }],
   ["Tap to watch Eddie stomp, then Maisy walk like an elephant!", "elephant", { hasAudio: true, fallbackSound: "elephant" }],
-  ["Tap to kick the football!", "kick"],
+  ["Tap to kick the football!", "play-football", { hasAudio: true, fallbackSound: "play-football" }],
   ["Tap to splash and play with water!", "water"],
-  ["Tap to ride the bike! Ring, ring!", "bell"],
+  ["Tap to ride the bike! Ring, ring!", "ride-bike", { hasAudio: true, fallbackSound: "ride-bike" }],
   ["Tap Charley to rub his hungry tummy!", "rumble", { hasAudio: true, fallbackSound: "rumble" }],
-  ["Tap the car to zoom forward! Vroom!", "engine"],
+  ["Tap the car to zoom forward! Vroom!", "drive-car", { hasAudio: true, fallbackSound: "drive-car" }],
   ["Tap to watch Maisy look for her hiding friend! Peek-a-boo!", "hideseek", { hasAudio: true, fallbackSound: "hideseek" }],
-  ["Tap to help Charley pick up the toys!", "click"],
+  ["Tap to help Charley pick up the toys!", "pick-up-toys", { hasAudio: true, fallbackSound: "pick-up-toys" }],
   ["Tap Maisy to strum the guitar!", "guitar", { hasAudio: true, fallbackSound: "guitar" }],
-  ["Tap Maisy to climb up the stairs!", "count"],
-  ["Tap to get on the big red bus!", "horn"],
+  ["Tap Maisy to climb up the stairs!", "go-upstairs", { hasAudio: true, fallbackSound: "go-upstairs" }],
+  ["Tap to get on the big red bus!", "get-on-bus", { hasAudio: true, fallbackSound: "get-on-bus" }],
 ];
 
 export const cards = meta.map((m, i) => defineVideo(m, specs[i][0], specs[i][1], specs[i][2]));

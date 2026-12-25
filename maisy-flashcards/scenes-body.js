@@ -1,4 +1,4 @@
-import { defineVideo } from "./scene.js?v=20261225water";
+import { defineVideo } from "./scene.js?v=20261225actionsfx";
 
 const meta = [
   ["nod-head", "Nod your head", "", "body", 17],
@@ -21,18 +21,18 @@ const videoCard = (i, prompt, startSound = "pop", opts = {}) =>
   defineVideo(meta[i], prompt, startSound, opts);
 
 export const cards = [
-  videoCard(0, "Tap Maisy to nod your head!", "ding"),
+  videoCard(0, "Tap Maisy to nod your head!", "nod-head", { hasAudio: true, fallbackSound: "nod-head" }),
   videoCard(1, "Tap to hear Maisy speak and watch Ostrich close and open his eyes!", "sleep", { hasAudio: true, fallbackSound: "sleep" }),
   videoCard(2, "Tap Koala to make a big happy smile!", "kiss", { hasAudio: true, fallbackSound: "kiss" }),
   videoCard(3, "Tap to hear Maisy speak and watch Charley open and close his mouth!", "boing", { hasAudio: true, fallbackSound: "boing" }),
-  videoCard(4, "Tap Tallulah to clap your hands!", "clap"),
-  videoCard(5, "Tap to help the friends hold hands!", "ding"),
-  videoCard(6, "Tap Tallulah to stomp your feet!", "step"),
-  videoCard(7, "Tap Charley to stretch your arms wide!", "zip"),
-  videoCard(8, "Tap Charley to turn all the way around!", "wind"),
-  videoCard(9, "Tap Koala to jump, jump, jump!", "boing"),
-  videoCard(10, "Tap Maisy to stand up tall!", "boing"),
-  videoCard(11, "Tap Maisy to sit down!", "step"),
-  videoCard(12, "Tap Cyril to wave your arms!", "wind"),
-  videoCard(13, "Tap Koala to turn your head!", "ding"),
+  videoCard(4, "Tap Tallulah to clap your hands!", "clap-hands", { hasAudio: true, fallbackSound: "clap-hands" }),
+  videoCard(5, "Tap to help the friends hold hands!", "hold-hands", { hasAudio: true, fallbackSound: "hold-hands" }),
+  videoCard(6, "Tap Tallulah to stomp your feet!", "stomp-feet", { hasAudio: true, fallbackSound: "stomp-feet" }),
+  videoCard(7, "Tap Charley to stretch your arms wide!", "stretch-arms", { hasAudio: true, fallbackSound: "stretch-arms" }),
+  videoCard(8, "Tap Charley to turn all the way around!", "turn-around", { hasAudio: true, fallbackSound: "turn-around" }),
+  videoCard(9, "Tap Koala to jump, jump, jump!", "jump-jump", { hasAudio: true, fallbackSound: "jump-jump" }),
+  videoCard(10, "Tap Maisy to stand up tall!", "stand-up", { hasAudio: true, fallbackSound: "stand-up" }),
+  videoCard(11, "Tap Maisy to sit down!", "sit-down", { hasAudio: true, fallbackSound: "sit-down" }),
+  videoCard(12, "Tap Cyril to wave your arms!", "wave-arms", { hasAudio: true, fallbackSound: "wave-arms" }),
+  videoCard(13, "Tap Koala to turn your head!", "turn-head", { hasAudio: true, fallbackSound: "turn-head" }),
 ];

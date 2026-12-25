@@ -1,4 +1,4 @@
-import { defineVideo } from "./scene.js?v=20261225water";
+import { defineVideo } from "./scene.js?v=20261225actionsfx";
 
 const meta = [
   ["fasten-seatbelt", "Fasten your seatbelt", "", "travel", 69],
@@ -16,10 +16,10 @@ const specs = [
   ["Tap to buy a train ticket at the station!", "click", "pop", "Ticket!", 1],
   ["Tap to wait for the bus!", "chirp", { hasAudio: true, fallbackSound: "chirp" }],
   ["Tap Maisy to walk through security and send her suitcase along the conveyor belt! Beep!", "security", { hasAudio: true, fallbackSound: "security" }],
-  ["Tap to rock the seesaw up and down!", "boing", "seesaw", "Up & down!", 1],
-  ["Tap to ride the rocking horse!", "boing", "seesaw", "Giddy up!", 1],
+  ["Tap to rock the seesaw up and down!", "play-seesaw", { hasAudio: true, fallbackSound: "play-seesaw" }],
+  ["Tap to ride the rocking horse!", "rocking-horse", { hasAudio: true, fallbackSound: "rocking-horse" }],
   ["Tap to slide down the red slide! Wheee!", "playslide", "climb", "Wheee!", 3],
-  ["Tap to fly the kite high in the sky!", "wind", "wave", "Whoosh!", 1],
+  ["Tap to fly the kite high in the sky!", "fly-kite", { hasAudio: true, fallbackSound: "fly-kite" }],
 ];
 
 export const cards = meta.map((m, i) =>

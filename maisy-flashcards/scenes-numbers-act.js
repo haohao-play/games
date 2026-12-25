@@ -1,4 +1,4 @@
-import { defineVideo } from "./scene.js?v=20261225water";
+import { defineVideo } from "./scene.js?v=20261225actionsfx";
 
 const meta = [
   ["num-act-1", "Give 1 hug", "", "numbers_act", 49],
@@ -31,8 +31,8 @@ export const cards = meta.map((m, i) =>
     m,
     specs[i][0],
     specs[i][1],
-    m[0] === "num-act-6" || m[0] === "num-act-8"
-      ? { hasAudio: true, fallbackSound: m[0] }
-      : {},
+    m[0] === "num-act-5"
+      ? {}
+      : { hasAudio: true, fallbackSound: m[0] },
   ),
 );
