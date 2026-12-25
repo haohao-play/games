@@ -1,13 +1,13 @@
 (() => {
-  const ASSET_V = "20261225smooth";
+  const ASSET_V = "20261225en";
   const chapters = [
-    { title: "第1章 · 搬树和烤饼干", video: "videos/ch1_tree_bake.mp4?v=" + ASSET_V, poster: "images/scene_tree_pot.jpg?v=" + ASSET_V, images: ["images/scene_tree_pot.jpg", "images/scene_bare.jpg", "images/scene_bake.jpg", "images/scene_biscuits.jpg"] },
-    { title: "第2章 · 少了一块饼干", video: "videos/ch2_biscuit_missing.mp4?v=" + ASSET_V, poster: "images/scene_missing.jpg?v=" + ASSET_V, images: ["images/scene_missing.jpg", "images/scene_canes.jpg"] },
-    { title: "第3章 · 光秃秃的圣诞树", video: "videos/ch3_bare_tree.mp4?v=" + ASSET_V, poster: "images/scene_canes.jpg?v=" + ASSET_V, images: ["images/scene_canes.jpg", "images/scene_bells.jpg", "images/scene_bare.jpg"] },
-    { title: "第4章 · 照顾肚子疼的皮普", video: "videos/ch4_sick_pip.mp4?v=" + ASSET_V, poster: "images/scene_sofa.jpg?v=" + ASSET_V, images: ["images/scene_sofa.jpg"] },
-    { title: "第5章 · 雪地里的好主意", video: "videos/ch5_snow_idea.mp4?v=" + ASSET_V, poster: "images/scene_snow.jpg?v=" + ASSET_V, images: ["images/scene_snow.jpg", "images/scene_idea.jpg"] },
-    { title: "第6章 · 彩色纸装饰", video: "videos/ch6_paper_craft.mp4?v=" + ASSET_V, poster: "images/scene_craft.jpg?v=" + ASSET_V, images: ["images/scene_craft.jpg", "images/scene_decorated.jpg"] },
-    { title: "第7章 · 圣诞节拆礼物", video: "videos/ch7_presents.mp4?v=" + ASSET_V, poster: "images/scene_gifts.jpg?v=" + ASSET_V, images: ["images/scene_gifts.jpg", "images/scene_play.jpg", "images/scene_finale.jpg"] },
+    { title: "Chapter 1 · The Tree & Biscuits", video: "videos/ch1_tree_bake.mp4?v=" + ASSET_V, poster: "images/scene_tree_pot.jpg?v=" + ASSET_V, images: ["images/scene_tree_pot.jpg", "images/scene_bare.jpg", "images/scene_bake.jpg", "images/scene_biscuits.jpg"] },
+    { title: "Chapter 2 · The Missing Biscuit", video: "videos/ch2_biscuit_missing.mp4?v=" + ASSET_V, poster: "images/scene_missing.jpg?v=" + ASSET_V, images: ["images/scene_missing.jpg", "images/scene_canes.jpg"] },
+    { title: "Chapter 3 · The Bare Tree", video: "videos/ch3_bare_tree.mp4?v=" + ASSET_V, poster: "images/scene_canes.jpg?v=" + ASSET_V, images: ["images/scene_canes.jpg", "images/scene_bells.jpg", "images/scene_bare.jpg"] },
+    { title: "Chapter 4 · Looking After Pip", video: "videos/ch4_sick_pip.mp4?v=" + ASSET_V, poster: "images/scene_sofa.jpg?v=" + ASSET_V, images: ["images/scene_sofa.jpg"] },
+    { title: "Chapter 5 · A Snowy Idea", video: "videos/ch5_snow_idea.mp4?v=" + ASSET_V, poster: "images/scene_snow.jpg?v=" + ASSET_V, images: ["images/scene_snow.jpg", "images/scene_idea.jpg"] },
+    { title: "Chapter 6 · Paper Decorations", video: "videos/ch6_paper_craft.mp4?v=" + ASSET_V, poster: "images/scene_craft.jpg?v=" + ASSET_V, images: ["images/scene_craft.jpg", "images/scene_decorated.jpg"] },
+    { title: "Chapter 7 · Christmas Presents", video: "videos/ch7_presents.mp4?v=" + ASSET_V, poster: "images/scene_gifts.jpg?v=" + ASSET_V, images: ["images/scene_gifts.jpg", "images/scene_play.jpg", "images/scene_finale.jpg"] },
   ];
 
   const $ = (id) => document.getElementById(id);
@@ -27,17 +27,17 @@
   const imageWarm = {};
   const buffering = $("buffering");
 
+  const voicePlayer = new Audio();
+  voicePlayer.preload = "auto";
+  let lastVoiceKey = null;
+  let lastVoiceText = "";
+
   function setBar(ratio) {
     const r = Math.max(0, Math.min(1, ratio || 0));
     bar.style.transform = "scaleX(" + r + ")";
   }
-
-  function showBuffering() {
-    if (buffering) buffering.classList.add("show");
-  }
-  function hideBuffering() {
-    if (buffering) buffering.classList.remove("show");
-  }
+  function showBuffering() { if (buffering) buffering.classList.add("show"); }
+  function hideBuffering() { if (buffering) buffering.classList.remove("show"); }
 
   function warmImages(i) {
     if (i < 0 || i >= chapters.length) return;
@@ -78,9 +78,7 @@
     const job = prefetchJobs[i];
     if (!job) return;
     job.aborted = true;
-    if (job.ctrl) {
-      try { job.ctrl.abort(); } catch (e) {}
-    }
+    if (job.ctrl) { try { job.ctrl.abort(); } catch (_) {} }
     delete prefetchJobs[i];
   }
 
@@ -91,12 +89,39 @@
     warmImages(n);
   }
 
-
   function unlockAudio() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     if (!audioCtx) audioCtx = new AC();
     if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function stopVoice() {
+    try { voicePlayer.pause(); voicePlayer.currentTime = 0; } catch (_) {}
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+  }
+
+  function speakFallback(text) {
+    if (!window.speechSynthesis || !text) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-GB";
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  function say(key, fallbackText) {
+    lastVoiceKey = key;
+    lastVoiceText = fallbackText || "";
+    stopVoice();
+    if (!key) return;
+    voicePlayer.src = "audio/" + key + ".mp3?v=" + ASSET_V;
+    const p = voicePlayer.play();
+    if (p && p.catch) p.catch(() => speakFallback(fallbackText));
   }
 
   function tone(freq, dur, type, gain, when) {
@@ -172,6 +197,7 @@
     chapter = i;
     phase = "cinema";
     endedOnce = false;
+    stopVoice();
     stopVideo();
     show(cinema);
     $("cinemaTitle").textContent = "🎬 " + chapters[i].title;
@@ -181,7 +207,6 @@
     if (blobCache[i]) {
       clip.src = blobCache[i];
     } else {
-      // Stream this chapter directly and stop any background download of the same file.
       cancelPrefetch(i);
       clip.src = chapters[i].video;
     }
@@ -204,7 +229,17 @@
     prefetchNext(chapter);
   }
 
-  clip.addEventListener("play", () => { overlay.classList.remove("show"); prefetchNext(chapter); });
+  promptEl.style.cursor = "pointer";
+  promptEl.addEventListener("click", () => {
+    unlockAudio();
+    if (lastVoiceKey) say(lastVoiceKey, lastVoiceText);
+  });
+
+  clip.addEventListener("play", () => {
+    stopVoice();
+    overlay.classList.remove("show");
+    prefetchNext(chapter);
+  });
   clip.addEventListener("pause", () => {
     hideBuffering();
     if (phase === "cinema" && !clip.ended) overlay.classList.add("show");
@@ -260,7 +295,10 @@
   });
 
   function setScene(src) { scene.src = src + (src.indexOf("?") >= 0 ? "" : "?v=" + ASSET_V); }
-  function setPrompt(t) { promptEl.textContent = t; }
+  function setPrompt(t, voiceKey) {
+    promptEl.textContent = "🔊 " + t;
+    if (voiceKey) say(voiceKey, t);
+  }
   function clearActions() { actions.innerHTML = ""; nextRow.innerHTML = ""; countEl.textContent = ""; fx.innerHTML = ""; }
 
   function button(label, onClick, cls) {
@@ -286,6 +324,7 @@
   function goNextChapter() {
     if (chapter < chapters.length - 1) openChapter(chapter + 1);
     else {
+      stopVoice();
       phase = "cover";
       show(cover);
       renderDots();
@@ -329,19 +368,19 @@
     let placed = false;
     let hung = 0;
     setScene("images/scene_tree_pot.jpg");
-    setPrompt("点一点圣诞树，把它放进红花盆里！");
-    const treeBtn = button("🎄 放进红花盆", () => {
+    setPrompt("Tap the Christmas tree to put it in the red pot!", "ch1_pot");
+    const treeBtn = button("🎄 Put in Red Pot", () => {
       if (placed) return;
       placed = true;
       sfx.pop();
       setScene("images/scene_bare.jpg");
-      setPrompt("圣诞树放好啦！再去看看刚烤好的饼干。");
+      setPrompt("Great job! Now let's look at the freshly baked biscuits.", "ch1_pot_done");
       treeBtn.classList.add("done");
       setTimeout(() => {
         clearActions();
         setScene("images/scene_bake.jpg");
-        setPrompt("点一点刚烤好的饼干，挂到圣诞树上！");
-        const names = ["姜饼人", "星星", "爱心", "圣诞树", "小花"];
+        setPrompt("Tap each biscuit to hang it on the Christmas tree!", "ch1_bake");
+        const names = ["Gingerbread", "Star", "Heart", "Tree", "Flower"];
         const icons = ["🍪", "⭐", "❤️", "🎄", "🌸"];
         names.forEach((name, idx) => {
           button(icons[idx] + " " + name, (b) => {
@@ -353,12 +392,12 @@
             sparkleAt();
             if (hung === 5) {
               setScene("images/scene_biscuits.jpg");
-              setPrompt("1、2、3、4、5！五块饼干都挂好啦！");
-              nextButton("下一章 ➜", goNextChapter);
+              setPrompt("1, 2, 3, 4, 5! All five biscuits are on the tree!", "ch1_done");
+              nextButton("Next Chapter ➜", goNextChapter);
             }
           });
         });
-      }, 700);
+      }, 1200);
     });
   }
 
@@ -366,24 +405,24 @@
     let counted = 0;
     let canes = 0;
     setScene("images/scene_missing.jpg");
-    setPrompt("和波西一起数一数，树上还剩几块饼干？");
+    setPrompt("Count with Posy! How many biscuits are left on the tree?", "ch2_count");
     for (let i = 1; i <= 4; i++) {
-      button("🍪 第" + i + "块", (b) => {
+      button("🍪 Biscuit " + i, (b) => {
         if (b.classList.contains("done")) return;
         b.classList.add("done");
         counted += 1;
         sfx.chime(counted);
         countEl.textContent = Array.from({ length: counted }, (_, k) => k + 1).join(" ");
         if (counted === 4) {
-          setPrompt("原本有5块，现在只有4块啦！再挂上拐杖糖吧。");
-          setTimeout(hangCanes, 600);
+          setPrompt("There were five, and now there are only four! Let's hang the candy canes.", "ch2_four");
+          setTimeout(hangCanes, 800);
         }
       });
     }
     function hangCanes() {
       actions.innerHTML = "";
       for (let i = 1; i <= 4; i++) {
-        button("🍬 拐杖糖 " + i, (b) => {
+        button("🍬 Candy Cane " + i, (b) => {
           if (b.classList.contains("done")) return;
           b.classList.add("done");
           canes += 1;
@@ -392,8 +431,8 @@
           countEl.textContent = "🍬 ".repeat(canes).trim();
           if (canes === 4) {
             setScene("images/scene_canes.jpg");
-            setPrompt("四根红白拐杖糖挂好啦！");
-            nextButton("下一章 ➜", goNextChapter);
+            setPrompt("Four red-and-white candy canes! They look so pretty!", "ch2_done");
+            nextButton("Next Chapter ➜", goNextChapter);
           }
         });
       }
@@ -404,39 +443,41 @@
     let bells = 0;
     let munched = 0;
     setScene("images/scene_canes.jpg");
-    setPrompt("帮皮普把3个巧克力铃铛挂到树上！");
+    setPrompt("Help Pip hang three shiny chocolate bells on the tree!", "ch3_bells");
     for (let i = 1; i <= 3; i++) {
-      button("🔔 铃铛 " + i, (b) => {
+      button("🔔 Bell " + i, (b) => {
         if (b.classList.contains("done")) return;
         b.classList.add("done");
         bells += 1;
         sfx.chime(bells + 2);
         if (bells === 3) {
           setScene("images/scene_bells.jpg");
-          setPrompt("铃铛挂好啦！波西去拿星星了……点一点皮普，看看他偷偷做了什么。");
-          setTimeout(munch, 500);
+          setPrompt("Posy went to get the star. Tap Pip to see what he does!", "ch3_munch_intro");
+          setTimeout(munch, 700);
         }
       });
     }
     function munch() {
       actions.innerHTML = "";
-      const b = button("😋 皮普偷偷吃一口", () => {
+      const b = button("😋 Pip Takes a Bite", () => {
         if (munched >= 6) return;
         munched += 1;
         sfx.crunch();
         scene.classList.remove("shake");
         void scene.offsetWidth;
         scene.classList.add("shake");
-        countEl.textContent = "咔嚓！".repeat(Math.min(munched, 3));
+        countEl.textContent = "Crunch! ".repeat(Math.min(munched, 3)).trim();
         if (munched >= 3) setScene("images/scene_bare.jpg");
-        if (munched >= 6) {
+        if (munched === 1) {
+          setPrompt("Munch, munch, munch! Oh no, the decorations are disappearing!", "ch3_munch");
+        } else if (munched >= 6) {
           b.classList.add("done");
           setScene("images/scene_bare.jpg");
-          setPrompt("哎呀！装饰品全都不见了！");
+          setPrompt("Oh dear! All the decorations are gone!", "ch3_done");
           sfx.pop();
-          nextButton("下一章 ➜", goNextChapter);
+          nextButton("Next Chapter ➜", goNextChapter);
         } else {
-          setPrompt("咔嚓咔嚓……树上的装饰越来越少了！");
+          promptEl.textContent = "🔊 Munch, munch... fewer decorations left!";
         }
       });
     }
@@ -445,29 +486,31 @@
   function play4() {
     const done = { rub: false, water: false, hug: false };
     setScene("images/scene_sofa.jpg");
-    setPrompt("皮普躺在沙发上，肚子不舒服。好好来照顾他吧！");
+    setPrompt("Poor Pip has a sore tummy on the sofa. Let's look after him!", "ch4_intro");
     const checks = () => {
       if (done.rub && done.water && done.hug) {
-        setPrompt("皮普觉得舒服多了。波西说：我知道。");
-        nextButton("下一章 ➜", goNextChapter);
+        setTimeout(() => {
+          setPrompt("Pip feels much better now. Posy says: \"I know.\"", "ch4_done");
+          nextButton("Next Chapter ➜", goNextChapter);
+        }, 900);
       }
     };
-    button("🤲 揉揉肚子", (b) => {
+    button("🤲 Rub Tummy", (b) => {
       if (done.rub) return;
       done.rub = true; b.classList.add("done"); sfx.pop();
-      setPrompt("轻轻揉揉，皮普的肚子舒服一点了。");
+      setPrompt("Gentle tummy rub! Pip feels a little better.", "ch4_rub");
       checks();
     });
-    button("🥛 喝杯温水", (b) => {
+    button("🥛 Warm Water", (b) => {
       if (done.water) return;
       done.water = true; b.classList.add("done"); sfx.gulp();
-      setPrompt("咕嘟咕嘟，皮普喝了一杯温水。");
+      setPrompt("Gulp, gulp! Pip drinks a nice warm cup of water.", "ch4_water");
       checks();
     });
-    button("🤗 波西抱抱", (b) => {
+    button("🤗 Big Hug", (b) => {
       if (done.hug) return;
       done.hug = true; b.classList.add("done"); sfx.chime(3);
-      setPrompt("波西给了皮普一个暖暖的抱抱。");
+      setPrompt("Posy gives Pip a big warm hug!", "ch4_hug");
       checks();
     });
   }
@@ -475,9 +518,9 @@
   function play5() {
     let flakes = 0;
     setScene("images/scene_snow.jpg");
-    setPrompt("点一点亮晶晶的雪花，和皮普、波西一起呼吸新鲜空气！");
+    setPrompt("Tap the sparkly snowflakes to play in the fresh snowy air!", "ch5_snow");
     for (let i = 1; i <= 5; i++) {
-      button("❄️ 雪花 " + i, (b) => {
+      button("❄️ Snowflake " + i, (b) => {
         if (b.classList.contains("done")) return;
         b.classList.add("done");
         flakes += 1;
@@ -485,18 +528,18 @@
         sparkleAt();
         countEl.textContent = "❄️".repeat(flakes);
         if (flakes === 5) {
-          setPrompt("皮普好多了，笑起来啦！");
+          setPrompt("Pip feels all better and starts to smile!", "ch5_better");
           setTimeout(() => {
             actions.innerHTML = "";
             setScene("images/scene_idea.jpg");
-            setPrompt("回到屋里，看看光秃秃的树。点一点好主意！");
-            button("💡 我们用彩色纸做装饰品吧！", (b) => {
+            setPrompt("Look at the bare tree. Tap the bright idea!", "ch5_idea");
+            button("💡 Let's make paper decorations!", (b) => {
               b.classList.add("done");
               sfx.chime(4);
-              setPrompt("这个主意太棒了！");
-              nextButton("下一章 ➜", goNextChapter);
+              setPrompt("What a brilliant idea!", "ch5_done");
+              nextButton("Next Chapter ➜", goNextChapter);
             });
-          }, 700);
+          }, 1200);
         }
       });
     }
@@ -504,14 +547,14 @@
 
   function play6() {
     const items = [
-      ["✂️ 彩色纸链", "images/scene_craft.jpg"],
-      ["⭐ 纸星星", "images/scene_craft.jpg"],
-      ["❤️ 纸爱心", "images/scene_craft.jpg"],
-      ["🌟 大星星", "images/scene_decorated.jpg"],
+      ["✂️ Paper Chain", "images/scene_craft.jpg"],
+      ["⭐ Paper Star", "images/scene_craft.jpg"],
+      ["❤️ Paper Heart", "images/scene_craft.jpg"],
+      ["🌟 Big Star", "images/scene_decorated.jpg"],
     ];
     let made = 0;
     setScene("images/scene_craft.jpg");
-    setPrompt("点一点剪刀和彩纸，做好装饰挂到树上！");
+    setPrompt("Tap the paper crafts to make decorations for the tree!", "ch6_craft");
     items.forEach(([label]) => {
       button(label, (b) => {
         if (b.classList.contains("done")) return;
@@ -521,15 +564,15 @@
         sparkleAt();
         if (made === 4) {
           setScene("images/scene_decorated.jpg");
-          setPrompt("纸装饰都挂好啦！再点亮暖暖的小灯。");
+          setPrompt("All the paper decorations are up! Now turn on the cosy lights.", "ch6_lights");
           actions.innerHTML = "";
-          button("💡 点亮小彩灯", (lb) => {
+          button("💡 Turn On Lights", (lb) => {
             lb.classList.add("done");
             sfx.sparkle();
             sparkleAt();
             setScene("images/scene_decorated.jpg");
-            setPrompt("圣诞树亮起来了，真漂亮！");
-            nextButton("下一章 ➜", goNextChapter);
+            setPrompt("The Christmas tree is glowing! It looks wonderful!", "ch6_done");
+            nextButton("Next Chapter ➜", goNextChapter);
           });
         }
       });
@@ -540,40 +583,40 @@
     let opened = 0;
     let brushes = 0;
     setScene("images/scene_gifts.jpg");
-    setPrompt("圣诞节早上，一起拆礼物吧！");
-    button("🎁 波西的小礼物", (b) => {
+    setPrompt("It's Christmas morning! Let's open the presents!", "ch7_intro");
+    button("🎁 Posy's Present", (b) => {
       if (b.dataset.open) return;
       b.dataset.open = "1";
       b.classList.add("done");
       opened += 1;
       sfx.pop();
-      setPrompt("波西得到了黄色波点剪刀！✂️");
+      setPrompt("Posy got yellow spotty scissors! ✂️", "ch7_posy");
       check();
     });
-    button("🎁 皮普的小礼物", (b) => {
+    button("🎁 Pip's Present", (b) => {
       if (b.dataset.open) return;
       b.dataset.open = "1";
       b.classList.add("done");
       opened += 1;
       sfx.pop();
       setScene("images/scene_play.jpg");
-      setPrompt("皮普得到了彩虹牙刷！点三下，帮他刷刷牙。");
+      setPrompt("Pip got a rainbow toothbrush! Tap 3 times to brush his teeth.", "ch7_pip");
       brushButton();
       check();
     });
-    button("🎁 大玩具", (b) => {
+    button("🎁 Big Toys", (b) => {
       if (b.dataset.open) return;
       b.dataset.open = "1";
       b.classList.add("done");
       opened += 1;
       sfx.pop();
-      setPrompt("还有蓝色小飞机、小青蛙和积木城堡！");
+      setPrompt("And a blue aeroplane, a little frog, and a block castle!", "ch7_toys");
       check();
     });
 
     function brushButton() {
       if ($("brushBtn")) return;
-      const b = button("🪥 刷刷牙", () => {
+      const b = button("🪥 Brush Teeth", () => {
         if (brushes >= 3) return;
         brushes += 1;
         sfx.sparkle();
@@ -581,7 +624,7 @@
         countEl.textContent = "✨".repeat(brushes);
         if (brushes >= 3) {
           b.classList.add("done");
-          setPrompt("牙齿刷得亮晶晶！");
+          setPrompt("Sparkly clean teeth! Well done!", "ch7_brush_done");
           check();
         }
       });
@@ -590,11 +633,13 @@
 
     function check() {
       if (opened === 3 && brushes >= 3) {
-        setScene("images/scene_finale.jpg");
-        setPrompt("圣诞快乐！波西和皮普！");
-        confetti();
-        sfx.jingle();
-        nextButton("🔄 再看一遍、再玩一次", () => openChapter(0));
+        setTimeout(() => {
+          setScene("images/scene_finale.jpg");
+          setPrompt("Merry Christmas, Pip and Posy!", "ch7_finale");
+          confetti();
+          sfx.jingle();
+          nextButton("🔄 Watch & Play Again", () => openChapter(0));
+        }, 900);
       }
     }
   }
