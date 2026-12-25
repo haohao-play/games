@@ -28,7 +28,7 @@ import {
   orange,
   ink,
   background,
-} from "./scene.js?v=20261225upstairs";
+} from "./scene.js?v=20261225wakeup";
 import { fx, unlock } from "./audio.js";
 const meta = [
   ["take-a-bath", "Take a bath", "", "daily", 1],
@@ -143,7 +143,7 @@ export const cards = [
   videoCard(1, "Tap Maisy to splash in the bubble bath!", "bubble"),
   videoCard(2, "Tap Maisy to put on her blue shorts and red shirt!", "zip"),
   videoCard(3, "Tap or swipe up to take off the red shirt!", "pop"),
-  videoCard(4, "Tap Maisy to stretch and wake up!", "bell"),
+  videoCard(4, "Tap Maisy to wake up, rub her eyes, and get out of bed!", "bell"),
   videoCard(5, "Tap Maisy to knock on the green door! Knock, knock, knock!", "knock3", { hasAudio: true, fallbackSound: "knock3" }),
   videoCard(6, "Tap to open the green door and welcome Charley!", "door"),
   videoCard(7, "Tap Eddie and Maisy to sing a happy song!", "music"),
