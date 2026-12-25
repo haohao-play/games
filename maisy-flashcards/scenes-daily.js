@@ -28,7 +28,7 @@ import {
   orange,
   ink,
   background,
-} from "./scene.js?v=20261225brisk";
+} from "./scene.js?v=20261225normal";
 const meta = [
   ["take-a-bath", "Take a bath", "", "daily", 1],
   ["put-on-clothes", "Put on your clothes", "", "daily", 2],
