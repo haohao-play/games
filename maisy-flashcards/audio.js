@@ -1,4 +1,4 @@
-const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225hungry");
+const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225guitar");
 let ctx,
   enabled = true,
   player = null,
@@ -355,6 +355,76 @@ function playSongMusic() {
   }
 }
 
+function playGuitarMusic() {
+  if (!enabled || !ctx) return;
+  stopMusic();
+  const token = ++musicToken;
+
+  const schedule = () => {
+    if (!enabled || !ctx || token !== musicToken) return;
+    const master = ctx.createGain();
+    const lpf = ctx.createBiquadFilter();
+    lpf.type = "lowpass";
+    lpf.frequency.value = 3200;
+    master.gain.value = 0.92;
+    lpf.connect(master).connect(ctx.destination);
+    musicGain = master;
+
+    const t0 = ctx.currentTime + 0.03;
+    const pluck = (freq, startS, durS, vol = 0.14) => {
+      const start = t0 + startS;
+      const o1 = ctx.createOscillator();
+      const g1 = ctx.createGain();
+      o1.type = "triangle";
+      o1.frequency.setValueAtTime(freq, start);
+      o1.frequency.exponentialRampToValueAtTime(freq * 0.997, start + durS);
+      g1.gain.setValueAtTime(0.0001, start);
+      g1.gain.linearRampToValueAtTime(vol, start + 0.008);
+      g1.gain.exponentialRampToValueAtTime(vol * 0.35, start + durS * 0.45);
+      g1.gain.exponentialRampToValueAtTime(0.0001, start + durS);
+      o1.connect(g1).connect(lpf);
+      o1.start(start);
+      o1.stop(start + durS + 0.03);
+
+      const o2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      o2.type = "sawtooth";
+      o2.frequency.setValueAtTime(freq * 2, start);
+      g2.gain.setValueAtTime(0.0001, start);
+      g2.gain.linearRampToValueAtTime(vol * 0.16, start + 0.005);
+      g2.gain.exponentialRampToValueAtTime(0.0001, start + Math.min(durS * 0.4, 0.18));
+      o2.connect(g2).connect(lpf);
+      o2.start(start);
+      o2.stop(start + durS + 0.03);
+    };
+
+    const strum = (freqs, startS, durS, vol = 0.085, spread = 0.02, up = false) => {
+      const list = up ? [...freqs].reverse() : freqs;
+      list.forEach((f, i) => pluck(f, startS + i * spread, durS, vol));
+    };
+
+    // G-major cheerful acoustic guitar progression + plucked melody (3.95s)
+    strum([196.0, 246.94, 293.66, 392.0], 0.0, 0.95, 0.085, 0.02);
+    pluck(246.94, 0.50, 0.48, 0.13);
+    pluck(293.66, 0.75, 0.48, 0.14);
+    pluck(392.0, 1.00, 0.60, 0.15);
+    strum([130.81, 164.81, 196.0, 261.63, 329.63], 1.32, 0.85, 0.08, 0.019);
+    strum([196.0, 261.63, 329.63], 1.72, 0.48, 0.075, 0.016, true);
+    pluck(329.63, 2.02, 0.45, 0.14);
+    pluck(293.66, 2.26, 0.45, 0.135);
+    pluck(246.94, 2.50, 0.45, 0.13);
+    pluck(220.0, 2.74, 0.48, 0.13);
+    strum([146.83, 220.0, 293.66, 369.99], 2.96, 0.62, 0.085, 0.018);
+    strum([196.0, 246.94, 293.66, 392.0], 3.32, 0.64, 0.095, 0.022);
+  };
+
+  if (ctx.state === "suspended") {
+    ctx.resume().then(schedule).catch(() => {});
+  } else {
+    schedule();
+  }
+}
+
 function synthAnimal(key) {
   const [a, b, c] = {
     meow: [360, 700, 310],
@@ -431,15 +501,7 @@ export function fx(key = "ding", n = 1) {
       ).forEach((f, i) => note(f, f, i * 0.13, 0.38));
       break;
     case "guitar":
-      [196, 247, 294, 392].forEach((f, i) =>
-        note(
-          f * (n % 3 === 1 ? 1 : n % 3 === 2 ? 1.33 : 1.5),
-          f * 0.996 * (n % 3 === 1 ? 1 : n % 3 === 2 ? 1.33 : 1.5),
-          i * 0.034,
-          0.65,
-          "triangle",
-        ),
-      );
+      playGuitarMusic();
       break;
     case "water":
     case "flush":
