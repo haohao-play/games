@@ -7,7 +7,7 @@ import {
   motion,
   repeat,
   burst,
-} from "./scene.js?v=20261225pickuptoys";
+} from "./scene.js?v=20261225stomp6";
 const meta = [
   ["count-1", "one", "", "numbers_count", 59],
   ["count-2", "two", "", "numbers_count", 60],

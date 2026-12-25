@@ -1,4 +1,4 @@
-const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225pickuptoys");
+const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225stomp6");
 let ctx,
   enabled = true,
   player = null,
@@ -578,12 +578,21 @@ export function fx(key = "ding", n = 1) {
         note(659, 784, 0.14, 0.22, "triangle", 0.12);
       });
       break;
+    case "num-act-6":
+      playSfxFile(`./audio/sfx-num-act-6.mp3?v=${ASSET_V}`, () => {
+        [0.208, 0.75, 1.292, 1.792, 2.375, 2.833].forEach((delay, idx) => {
+          const base = idx % 2 === 0 ? 70 : 76;
+          note(base, base * 0.85, delay, 0.09, "triangle", 0.34);
+          noise(0.055, 420, delay);
+          noise(0.03, 950, delay + 0.011);
+        });
+      });
+      break;
     case "num-act-1":
     case "num-act-2":
     case "num-act-3":
     case "num-act-4":
     case "num-act-5":
-    case "num-act-6":
     case "num-act-7":
     case "num-act-8":
     case "num-act-9":
