@@ -1,17 +1,17 @@
-import { cards as daily } from "./scenes-daily.js?v=20261225football";
-import { cards as body } from "./scenes-body.js?v=20261225football";
-import { cards as play } from "./scenes-play.js?v=20261225football";
-import { cards as actions } from "./scenes-numbers-act.js?v=20261225football";
-import { cards as count } from "./scenes-numbers-count.js?v=20261225football";
-import { cards as travel } from "./scenes-travel.js?v=20261225football";
+import { cards as daily } from "./scenes-daily.js?v=20261225drivecar";
+import { cards as body } from "./scenes-body.js?v=20261225drivecar";
+import { cards as play } from "./scenes-play.js?v=20261225drivecar";
+import { cards as actions } from "./scenes-numbers-act.js?v=20261225drivecar";
+import { cards as count } from "./scenes-numbers-count.js?v=20261225drivecar";
+import { cards as travel } from "./scenes-travel.js?v=20261225drivecar";
 import {
   unlock,
   speakCard,
   registerCards,
   soundEnabled,
   stopVoice,
-} from "./audio.js?v=20261225football";
-import { icon, logo, landscape } from "./illustrations.js?v=20261225football";
+} from "./audio.js?v=20261225drivecar";
+import { icon, logo, landscape } from "./illustrations.js?v=20261225drivecar";
 export const cards = [
   ...daily,
   ...body,
@@ -40,7 +40,7 @@ const palette = [
   "#fce2ce",
   "#e1e9f1",
 ];
-const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225football");
+const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225drivecar");
 const file = (n) => "./art/" + String(n).padStart(2, "0") + ".webp?v=" + ASSET_V;
 function read(k, d) {
   try {
