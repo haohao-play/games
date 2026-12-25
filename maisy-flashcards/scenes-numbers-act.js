@@ -31,6 +31,8 @@ export const cards = meta.map((m, i) =>
     m,
     specs[i][0],
     specs[i][1],
-    m[0] === "num-act-6" ? { hasAudio: true, fallbackSound: "num-act-6" } : {},
+    m[0] === "num-act-6" || m[0] === "num-act-8"
+      ? { hasAudio: true, fallbackSound: m[0] }
+      : {},
   ),
 );
