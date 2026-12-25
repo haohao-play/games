@@ -1,29 +1,55 @@
 <!doctype html>
-<!-- PIP_POSY_STORY_V2_20261225 -->
-<html lang="en">
+<!-- PIP_POSY_BILI_ANIM_V3_20261225 -->
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pip and Posy: The Christmas Tree</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>🎄</text></svg>" />
-  <link rel="stylesheet" href="./style.css?v=20261225story" />
+  <title>波西和皮普：圣诞树</title>
+  <link rel="icon" href="images/cover.jpg" />
+  <link rel="stylesheet" href="style.css?v=20261225anim" />
 </head>
 <body>
-  <div id="app">
-    <header class="topbar">
-      <a class="home-btn" href="../" aria-label="Back to games hub">🏠 好好的游戏</a>
-      <nav class="chapter-dots" id="chapterDots" aria-label="Story chapters"></nav>
-      <button class="voice-btn" id="replayVoiceBtn" type="button" aria-label="Replay voice">🔊 Say Again</button>
-    </header>
+  <header class="topbar">
+    <a class="home" href="../">🏠 好好的游戏</a>
+    <nav class="dots" id="dots" aria-label="章节"></nav>
+  </header>
 
-    <main class="stage" id="stage"></main>
+  <main id="app">
+    <section id="cover" class="screen cover">
+      <img class="cover-art" src="images/cover.jpg" alt="波西和皮普和装饰好的圣诞树" />
+      <h1>《波西和皮普：圣诞树》</h1>
+      <p class="sub">看动画，再一起玩故事</p>
+      <button id="startBtn" class="big primary" type="button">▶ 开始看动画玩故事</button>
+    </section>
 
-    <footer class="caption-bar">
-      <div class="caption-text" id="captionText">Pip and Posy: The Christmas Tree</div>
-      <button class="next-btn hidden" id="nextChapterBtn" type="button">Next Chapter →</button>
-    </footer>
-  </div>
+    <section id="cinema" class="screen hidden">
+      <div class="chapter-label" id="cinemaTitle"></div>
+      <div class="video-wrap">
+        <video id="clip" playsinline webkit-playsinline preload="metadata" poster="images/cover.jpg"></video>
+        <button id="playOverlay" class="play-overlay" type="button" aria-label="播放">▶</button>
+      </div>
+      <div class="progress"><div id="bar"></div></div>
+      <div class="row">
+        <button id="replayClip" class="big" type="button">🔁 重看</button>
+        <button id="toPlay" class="big go" type="button">🎮 轮到好好来帮忙！</button>
+      </div>
+    </section>
 
-  <script type="module" src="./game.js?v=20261225story"></script>
+    <section id="play" class="screen hidden">
+      <div class="play-head">
+        <div class="chapter-label" id="playTitle"></div>
+        <button id="rewatch" class="smallbtn" type="button">🎬 重看这段动画</button>
+      </div>
+      <p class="prompt" id="prompt"></p>
+      <div class="stage" id="stage">
+        <img id="scene" alt="故事画面" />
+        <div id="fx"></div>
+      </div>
+      <div class="count" id="count"></div>
+      <div class="actions" id="actions"></div>
+      <div class="row" id="nextRow"></div>
+    </section>
+  </main>
+  <script src="game.js?v=20261225anim"></script>
 </body>
 </html>
