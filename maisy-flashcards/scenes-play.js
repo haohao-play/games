@@ -1,4 +1,4 @@
-import { defineVideo } from "./scene.js?v=20261225turnhead";
+import { defineVideo } from "./scene.js?v=20261225hungry";
 
 const meta = [
   ["meow-cat", "Meow like a cat", "", "play", 33],
@@ -29,7 +29,7 @@ const specs = [
   ["Tap to kick the football!", "kick"],
   ["Tap to splash and play with water!", "water"],
   ["Tap to ride the bike! Ring, ring!", "bell"],
-  ["Tap Charley to rub his hungry tummy, then find yummy food!", "rumble", { hasAudio: true, fallbackSound: "rumble" }],
+  ["Tap Charley to rub his hungry tummy!", "rumble", { hasAudio: true, fallbackSound: "rumble" }],
   ["Tap the car to zoom forward! Vroom!", "engine"],
   ["Tap to watch Maisy look for her hiding friend! Peek-a-boo!", "hideseek", { hasAudio: true, fallbackSound: "hideseek" }],
   ["Tap to help Charley pick up the toys!", "click"],
