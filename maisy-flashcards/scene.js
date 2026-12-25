@@ -14,7 +14,7 @@ import {
   yellow,
   ink,
 } from "./characters.js";
-import { fx, speak, unlock, stopMusic, isSoundEnabled } from "./audio.js?v=20261225jump";
+import { fx, speak, unlock, stopMusic, isSoundEnabled } from "./audio.js?v=20261225nod";
 export * from "./characters.js";
 const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225ridebike");
 export const art = (n, x, y, w, h) =>
