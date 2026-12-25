@@ -13,7 +13,7 @@ import {
   white,
   ink,
 } from "./characters.js";
-import { art, repeat } from "./scene.js?v=20261225happyface";
+import { art, repeat } from "./scene.js?v=20261225holdhands";
 const svg = (body, view = "0 0 24 24") =>
   `<svg aria-hidden="true" viewBox="${view}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
 export function icon(key) {
