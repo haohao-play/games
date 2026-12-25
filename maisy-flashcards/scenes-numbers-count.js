@@ -7,7 +7,7 @@ import {
   motion,
   repeat,
   burst,
-} from "./scene.js?v=20261225steps5";
+} from "./scene.js?v=20261225slowen";
 const meta = [
   ["count-1", "one", "", "numbers_count", 59],
   ["count-2", "two", "", "numbers_count", 60],

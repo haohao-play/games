@@ -1,4 +1,4 @@
-const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225steps5");
+const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225slowen");
 let ctx,
   enabled = true,
   player = null,
@@ -103,7 +103,7 @@ function fallbackTTS(text, lang = "en-US") {
     globalThis.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
-    u.rate = 0.85;
+    u.rate = 0.75;
     u.pitch = 1.05;
     const voices = speechSynthesis.getVoices();
     u.voice =
@@ -140,12 +140,12 @@ export function speak(input, lang = "en-US") {
   const p = getPlayer();
 
   if (clip && p) {
-    const src = `./audio/${clip}.mp3`;
+    const src = `./audio/${clip}.mp3?v=${ASSET_V}`;
     p.onerror = () => {
       if (token === playToken) fallbackTTS(text, lang);
     };
     try {
-      if (!p.src || !p.src.endsWith(`/audio/${clip}.mp3`)) {
+      if (!p.src || !p.src.endsWith(`/audio/${clip}.mp3?v=${ASSET_V}`)) {
         p.src = src;
       }
       p.currentTime = 0;
