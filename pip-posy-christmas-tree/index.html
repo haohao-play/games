@@ -5,8 +5,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>波西和皮普：圣诞树</title>
-  <link rel="icon" href="images/cover.jpg" />
-  <link rel="stylesheet" href="style.css?v=20261225anim" />
+  <link rel="icon" href="images/cover.jpg?v=20261225smooth" />
+  <link rel="stylesheet" href="style.css?v=20261225smooth" />
 </head>
 <body>
   <header class="topbar">
@@ -16,7 +16,7 @@
 
   <main id="app">
     <section id="cover" class="screen cover">
-      <img class="cover-art" src="images/cover.jpg" alt="波西和皮普和装饰好的圣诞树" />
+      <img class="cover-art" src="images/cover.jpg?v=20261225smooth" alt="波西和皮普和装饰好的圣诞树" />
       <h1>《波西和皮普：圣诞树》</h1>
       <p class="sub">看动画，再一起玩故事</p>
       <button id="startBtn" class="big primary" type="button">▶ 开始看动画玩故事</button>
@@ -25,7 +25,8 @@
     <section id="cinema" class="screen hidden">
       <div class="chapter-label" id="cinemaTitle"></div>
       <div class="video-wrap">
-        <video id="clip" playsinline webkit-playsinline preload="metadata" poster="images/cover.jpg"></video>
+        <video id="clip" playsinline webkit-playsinline preload="auto" poster="images/cover.jpg?v=20261225smooth"></video>
+        <div id="buffering" class="buffering" aria-hidden="true"><span class="spinner"></span><span class="buffering-text">加载中…</span></div>
         <button id="playOverlay" class="play-overlay" type="button" aria-label="播放">▶</button>
       </div>
       <div class="progress"><div id="bar"></div></div>
@@ -50,6 +51,6 @@
       <div class="row" id="nextRow"></div>
     </section>
   </main>
-  <script src="game.js?v=20261225anim"></script>
+  <script src="game.js?v=20261225smooth"></script>
 </body>
 </html>

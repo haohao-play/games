@@ -1,12 +1,13 @@
 (() => {
+  const ASSET_V = "20261225smooth";
   const chapters = [
-    { title: "第1章 · 搬树和烤饼干", video: "videos/ch1_tree_bake.mp4" },
-    { title: "第2章 · 少了一块饼干", video: "videos/ch2_biscuit_missing.mp4" },
-    { title: "第3章 · 光秃秃的圣诞树", video: "videos/ch3_bare_tree.mp4" },
-    { title: "第4章 · 照顾肚子疼的皮普", video: "videos/ch4_sick_pip.mp4" },
-    { title: "第5章 · 雪地里的好主意", video: "videos/ch5_snow_idea.mp4" },
-    { title: "第6章 · 彩色纸装饰", video: "videos/ch6_paper_craft.mp4" },
-    { title: "第7章 · 圣诞节拆礼物", video: "videos/ch7_presents.mp4" },
+    { title: "第1章 · 搬树和烤饼干", video: "videos/ch1_tree_bake.mp4?v=" + ASSET_V, poster: "images/scene_tree_pot.jpg?v=" + ASSET_V, images: ["images/scene_tree_pot.jpg", "images/scene_bare.jpg", "images/scene_bake.jpg", "images/scene_biscuits.jpg"] },
+    { title: "第2章 · 少了一块饼干", video: "videos/ch2_biscuit_missing.mp4?v=" + ASSET_V, poster: "images/scene_missing.jpg?v=" + ASSET_V, images: ["images/scene_missing.jpg", "images/scene_canes.jpg"] },
+    { title: "第3章 · 光秃秃的圣诞树", video: "videos/ch3_bare_tree.mp4?v=" + ASSET_V, poster: "images/scene_canes.jpg?v=" + ASSET_V, images: ["images/scene_canes.jpg", "images/scene_bells.jpg", "images/scene_bare.jpg"] },
+    { title: "第4章 · 照顾肚子疼的皮普", video: "videos/ch4_sick_pip.mp4?v=" + ASSET_V, poster: "images/scene_sofa.jpg?v=" + ASSET_V, images: ["images/scene_sofa.jpg"] },
+    { title: "第5章 · 雪地里的好主意", video: "videos/ch5_snow_idea.mp4?v=" + ASSET_V, poster: "images/scene_snow.jpg?v=" + ASSET_V, images: ["images/scene_snow.jpg", "images/scene_idea.jpg"] },
+    { title: "第6章 · 彩色纸装饰", video: "videos/ch6_paper_craft.mp4?v=" + ASSET_V, poster: "images/scene_craft.jpg?v=" + ASSET_V, images: ["images/scene_craft.jpg", "images/scene_decorated.jpg"] },
+    { title: "第7章 · 圣诞节拆礼物", video: "videos/ch7_presents.mp4?v=" + ASSET_V, poster: "images/scene_gifts.jpg?v=" + ASSET_V, images: ["images/scene_gifts.jpg", "images/scene_play.jpg", "images/scene_finale.jpg"] },
   ];
 
   const $ = (id) => document.getElementById(id);
@@ -20,6 +21,76 @@
   let phase = "cover";
   let autoTimer = null;
   let endedOnce = false;
+
+  const blobCache = {};
+  const prefetchJobs = {};
+  const imageWarm = {};
+  const buffering = $("buffering");
+
+  function setBar(ratio) {
+    const r = Math.max(0, Math.min(1, ratio || 0));
+    bar.style.transform = "scaleX(" + r + ")";
+  }
+
+  function showBuffering() {
+    if (buffering) buffering.classList.add("show");
+  }
+  function hideBuffering() {
+    if (buffering) buffering.classList.remove("show");
+  }
+
+  function warmImages(i) {
+    if (i < 0 || i >= chapters.length) return;
+    (chapters[i].images || []).forEach((src) => {
+      const url = src + (src.indexOf("?") >= 0 ? "" : "?v=" + ASSET_V);
+      if (imageWarm[url]) return;
+      imageWarm[url] = true;
+      const im = new Image();
+      im.decoding = "async";
+      im.src = url;
+    });
+  }
+
+  function prefetchVideo(i) {
+    if (i < 0 || i >= chapters.length) return;
+    if (blobCache[i] || prefetchJobs[i]) return;
+    if (typeof fetch !== "function" || typeof URL === "undefined" || !URL.createObjectURL) return;
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const job = { ctrl: ctrl, aborted: false };
+    prefetchJobs[i] = job;
+    const opts = ctrl ? { signal: ctrl.signal } : {};
+    fetch(chapters[i].video, opts)
+      .then((res) => {
+        if (!res.ok) throw new Error("video fetch failed");
+        return res.blob();
+      })
+      .then((blob) => {
+        if (job.aborted) return;
+        blobCache[i] = URL.createObjectURL(blob);
+        delete prefetchJobs[i];
+      })
+      .catch(() => {
+        if (prefetchJobs[i] === job) delete prefetchJobs[i];
+      });
+  }
+
+  function cancelPrefetch(i) {
+    const job = prefetchJobs[i];
+    if (!job) return;
+    job.aborted = true;
+    if (job.ctrl) {
+      try { job.ctrl.abort(); } catch (e) {}
+    }
+    delete prefetchJobs[i];
+  }
+
+  function prefetchNext(i) {
+    const n = i + 1;
+    if (n >= chapters.length) return;
+    prefetchVideo(n);
+    warmImages(n);
+  }
+
 
   function unlockAudio() {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -105,40 +176,64 @@
     show(cinema);
     $("cinemaTitle").textContent = "🎬 " + chapters[i].title;
     $("toPlay").classList.remove("pulse");
-    bar.style.width = "0%";
-    clip.src = chapters[i].video;
+    setBar(0);
+    clip.poster = chapters[i].poster || chapters[i].images[0];
+    if (blobCache[i]) {
+      clip.src = blobCache[i];
+    } else {
+      // Stream this chapter directly and stop any background download of the same file.
+      cancelPrefetch(i);
+      clip.src = chapters[i].video;
+    }
     clip.load();
+    showBuffering();
     const p = clip.play();
     if (p && p.catch) p.catch(() => overlay.classList.add("show"));
     renderDots();
+    warmImages(i);
   }
 
   function enterPlay() {
     stopVideo();
+    hideBuffering();
     phase = "play";
     show(play);
     $("playTitle").textContent = "🎮 " + chapters[chapter].title;
     renderDots();
     startPlay(chapter);
+    prefetchNext(chapter);
   }
 
-  clip.addEventListener("play", () => overlay.classList.remove("show"));
+  clip.addEventListener("play", () => { overlay.classList.remove("show"); prefetchNext(chapter); });
   clip.addEventListener("pause", () => {
+    hideBuffering();
     if (phase === "cinema" && !clip.ended) overlay.classList.add("show");
   });
   clip.addEventListener("timeupdate", () => {
-    if (clip.duration) bar.style.width = (clip.currentTime / clip.duration) * 100 + "%";
+    if (clip.duration) setBar(clip.currentTime / clip.duration);
   });
   clip.addEventListener("ended", () => {
     endedOnce = true;
     overlay.classList.remove("show");
+    hideBuffering();
     $("toPlay").classList.add("pulse");
-    bar.style.width = "100%";
+    setBar(1);
     clearTimeout(autoTimer);
     autoTimer = setTimeout(() => {
       if (phase === "cinema" && endedOnce) enterPlay();
     }, 1500);
   });
+
+  ["loadstart", "waiting", "stalled"].forEach((ev) => {
+    clip.addEventListener(ev, () => {
+      if (phase === "cinema") showBuffering();
+    });
+  });
+  ["playing", "canplay", "ended", "error"].forEach((ev) => {
+    clip.addEventListener(ev, hideBuffering);
+  });
+  clip.addEventListener("playing", () => prefetchNext(chapter));
+
   overlay.addEventListener("click", () => {
     unlockAudio();
     clip.play().catch(() => {});
@@ -164,7 +259,7 @@
     openChapter(0);
   });
 
-  function setScene(src) { scene.src = src; }
+  function setScene(src) { scene.src = src + (src.indexOf("?") >= 0 ? "" : "?v=" + ASSET_V); }
   function setPrompt(t) { promptEl.textContent = t; }
   function clearActions() { actions.innerHTML = ""; nextRow.innerHTML = ""; countEl.textContent = ""; fx.innerHTML = ""; }
 
@@ -505,4 +600,6 @@
   }
 
   renderDots();
+  prefetchVideo(0);
+  warmImages(0);
 })();
