@@ -1,4 +1,4 @@
-const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225allcheck");
+const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225clap");
 let ctx,
   enabled = true,
   player = null,
