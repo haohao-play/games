@@ -1,56 +1,63 @@
 <!doctype html>
-<!-- PIP_POSY_EN_V1_20261225 -->
+<!-- PIP_POSY_EN_STORYBOOK_V4_20261225 -->
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pip and Posy: The Christmas Tree</title>
+  <title>Pip &amp; Posy: The Christmas Tree</title>
   <link rel="icon" href="images/cover.jpg?v=20261225en" />
   <link rel="stylesheet" href="style.css?v=20261225en" />
 </head>
 <body>
   <header class="topbar">
-    <a class="home" href="../">🏠 Games Home</a>
-    <nav class="dots" id="dots" aria-label="Chapters"></nav>
+    <a class="home-btn" href="../">🏠 Games</a>
+    <nav class="dots" id="dots" aria-label="Story chapters"></nav>
   </header>
 
   <main id="app">
     <section id="cover" class="screen cover">
-      <img class="cover-art" src="images/cover.jpg?v=20261225en" alt="Pip and Posy with their decorated Christmas tree" />
-      <h1>Pip and Posy: The Christmas Tree</h1>
-      <p class="sub">Watch the cartoon, then play the story together!</p>
-      <button id="startBtn" class="big primary" type="button">▶ Watch &amp; Play</button>
-    </section>
-
-    <section id="cinema" class="screen hidden">
-      <div class="chapter-label" id="cinemaTitle"></div>
-      <div class="video-wrap">
-        <video id="clip" playsinline webkit-playsinline preload="auto" poster="images/cover.jpg?v=20261225en"></video>
-        <div id="buffering" class="buffering" aria-hidden="true"><span class="spinner"></span><span class="buffering-text">Loading…</span></div>
-        <button id="playOverlay" class="play-overlay" type="button" aria-label="Play">▶</button>
-      </div>
-      <div class="progress"><div id="bar"></div></div>
-      <div class="row">
-        <button id="replayClip" class="big" type="button">🔁 Watch Again</button>
-        <button id="toPlay" class="big go" type="button">🎮 Your Turn to Help!</button>
+      <div class="cover-card">
+        <div class="cover-frame">
+          <img class="cover-art" src="images/cover.jpg?v=20261225en" alt="Pip and Posy beside their decorated Christmas tree" />
+          <div class="cover-snow" aria-hidden="true">
+            <span>❄</span><span>✦</span><span>❄</span><span>✦</span><span>❄</span>
+          </div>
+        </div>
+        <h1 class="cover-title">Pip &amp; Posy:<br />The Christmas Tree</h1>
+        <p class="cover-sub">Tap, count, and help Pip and Posy get ready for Christmas!</p>
+        <button id="startBtn" class="play-btn" type="button">
+          <span class="play-icon" aria-hidden="true">▶</span>
+          <span>Play</span>
+        </button>
       </div>
     </section>
 
     <section id="play" class="screen hidden">
-      <div class="play-head">
-        <div class="chapter-label" id="playTitle"></div>
-        <button id="rewatch" class="smallbtn" type="button">🎬 Watch Clip Again</button>
+      <div class="story-bar">
+        <div class="scene-meta">
+          <span class="chapter-pill" id="chapterPill">Scene 1</span>
+          <span class="goal-pill" id="goalPill"></span>
+        </div>
+        <div class="caption-row">
+          <button id="speakBtn" class="speak-btn" type="button" aria-label="Replay voice narration" title="Replay voice">🔊</button>
+          <p class="caption" id="caption"></p>
+        </div>
       </div>
-      <p class="prompt" id="prompt" title="Tap to hear again"></p>
-      <div class="stage" id="stage">
-        <img id="scene" alt="Story scene" />
-        <div id="fx"></div>
+
+      <div class="stage-wrap">
+        <div class="stage" id="stage">
+          <img id="sceneImg" class="scene-img" alt="Storybook illustration" draggable="false" />
+          <div id="placedLayer" class="layer placed-layer" aria-hidden="true"></div>
+          <div id="snowLayer" class="layer snow-layer"></div>
+          <div id="hotspotLayer" class="layer hotspot-layer"></div>
+          <div id="fxLayer" class="layer fx-layer" aria-hidden="true"></div>
+        </div>
       </div>
-      <div class="count" id="count"></div>
-      <div class="actions" id="actions"></div>
-      <div class="row" id="nextRow"></div>
+
+      <div class="next-bar" id="nextBar"></div>
     </section>
   </main>
+
   <script src="game.js?v=20261225en"></script>
 </body>
 </html>
