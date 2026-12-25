@@ -1,63 +1,1007 @@
 <!doctype html>
-<!-- PIP_POSY_EN_STORYBOOK_V4_20261225 -->
+<!-- PIP_POSY_WHO_ATE_TREATS_S1_20261225 -->
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Pip &amp; Posy: The Christmas Tree</title>
-  <link rel="icon" href="images/cover.jpg?v=20261225en" />
-  <link rel="stylesheet" href="style.css?v=20261225en" />
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#c8372d" />
+<title>Pip and Posy: Who Ate the Treats?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E" />
+<style>
+  :root { --ink:#4a3428; --red:#d6453d; --green:#2f8f4e; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#f7e7cf; }
+  body {
+    font-family: "Comic Sans MS", "Chalkboard SE", "Baloo 2", "Arial Rounded MT Bold", system-ui, sans-serif;
+    color: var(--ink); height: 100vh; height: 100dvh;
+    display: flex; justify-content: center;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  #app {
+    position: relative; width: 100%; max-width: 560px; height: 100%;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: #fbeedb;
+  }
+  .topbar {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+    padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
+    background: linear-gradient(#c8372d, #b52d25); color: #fff;
+  }
+  .home {
+    min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px;
+    border-radius: 999px; background: rgba(255,255,255,.92); color: var(--ink);
+    text-decoration: none; font-weight: 700; font-size: 16px; white-space: nowrap;
+  }
+  .dots { flex: 1; display: flex; justify-content: center; gap: 6px; }
+  .dots i { width: 11px; height: 11px; border-radius: 50%; background: rgba(255,255,255,.4); transition: transform .3s, background .3s; }
+  .dots i.on { background: #ffd95a; transform: scale(1.35); }
+  .dots i.done { background: #fff; }
+  .iconbtn {
+    width: 48px; height: 48px; border-radius: 50%; border: none; font-size: 24px;
+    background: rgba(255,255,255,.92); box-shadow: 0 3px 0 rgba(0,0,0,.15);
+  }
+  .iconbtn:active { transform: translateY(2px); }
+  .iconbtn.off { opacity: .6; }
+
+  .promptbar {
+    flex: 0 0 auto; min-height: 58px; display: flex; align-items: center; justify-content: center;
+    padding: 6px 14px; text-align: center; font-size: clamp(17px, 4.6vw, 22px); font-weight: 700;
+    line-height: 1.25; color: #5a3a26; background: #fff6e6; border-bottom: 3px solid #f1d9b5;
+  }
+  .promptbar span { transition: opacity .2s; }
+
+  #stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: #f6dfbf; }
+  #stage svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  #tray {
+    flex: 0 0 auto; min-height: 104px; display: flex; align-items: center; justify-content: center;
+    gap: 10px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    background: linear-gradient(#f3d7ae, #e9c694); border-top: 4px solid #d9ae78;
+  }
+  #tray { flex-wrap: wrap; }
+  #tray.empty { min-height: 0; padding: 0; border: 0; }
+  .item {
+    width: clamp(64px, 18vw, 88px); height: clamp(64px, 18vw, 88px); border-radius: 22px;
+    border: 3px solid #fff; background: #fffaf0; box-shadow: 0 5px 0 #c99a62, 0 8px 14px rgba(0,0,0,.12);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    touch-action: none; padding: 4px; position: relative; transition: transform .15s;
+  }
+  .item svg { width: 78%; height: 78%; pointer-events: none; }
+  .item .lbl { font-size: 11px; font-weight: 700; color: #7a5536; line-height: 1; pointer-events: none; }
+  .item.sel { outline: 5px solid #ffb703; transform: scale(1.06); }
+  .item.used { visibility: hidden; }
+  .item.hint { animation: bob 1s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-8px);} }
+  .bigbtn {
+    min-height: 68px; min-width: 170px; padding: 0 28px; border: none; border-radius: 999px;
+    font-size: 28px; font-weight: 800; color: #fff; background: linear-gradient(#ff6b5b, #d93a2f);
+    box-shadow: 0 6px 0 #8f221b, 0 10px 18px rgba(0,0,0,.18);
+  }
+  .bigbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #8f221b; }
+  .bigbtn.gold { background: linear-gradient(#ffd95a, #f2b21b); color: #6b3e10; box-shadow: 0 6px 0 #b57d0a, 0 10px 18px rgba(0,0,0,.18); }
+  .bigbtn.green { background: linear-gradient(#5cc46f, #2f8f4e); box-shadow: 0 6px 0 #1d6334, 0 10px 18px rgba(0,0,0,.18); }
+  .bigbtn.pulse { animation: pulse 1.1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1);} 50% { transform: scale(1.08);} }
+
+  #ghost { position: fixed; left: 0; top: 0; width: 84px; height: 84px; pointer-events: none; z-index: 50; display: none; filter: drop-shadow(0 6px 6px rgba(0,0,0,.25)); }
+  #ghost svg { width: 100%; height: 100%; }
+
+  #countBubble {
+    position: absolute; left: 50%; top: 10px; transform: translateX(-50%) scale(0);
+    min-width: 64px; height: 64px; padding: 0 14px; border-radius: 999px; background: #fff; border: 4px solid #ffb703;
+    display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 800; color: #d6453d;
+    transition: transform .25s cubic-bezier(.3,1.6,.5,1); z-index: 5; pointer-events: none;
+  }
+  #countBubble.show { transform: translateX(-50%) scale(1); }
+
+  #fxLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 6; }
+  .confetti { position: absolute; top: -20px; width: 12px; height: 16px; border-radius: 3px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: .9; } }
+  .popword {
+    position: absolute; left: 50%; top: 38%; transform: translate(-50%,-50%) scale(0);
+    font-size: clamp(40px, 12vw, 64px); font-weight: 900; color: #fff; -webkit-text-stroke: 3px #c8372d;
+    text-shadow: 0 5px 0 rgba(0,0,0,.15); transition: transform .3s cubic-bezier(.3,1.8,.5,1); white-space: nowrap; z-index: 7; pointer-events: none;
+  }
+  .popword.show { transform: translate(-50%,-50%) scale(1) rotate(-6deg); }
+
+  /* ---------- SVG animation helpers ---------- */
+  .snowflake { animation: snowfall linear infinite; }
+  @keyframes snowfall { from { transform: translateY(-30px); } to { transform: translateY(560px); } }
+  .wave { transform-box: fill-box; transform-origin: 50% 100%; animation: wave 1.2s ease-in-out infinite; }
+  @keyframes wave { 0%,100% { transform: rotate(0);} 50% { transform: rotate(18deg);} }
+  .blink { animation: blink 4s infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes blink { 0%, 92%, 100% { transform: scaleY(1);} 95% { transform: scaleY(.1);} }
+  .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flick .5s ease-in-out infinite alternate; }
+  @keyframes flick { from { transform: scaleY(1) scaleX(1);} to { transform: scaleY(1.12) scaleX(.92);} }
+  .targetGlow { opacity: 0; }
+  .hinting .targetGlow { animation: glow 1.1s ease-in-out infinite; }
+  @keyframes glow { 0%,100% { opacity: .15; } 50% { opacity: .85; } }
+  .deco { transform-box: fill-box; transform-origin: center; animation: popin .45s cubic-bezier(.3,1.7,.5,1) both; cursor: pointer; }
+  @keyframes popin { from { transform: scale(0);} to { transform: scale(1);} }
+  .deco .hit { fill: transparent; }
+  .deco.counted { animation: wiggle .5s ease; }
+  @keyframes wiggle { 0%,100% { transform: rotate(0) scale(1);} 30% { transform: rotate(-14deg) scale(1.25);} 60% { transform: rotate(12deg) scale(1.15);} }
+  .deco.eaten { animation: vanish .6s ease forwards; }
+  @keyframes vanish { to { transform: scale(0) rotate(40deg); opacity: 0; } }
+  .numtag { font-weight: 800; font-size: 20px; fill: #fff; paint-order: stroke; stroke: #c8372d; stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
+  .char { transition: transform 1.1s ease-in-out, opacity .6s; }
+  .tiptoe { animation: tip .45s ease-in-out infinite; }
+  @keyframes tip { 0%,100% { translate: 0 0;} 50% { translate: 0 -6px;} }
+  .dance { animation: dance .6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes dance { from { transform: rotate(-6deg) translateY(0);} to { transform: rotate(6deg) translateY(-10px);} }
+  .breathe { animation: breathe 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes breathe { 0%,100% { transform: scaleY(1);} 50% { transform: scaleY(1.025);} }
+  .tummy { animation: rumble .35s ease-in-out infinite alternate; }
+  @keyframes rumble { from { transform: translateX(-1.5px);} to { transform: translateX(1.5px);} }
+  .light { opacity: 0; transition: opacity .6s; }
+  .lit .light { opacity: 1; animation: tw 1.2s ease-in-out infinite alternate; }
+  .lit .light:nth-child(2n) { animation-delay: .4s; }
+  .lit .light:nth-child(3n) { animation-delay: .8s; }
+  @keyframes tw { from { opacity: .45; } to { opacity: 1; } }
+  .twinkle { animation: tw 1s ease-in-out infinite alternate; }
+  .steam { animation: steam 2s ease-in-out infinite; opacity: .7; }
+  @keyframes steam { 0% { transform: translateY(0); opacity: 0;} 40% { opacity: .8;} 100% { transform: translateY(-14px); opacity: 0;} }
+  .heart { animation: floatheart 1.6s ease-out forwards; }
+  @keyframes floatheart { from { transform: translateY(0) scale(.4); opacity: 0;} 20% { opacity: 1;} to { transform: translateY(-70px) scale(1.2); opacity: 0;} }
+  #doorGlow { opacity: 0; }
+  .doorhint #doorGlow { animation: glow 1.1s ease-in-out infinite; }
+  .tappable { cursor: pointer; }
+  .zzz { animation: steam 2.2s ease-in-out infinite; }
+  .gift { cursor: pointer; transform-box: fill-box; transform-origin: 50% 100%; }
+  .gift.shake { animation: shake .6s ease-in-out infinite; }
+  @keyframes shake { 0%,100% { transform: rotate(0);} 25% { transform: rotate(-5deg);} 75% { transform: rotate(5deg);} }
+  .lid { transition: transform .6s cubic-bezier(.3,1.5,.5,1), opacity .6s; transform-box: fill-box; }
+  .opened .lid { transform: translate(30px, -70px) rotate(35deg); opacity: 0; }
+  .present-item { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(0); transition: transform .6s cubic-bezier(.3,1.7,.5,1) .2s; }
+  .opened .present-item { transform: scale(1); }
+  .fadein { animation: fin .6s ease both; }
+  @keyframes fin { from { opacity: 0;} to { opacity: 1;} }
+
+  /* cover */
+  #cover {
+    position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center;
+    background: linear-gradient(#bfe3f7 0%, #e8f4fb 45%, #fff7ea 100%); overflow: hidden;
+  }
+  #cover.hidden { display: none; }
+  #cover .art { flex: 1 1 auto; min-height: 0; width: 100%; position: relative; }
+  #cover .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #cover h1 { margin: 4px 12px 0; font-size: clamp(26px, 7.5vw, 38px); color: #c8372d; text-align: center; line-height: 1.1; text-shadow: 0 2px 0 #fff; }
+  #cover h2 { margin: 2px 12px 6px; font-size: clamp(18px, 5vw, 24px); color: #2f7a45; text-align: center; }
+  #cover .sub { margin: 0 0 8px; font-size: clamp(20px, 6vw, 28px); font-weight: 800; color: #b5651d; }
+  #cover .playwrap { padding: 6px 0 calc(18px + env(safe-area-inset-bottom)); }
+  #cover .home { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: 8px; z-index: 3; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+</style>
 </head>
 <body>
+<div id="app">
   <header class="topbar">
-    <a class="home-btn" href="../">🏠 Games</a>
-    <nav class="dots" id="dots" aria-label="Story chapters"></nav>
+    <a class="home" href="../">🏠 Games</a>
+    <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="iconbtn" id="repeatBtn" type="button" aria-label="Listen again">🔊</button>
+    <button class="iconbtn" id="muteBtn" type="button" aria-label="Sound on or off">🔔</button>
   </header>
-
-  <main id="app">
-    <section id="cover" class="screen cover">
-      <div class="cover-card">
-        <div class="cover-frame">
-          <img class="cover-art" src="images/cover.jpg?v=20261225en" alt="Pip and Posy beside their decorated Christmas tree" />
-          <div class="cover-snow" aria-hidden="true">
-            <span>❄</span><span>✦</span><span>❄</span><span>✦</span><span>❄</span>
-          </div>
-        </div>
-        <h1 class="cover-title">Pip &amp; Posy:<br />The Christmas Tree</h1>
-        <p class="cover-sub">Tap, count, and help Pip and Posy get ready for Christmas!</p>
-        <button id="startBtn" class="play-btn" type="button">
-          <span class="play-icon" aria-hidden="true">▶</span>
-          <span>Play</span>
-        </button>
-      </div>
-    </section>
-
-    <section id="play" class="screen hidden">
-      <div class="story-bar">
-        <div class="scene-meta">
-          <span class="chapter-pill" id="chapterPill">Scene 1</span>
-          <span class="goal-pill" id="goalPill"></span>
-        </div>
-        <div class="caption-row">
-          <button id="speakBtn" class="speak-btn" type="button" aria-label="Replay voice narration" title="Replay voice">🔊</button>
-          <p class="caption" id="caption"></p>
-        </div>
-      </div>
-
-      <div class="stage-wrap">
-        <div class="stage" id="stage">
-          <img id="sceneImg" class="scene-img" alt="Storybook illustration" draggable="false" />
-          <div id="placedLayer" class="layer placed-layer" aria-hidden="true"></div>
-          <div id="snowLayer" class="layer snow-layer"></div>
-          <div id="hotspotLayer" class="layer hotspot-layer"></div>
-          <div id="fxLayer" class="layer fx-layer" aria-hidden="true"></div>
-        </div>
-      </div>
-
-      <div class="next-bar" id="nextBar"></div>
-    </section>
+  <div class="promptbar"><span id="prompt">Pip and Posy: The Christmas Tree</span></div>
+  <main id="stage">
+    <svg class="scene" id="svg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet" aria-label="Pip and Posy's living room"></svg>
+    <div id="countBubble"></div>
+    <div id="fxLayer"></div>
   </main>
+  <div id="tray" class="empty"></div>
 
-  <script src="game.js?v=20261225en"></script>
+  <section id="cover">
+    <a class="home" href="../">🏠 Games</a>
+    <h1>Pip and Posy:<br/>The Christmas Tree</h1>
+    <h2>A picture-book story game</h2>
+    <div class="art"><svg id="coverSvg" viewBox="0 0 400 420" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="sub">Who Ate the Treats?</div>
+    <div class="playwrap"><button class="bigbtn pulse" id="playBtn" type="button">▶ Play!</button></div>
+  </section>
+</div>
+<div id="ghost"></div>
+
+<script>
+(function () {
+"use strict";
+
+/* ======================= Audio ======================= */
+var LINES = {"cover":"Pip and Posy. The Christmas Tree. Who ate the treats? Tap Play!","s1_intro":"Let's hang five star biscuits on the Christmas tree!","s1_go":"I'm going to fetch the candy canes! Tap me, or tap the door!","s1_bye":"See you soon!","s1_eat":"Tiptoe, tiptoe... Crunch!","s1_back":"There were five biscuits... now there are only four! Who ate one?","s1_count":"Tap the biscuits on the tree and count them!","s1_who":"Who ate one? Tap the cheeky snacker!","s1_first":"First, let's count the biscuits!","s1_caught":"It was Pip! Look at the crumbs on his face! Cheeky Pip!","s2_intro":"Now let's hang four candy canes on the tree!","s2_go":"I'm going to get the chocolate bells! Tap me, or tap the door!","s2_eat":"Tiptoe, tiptoe... Munch!","s2_back":"There were four candy canes... now there are only three! Who ate one?","s2_count":"Tap the candy canes on the tree and count them!","s2_who":"Who ate one? Tap the cheeky snacker!","s2_first":"First, let's count the candy canes!","s2_caught":"It was Pip! Look at the sticky red crumbs on his whiskers!","s3_intro":"Let's hang three chocolate bells on the tree!","s3_go":"I'm going to get the Christmas star! Tap me, or tap the door!","s3_eat":"Gobble, gobble, gobble! Pip ate all the treats!","s3_back":"Oh no! Zero treats left! The tree is empty!","s3_next":"Where is Pip? Let's find him!","s4_intro":"Oh no! Poor Pip is lying on the sofa.","s4_pip":"Ohhh, my tummy hurts...","s4_care":"Let's help Pip feel better! Give him some water, a cozy blanket, and a big hug!","s4_water":"Here is some water for you, Pip.","s4_blanket":"A cozy blanket. There, there.","s4_hug":"A big, big hug!","s4_thanks":"Thank you, Posy! I'm sorry! I ate all the decorations.","s4_know":"Yes, I know, Pip. Let's make some paper decorations!","s5_intro":"Let's make paper decorations! You can't eat paper!","s5_star":"Now put the big golden star on top of the tree!","s5_light":"Wonderful! Now tap Light Up!","s5_cheer":"Hooray! The tree looks beautiful! Merry Christmas!","s6_intro":"It's Christmas morning! There are presents under the tree! Tap a present to open it!","s6_posy":"Polka-dot scissors! Thank you, Pip!","s6_pip":"A rainbow toothbrush! That's just what I need! Thank you, Posy!","s6_end":"Merry Christmas, Pip and Posy! Merry Christmas, everyone!","n1":"One!","n2":"Two!","n3":"Three!","n4":"Four!","n5":"Five!","oops":"Try again! Put it on the tree!"};
+var muted = false, unlocked = false, actx = null, current = null, lastLine = "cover", speakToken = 0;
+var buffers = {};
+var player = new Audio();
+player.preload = "auto";
+
+function ensureCtx() {
+  try {
+    if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); }
+    if (actx && actx.state === "suspended" && actx.resume) { var p = actx.resume(); if (p && p.catch) p.catch(function(){}); }
+  } catch (e) {}
+  return actx;
+}
+function unlock() {
+  if (unlocked) return;
+  unlocked = true;
+  ensureCtx();
+  try { var b = actx && actx.createBuffer(1, 1, 22050); if (b) { var s = actx.createBufferSource(); s.buffer = b; s.connect(actx.destination); s.start(0); } } catch (e) {}
+  try { player.src = "audio/n1.mp3"; player.muted = true; var pp = player.play(); if (pp && pp.then) pp.then(function(){ player.pause(); player.muted = false; }).catch(function(){ player.muted = false; }); } catch (e) {}
+  preloadAll();
+}
+function preloadAll() {
+  if (!window.fetch) return;
+  Object.keys(LINES).forEach(function (k) {
+    fetch("audio/" + k + ".mp3").then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) {
+      if (b) buffers[k] = URL.createObjectURL(b);
+    }).catch(function () {});
+  });
+}
+
+function stopVoice(finish) {
+  speakToken++;
+  try { player.pause(); } catch (e) {}
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  var c = current; current = null;
+  // cancelled line: continuation dropped, except when muting (let the story keep moving)
+  if (finish && c) c();
+}
+function ttsFallback(text, done) {
+  try {
+    if (!window.speechSynthesis) return done();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-GB"; u.rate = 0.9; u.pitch = 1.15;
+    var vs = speechSynthesis.getVoices() || [];
+    for (var i = 0; i < vs.length; i++) { if (/en[-_]GB/i.test(vs[i].lang)) { u.voice = vs[i]; break; } }
+    u.onend = done; u.onerror = done;
+    speechSynthesis.speak(u);
+    setTimeout(done, 1500 + text.length * 90);
+  } catch (e) { done(); }
+}
+// Speak a clip; resolves when finished (or immediately if muted).
+function speak(key) {
+  lastLine = key;
+  stopVoice();
+  var my = speakToken;
+  return new Promise(function (resolve) {
+    var finished = false;
+    function done() { if (finished) return; finished = true; if (current === done) current = null; resolve(); }
+    current = done;
+    if (muted || !key) return done();
+    var fallbackUsed = false;
+    function fallback() { if (fallbackUsed || my !== speakToken) return; fallbackUsed = true; ttsFallback(LINES[key] || "", done); }
+    try {
+      player.onended = function () { if (my === speakToken) done(); };
+      player.onerror = fallback;
+      player.muted = false;
+      player.src = buffers[key] || ("audio/" + key + ".mp3");
+      var p = player.play();
+      if (p && p.catch) p.catch(function (err) { if (err && err.name === "AbortError") return; fallback(); });
+    } catch (e) { fallback(); }
+  });
+}
+function setPrompt(text) { document.getElementById("prompt").textContent = text; }
+function say(key, text) { if (text) setPrompt(text); return speak(key); }
+
+/* ---------- synthesized sound effects ---------- */
+function tone(freq, t, dur, type, vol, slideTo) {
+  var c = actx; if (!c) return;
+  var o = c.createOscillator(), g = c.createGain();
+  o.type = type || "sine";
+  o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(t, dur, vol, freq) {
+  var c = actx; if (!c) return;
+  var n = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+  for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  var s = c.createBufferSource(); s.buffer = buf;
+  var f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq || 1800; f.Q.value = 0.8;
+  var g = c.createGain(); g.gain.value = vol || 0.3;
+  s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+}
+var SFX = {
+  pop: function (t) { tone(520, t, 0.16, "triangle", 0.25, 980); },
+  place: function (t) { tone(660, t, 0.12, "sine", 0.22); tone(990, t + 0.08, 0.18, "sine", 0.18); },
+  crunch: function (t) { for (var i = 0; i < 5; i++) noise(t + i * 0.09, 0.07, 0.45, 2400 + Math.random() * 1500); },
+  munch: function (t) { for (var i = 0; i < 4; i++) { noise(t + i * 0.14, 0.1, 0.4, 1200); tone(180, t + i * 0.14, 0.1, "square", 0.05); } },
+  tiptoe: function (t) { for (var i = 0; i < 6; i++) tone(i % 2 ? 300 : 260, t + i * 0.22, 0.07, "sine", 0.12); },
+  giggle: function (t) { for (var i = 0; i < 5; i++) tone(700 + (i % 2) * 120, t + i * 0.11, 0.09, "triangle", 0.16, 900 + (i % 2) * 100); },
+  rumble: function (t) { tone(90, t, 0.9, "sawtooth", 0.12, 55); tone(70, t + 0.5, 0.8, "sine", 0.15, 45); },
+  twinkle: function (t) { [1318, 1568, 2093, 2637, 3136].forEach(function (f, i) { tone(f, t + i * 0.07, 0.35, "sine", 0.12); }); },
+  chime: function (t) { [1046, 1318, 1568, 2093].forEach(function (f, i) { tone(f, t + i * 0.16, 0.9, "sine", 0.14); tone(f * 2, t + i * 0.16, 0.5, "sine", 0.04); }); },
+  unwrap: function (t) { noise(t, 0.25, 0.3, 3500); tone(300, t + 0.2, 0.18, "triangle", 0.3, 900); },
+  hug: function (t) { tone(523, t, 0.3, "sine", 0.18); tone(659, t + 0.12, 0.3, "sine", 0.18); tone(784, t + 0.24, 0.5, "sine", 0.18); },
+  count: function (t) { tone(880, t, 0.12, "triangle", 0.2); },
+  jingle: function (t) {
+    var N = { E5: 659.25, G5: 783.99, C5: 523.25, D5: 587.33, F5: 698.46, C6: 1046.5 };
+    var seq = [["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",0.5],["E5",4],
+               ["F5",1],["F5",1],["F5",1.5],["F5",0.5],["F5",1],["E5",1],["E5",1],["E5",0.5],["E5",0.5],["E5",1],["D5",1],["D5",1],["E5",1],["D5",2],["G5",2]];
+    var beat = 0.26, b = 0;
+    seq.forEach(function (n) { var d = n[1] * beat; tone(N[n[0]], t + b * beat, d * 0.9, "triangle", 0.16); tone(N[n[0]] * 2, t + b * beat, d * 0.5, "sine", 0.04); b += n[1]; });
+  }
+};
+function sfx(name) {
+  if (muted) return;
+  var c = ensureCtx(); if (!c || !SFX[name]) return;
+  var run = function () { try { SFX[name](c.currentTime + 0.02); } catch (e) {} };
+  if (c.state === "running") run(); else { try { var p = c.resume(); if (p && p.then) p.then(run).catch(function(){}); else run(); } catch (e) {} }
+}
+
+/* ======================= SVG art ======================= */
+function snow(n, w, h) {
+  var s = "";
+  for (var i = 0; i < n; i++) {
+    var x = (i * 97) % w, r = 2 + (i % 3), dur = 6 + (i % 5) * 1.7, delay = -(i * 1.3) % dur;
+    s += '<circle class="snowflake" cx="' + x + '" cy="0" r="' + r + '" fill="#fff" opacity=".9" style="animation-duration:' + dur + 's;animation-delay:' + delay + 's"/>';
+  }
+  return s;
+}
+// Pip the bunny. opts: crumbs ('biscuit'|'cane'), mood ('happy'|'guilty'|'sick'|'smile'), wave, arms ('hold')
+function pip(o) {
+  o = o || {};
+  var sick = o.mood === "sick";
+  var mouth = sick ? '<path d="M-7 15 Q0 10 7 15" stroke="#7a4a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+    : o.mood === "guilty" ? '<path d="M-6 14 Q0 12 6 14" stroke="#7a4a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+    : '<path d="M-8 12 Q0 21 8 12" stroke="#7a4a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  var eyes = sick ? '<path d="M-15 -4 Q-10 -1 -5 -4" stroke="#3b2a22" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M5 -4 Q10 -1 15 -4" stroke="#3b2a22" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    : '<g class="blink"><circle cx="-10" cy="-4" r="3.6" fill="#2e221c"/><circle cx="10" cy="-4" r="3.6" fill="#2e221c"/><circle cx="-8.8" cy="-5.3" r="1.2" fill="#fff"/><circle cx="11.2" cy="-5.3" r="1.2" fill="#fff"/></g>';
+  var brows = o.mood === "guilty" || sick ? '<path d="M-15 -12 L-6 -9" stroke="#6d665f" stroke-width="2" stroke-linecap="round"/><path d="M15 -12 L6 -9" stroke="#6d665f" stroke-width="2" stroke-linecap="round"/>' : '';
+  var crumbs = "";
+  if (o.crumbs === "biscuit") crumbs = '<g fill="#a86a2e"><circle cx="-15" cy="12" r="2.4"/><circle cx="13" cy="15" r="2"/><circle cx="-6" cy="19" r="1.8"/><circle cx="18" cy="8" r="1.6"/><circle cx="4" cy="20" r="1.5"/></g>';
+  if (o.crumbs === "cane") crumbs = '<g fill="#e23b3b"><circle cx="-16" cy="11" r="2.3"/><circle cx="14" cy="14" r="2.1"/><circle cx="-8" cy="19" r="1.7"/><circle cx="19" cy="8" r="1.6"/></g><g stroke="#e23b3b" stroke-width="1.6"><path d="M-30 8 L-22 9"/><path d="M22 9 L30 8"/></g>';
+  var armR = o.wave ? '<g class="wave"><ellipse cx="30" cy="-2" rx="8" ry="22" fill="#bdb7b0" transform="rotate(-35 30 -2)"/><ellipse cx="41" cy="-22" rx="7" ry="8" fill="#c9c3bc"/></g>'
+    : '<ellipse cx="27" cy="52" rx="8" ry="20" fill="#bdb7b0" transform="rotate(-15 27 52)"/>';
+  var armL = o.wave ? '<g class="wave" style="animation-delay:.6s"><ellipse cx="-30" cy="-2" rx="8" ry="22" fill="#bdb7b0" transform="rotate(35 -30 -2)"/><ellipse cx="-41" cy="-22" rx="7" ry="8" fill="#c9c3bc"/></g>'
+    : '<ellipse cx="-27" cy="52" rx="8" ry="20" fill="#bdb7b0" transform="rotate(15 -27 52)"/>';
+  return '<g class="pipart">' +
+    '<ellipse cx="-13" cy="-62" rx="10" ry="40" fill="#bdb7b0" transform="rotate(-10 -13 -62)"/>' +
+    '<ellipse cx="13" cy="-62" rx="10" ry="40" fill="#bdb7b0" transform="rotate(10 13 -62)"/>' +
+    '<ellipse cx="-13" cy="-64" rx="5" ry="30" fill="#f4bfc4" transform="rotate(-10 -13 -64)"/>' +
+    '<ellipse cx="13" cy="-64" rx="5" ry="30" fill="#f4bfc4" transform="rotate(10 13 -64)"/>' +
+    '<ellipse cx="0" cy="56" rx="30" ry="36" fill="#d8453b"/>' +
+    '<path d="M-30 50 Q0 62 30 50 L30 60 Q0 72 30 60 Z" fill="#d8453b"/>' +
+    '<rect x="-22" y="70" width="44" height="12" rx="4" fill="#2f8f4e"/>' +
+    '<circle cx="0" cy="46" r="3" fill="#f6d365"/><circle cx="0" cy="58" r="3" fill="#f6d365"/>' +
+    armL + armR +
+    '<ellipse cx="-14" cy="92" rx="12" ry="6" fill="#a9a39c"/><ellipse cx="14" cy="92" rx="12" ry="6" fill="#a9a39c"/>' +
+    '<ellipse cx="0" cy="0" rx="31" ry="28" fill="#c9c3bc"/>' +
+    '<ellipse cx="-20" cy="9" rx="7" ry="4.5" fill="#f2a7ad" opacity=".8"/><ellipse cx="20" cy="9" rx="7" ry="4.5" fill="#f2a7ad" opacity=".8"/>' +
+    eyes + brows +
+    '<ellipse cx="0" cy="7" rx="4" ry="3" fill="#e58a92"/>' + mouth + crumbs +
+    '<path d="M-22 26 Q0 36 22 26 L24 34 Q0 45 -24 34 Z" fill="#2f8f4e"/><rect x="14" y="32" width="9" height="20" rx="3" fill="#2f8f4e"/>' +
+    '</g>';
+}
+// Posy the mouse
+function posy(o) {
+  o = o || {};
+  var armR = o.wave ? '<g class="wave"><ellipse cx="26" cy="0" rx="7" ry="19" fill="#b07a4f" transform="rotate(-35 26 0)"/></g>'
+    : '<ellipse cx="24" cy="50" rx="7" ry="18" fill="#b07a4f" transform="rotate(-18 24 50)"/>';
+  var armL = o.wave ? '<g class="wave" style="animation-delay:.6s"><ellipse cx="-26" cy="0" rx="7" ry="19" fill="#b07a4f" transform="rotate(35 -26 0)"/></g>'
+    : '<ellipse cx="-24" cy="50" rx="7" ry="18" fill="#b07a4f" transform="rotate(18 -24 50)"/>';
+  var mouth = o.mood === "surprised" ? '<ellipse cx="0" cy="15" rx="4" ry="5" fill="#7a3a30"/>'
+    : '<path d="M-7 12 Q0 19 7 12" stroke="#6b3a2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  return '<g class="posyart">' +
+    '<path d="M24 70 Q60 66 58 40" stroke="#c9956a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="-27" cy="-24" r="18" fill="#b07a4f"/><circle cx="27" cy="-24" r="18" fill="#b07a4f"/>' +
+    '<circle cx="-27" cy="-24" r="11" fill="#f5b3bd"/><circle cx="27" cy="-24" r="11" fill="#f5b3bd"/>' +
+    '<path d="M-30 34 Q0 22 30 34 L40 90 Q0 98 -40 90 Z" fill="#d8453b"/>' +
+    '<g fill="#fff"><circle cx="-18" cy="50" r="3.4"/><circle cx="0" cy="44" r="3.4"/><circle cx="18" cy="50" r="3.4"/><circle cx="-24" cy="70" r="3.4"/><circle cx="-8" cy="64" r="3.4"/><circle cx="9" cy="64" r="3.4"/><circle cx="25" cy="70" r="3.4"/><circle cx="-16" cy="84" r="3.4"/><circle cx="2" cy="82" r="3.4"/><circle cx="18" cy="85" r="3.4"/></g>' +
+    armL + armR +
+    '<ellipse cx="-12" cy="94" rx="10" ry="5" fill="#9c6840"/><ellipse cx="12" cy="94" rx="10" ry="5" fill="#9c6840"/>' +
+    '<ellipse cx="0" cy="0" rx="29" ry="26" fill="#c08a5c"/>' +
+    '<ellipse cx="0" cy="12" rx="15" ry="11" fill="#d9a878"/>' +
+    '<g class="blink"><circle cx="-10" cy="-4" r="3.6" fill="#2a1d16"/><circle cx="10" cy="-4" r="3.6" fill="#2a1d16"/><circle cx="-8.8" cy="-5.3" r="1.2" fill="#fff"/><circle cx="11.2" cy="-5.3" r="1.2" fill="#fff"/></g>' +
+    '<ellipse cx="0" cy="7" rx="4" ry="3" fill="#5a3326"/>' + mouth +
+    '<g stroke="#7a5236" stroke-width="1.2"><path d="M-14 10 L-34 6"/><path d="M-14 14 L-34 16"/><path d="M14 10 L34 6"/><path d="M14 14 L34 16"/></g>' +
+    '</g>';
+}
+
+function starPath(cx, cy, r, fill, stroke) {
+  var p = [];
+  for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; p.push((cx + Math.cos(a) * rr).toFixed(1) + "," + (cy + Math.sin(a) * rr).toFixed(1)); }
+  return '<polygon points="' + p.join(" ") + '" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="2" stroke-linejoin="round"' : '') + '/>';
+}
+function heartPath(cx, cy, s, fill) {
+  return '<path transform="translate(' + cx + ' ' + cy + ') scale(' + s + ')" d="M0 8 C-12 -2 -9 -12 0 -6 C9 -12 12 -2 0 8 Z" fill="' + fill + '"/>';
+}
+var ART = {
+  biscuit: function () { return '<g>' + starPath(0, 0, 22, "#e2a85a", "#b97a34") + '<g fill="#fff6df"><circle cx="0" cy="-7" r="2"/><circle cx="-6" cy="4" r="2"/><circle cx="6" cy="4" r="2"/></g></g>'; },
+  cane: function () { return '<g fill="none" stroke-linecap="round"><path d="M-6 24 L-6 -8 Q-6 -24 8 -24 Q20 -24 20 -12" stroke="#fff" stroke-width="13"/><path d="M-6 24 L-6 -8 Q-6 -24 8 -24 Q20 -24 20 -12" stroke="#e23b3b" stroke-width="13" stroke-dasharray="7 8"/></g>'; },
+  bell: function () { return '<g><path d="M-16 12 Q-16 -14 0 -16 Q16 -14 16 12 Z" fill="#7a4a2a"/><rect x="-19" y="10" width="38" height="7" rx="3" fill="#5e3620"/><circle cx="0" cy="20" r="4" fill="#5e3620"/><path d="M-8 -8 Q-4 -12 0 -10" stroke="#a8703f" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="-3" y="-24" width="6" height="8" fill="#e0b040"/></g>'; },
+  chain: function () { return '<g fill="none" stroke-width="6"><ellipse cx="-18" cy="0" rx="11" ry="8" stroke="#e85d75"/><ellipse cx="0" cy="0" rx="11" ry="8" stroke="#4f9dde"/><ellipse cx="18" cy="0" rx="11" ry="8" stroke="#f2b21b"/></g>'; },
+  pstar: function () { return starPath(0, 0, 22, "#ffd23f", "#e09b12"); },
+  heart: function () { return heartPath(0, 2, 2, "#ef5b7a"); },
+  gold: function () { return starPath(0, 0, 26, "#ffc928", "#d99a0b") + '<circle cx="-5" cy="-3" r="2" fill="#fff7c2"/>'; },
+  water: function () { return '<g><path d="M-18 -20 L-14 22 Q0 27 14 22 L18 -20 Z" fill="#dff1fb" stroke="#8fc3e0" stroke-width="2.5"/><path d="M-16 -8 L-13.5 20 Q0 24.5 13.5 20 L16 -8 Z" fill="#7cc4ec"/><path d="M18 -12 Q30 -10 26 4 Q24 10 16 8" fill="none" stroke="#8fc3e0" stroke-width="3"/><path class="steam" d="M-6 -26 Q-10 -32 -6 -38" stroke="#fff" stroke-width="2.5" fill="none"/><path class="steam" d="M6 -26 Q2 -32 6 -38" stroke="#fff" stroke-width="2.5" fill="none" style="animation-delay:.8s"/></g>'; },
+  blanket: function () { return '<g><rect x="-26" y="-18" width="52" height="36" rx="6" fill="#8f7bd6"/><path d="M-26 -6 H26 M-26 6 H26 M-12 -18 V18 M12 -18 V18" stroke="#b9aaf0" stroke-width="3"/><path d="M-26 18 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6" stroke="#8f7bd6" stroke-width="2.5" fill="none"/></g>'; },
+  hug: function () { return '<g>' + heartPath(0, 0, 2.6, "#ef5b7a") + '<path d="M-24 4 Q-30 -10 -18 -16" stroke="#f7c7a3" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M24 4 Q30 -10 18 -16" stroke="#f7c7a3" stroke-width="7" fill="none" stroke-linecap="round"/></g>'; }
+};
+function iconSvg(kind) { return '<svg viewBox="-32 -32 64 64">' + ART[kind]() + '</svg>'; }
+
+// Room background
+function room() {
+  return '<defs>' +
+    '<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7c9"/><stop offset="1" stop-color="#f3d3a8"/></linearGradient>' +
+    '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa8d9"/><stop offset="1" stop-color="#cfe3f5"/></linearGradient>' +
+    '<linearGradient id="treeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4faa5c"/><stop offset="1" stop-color="#1f6e3a"/></linearGradient>' +
+    '<radialGradient id="fireGlow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>' +
+    '<clipPath id="winClip"><rect x="22" y="40" width="104" height="130" rx="6"/></clipPath>' +
+    '</defs>' +
+    '<rect width="400" height="560" fill="url(#wall)"/>' +
+    '<g opacity=".35" fill="#e9bf8c">' + (function(){ var s=""; for (var y=20;y<420;y+=40) for (var x=(y/40)%2?20:0;x<400;x+=40) s+='<circle cx="'+x+'" cy="'+y+'" r="3"/>'; return s; })() + '</g>' +
+    '<rect y="430" width="400" height="130" fill="#c98b55"/><path d="M0 430 H400" stroke="#a86d3c" stroke-width="4"/>' +
+    '<g stroke="#b5793f" stroke-width="2" opacity=".5"><path d="M0 470 H400 M0 515 H400 M80 430 V470 M200 470 V515 M320 430 V470 M40 515 V560 M260 515 V560"/></g>' +
+    // window
+    '<rect x="14" y="32" width="120" height="146" rx="8" fill="#fff8ec" stroke="#c89a66" stroke-width="4"/>' +
+    '<g clip-path="url(#winClip)"><rect x="22" y="40" width="104" height="130" fill="url(#sky)"/>' + snow(14, 104, 130).replace(/cx="/g, 'cx="').replace(/<circle /g, '<circle transform="translate(22 40)" ') +
+    '<path d="M22 140 Q60 120 90 138 T126 132 V170 H22 Z" fill="#f4f8fc"/><path d="M40 150 L48 120 L56 150 Z" fill="#2f6e45"/><path d="M96 150 L104 112 L112 150 Z" fill="#2f6e45"/></g>' +
+    '<path d="M74 40 V170 M22 105 H126" stroke="#fff8ec" stroke-width="5"/>' +
+    // door
+    '<g id="door" class="tappable"><rect id="doorGlow" x="318" y="150" width="80" height="286" rx="8" fill="#ffe27a"/>' +
+    '<rect x="326" y="158" width="66" height="272" rx="5" fill="#9a5b34" stroke="#6f3e20" stroke-width="3"/>' +
+    '<rect x="336" y="172" width="46" height="100" rx="4" fill="#8a4e2b"/><rect x="336" y="290" width="46" height="120" rx="4" fill="#8a4e2b"/>' +
+    '<circle cx="338" cy="300" r="5" fill="#f2c14e"/><path d="M344 206 q14 -14 28 0" stroke="#3f7d3a" stroke-width="6" fill="none"/><circle cx="358" cy="214" r="5" fill="#d6453d"/>' +
+    '<rect x="318" y="150" width="82" height="286" fill="transparent"/></g>' +
+    // fireplace
+    '<g><circle cx="72" cy="400" r="70" fill="url(#fireGlow)"/>' +
+    '<rect x="18" y="318" width="108" height="116" rx="4" fill="#b5563c"/>' +
+    '<g stroke="#8f3f2b" stroke-width="2" opacity=".7"><path d="M18 340 H126 M18 362 H126 M18 384 H126 M18 406 H126 M50 318 V340 M90 340 V362 M40 362 V384 M100 384 V406 M70 406 V434"/></g>' +
+    '<rect x="10" y="306" width="124" height="16" rx="4" fill="#7a4a2c"/>' +
+    '<path d="M40 424 V372 Q72 350 104 372 V424 Z" fill="#3a2418"/>' +
+    '<rect x="50" y="414" width="44" height="8" rx="3" fill="#6b4226"/>' +
+    '<path class="flame" d="M72 416 Q54 398 66 382 Q68 394 74 388 Q78 372 84 366 Q92 386 84 400 Q92 406 72 416 Z" fill="#ff9f2e"/>' +
+    '<path class="flame" d="M72 414 Q64 402 70 392 Q74 398 78 390 Q84 402 72 414 Z" fill="#ffe07a" style="animation-delay:.2s"/>' +
+    '<rect x="30" y="296" width="12" height="12" rx="2" fill="#d6453d"/><rect x="100" y="294" width="14" height="14" rx="2" fill="#3f7d3a"/></g>';
+}
+
+// Christmas tree at (cx, base)
+function tree(cx) {
+  var s = '<g id="tree"><ellipse cx="' + cx + '" cy="440" rx="70" ry="10" fill="#000" opacity=".08"/>' +
+    '<path d="M' + (cx - 30) + ' 392 H' + (cx + 30) + ' L' + (cx + 24) + ' 440 H' + (cx - 24) + ' Z" fill="#c8703c" stroke="#9a5228" stroke-width="3"/>' +
+    '<rect x="' + (cx - 34) + '" y="386" width="68" height="12" rx="4" fill="#d9824a"/>';
+  var layers = [[112, 70, 200], [170, 100, 270], [236, 130, 345], [306, 160, 405]];
+  layers.forEach(function (L) {
+    s += '<path d="M' + cx + ' ' + L[0] + ' Q' + (cx - L[1] * 0.7) + ' ' + (L[2] - 30) + ' ' + (cx - L[1]) + ' ' + L[2] + ' Q' + cx + ' ' + (L[2] + 22) + ' ' + (cx + L[1]) + ' ' + L[2] + ' Q' + (cx + L[1] * 0.7) + ' ' + (L[2] - 30) + ' ' + cx + ' ' + L[0] + ' Z" fill="url(#treeG)" stroke="#1b5e31" stroke-width="2.5" stroke-linejoin="round"/>';
+  });
+  s += '<ellipse class="targetGlow" cx="' + cx + '" cy="280" rx="150" ry="180" fill="#ffe27a"/>';
+  s += '<g id="lights"></g><g id="decos"></g><g id="topstar"></g></g>';
+  return s;
+}
+
+/* ======================= Game state ======================= */
+var svg = document.getElementById("svg");
+var tray = document.getElementById("tray");
+var stage = document.getElementById("stage");
+var sceneNo = 0, phase = "", token = 0;
+var timers = [];
+function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
+function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+var TREE_X = 200;
+var SLOTS = {
+  biscuit: [[200, 190], [166, 262], [236, 262], [140, 340], [262, 340]],
+  cane: [[186, 228], [216, 228], [176, 306], [226, 306]],
+  bell: [[200, 290], [160, 372], [242, 372]],
+  paper: [["chain", 200, 236], ["pstar", 160, 214], ["heart", 240, 214], ["chain", 200, 312], ["heart", 150, 330], ["pstar", 252, 330], ["chain", 200, 380], ["pstar", 200, 160]]
+};
+var decos = []; // {kind, slot, counted}
+var crumbs = null;
+
+function dots() {
+  var ds = document.querySelectorAll("#dots i");
+  for (var i = 0; i < ds.length; i++) ds[i].className = (i + 1 < sceneNo) ? "done" : (i + 1 === sceneNo ? "on" : "");
+}
+
+function renderRoom(opts) {
+  opts = opts || {};
+  svg.innerHTML = room() + (opts.noTree ? "" : tree(TREE_X)) + '<g id="chars"></g><g id="extra"></g>';
+  drawDecos();
+}
+function decoMarkup(d, i) {
+  var x, y, inner;
+  if (d.kind === "paper") { var p = SLOTS.paper[d.slot]; x = p[1]; y = p[2]; inner = ART[p[0]](); }
+  else { var q = SLOTS[d.kind][d.slot]; x = q[0]; y = q[1]; inner = ART[d.kind](); }
+  var tag = d.counted ? '<text class="numtag" x="' + (x + 18) + '" y="' + (y - 14) + '" text-anchor="middle">' + d.counted + '</text>' : "";
+  return '<g transform="translate(' + x + ' ' + y + ')"><g class="deco' + (d.counted ? " counted" : "") + (d.eaten ? " eaten" : "") + '" data-i="' + i + '">' +
+    inner + '<circle class="hit" r="30"/></g></g>' + tag;
+}
+function drawDecos() {
+  var g = document.getElementById("decos"); if (!g) return;
+  g.innerHTML = decos.map(decoMarkup).join("");
+  var ts = document.getElementById("topstar");
+  if (ts) ts.innerHTML = goldStar ? '<g class="deco" transform="translate(' + TREE_X + ' 104)">' + ART.gold() + '</g>' : "";
+  var lg = document.getElementById("lights");
+  if (lg) {
+    var s = "", pts = [[200,150],[180,200],[222,204],[160,250],[240,252],[200,270],[140,320],[262,322],[200,345],[176,372],[226,372],[200,395]];
+    var cols = ["#ff5a5a", "#ffd23f", "#5ad1ff", "#ff8ad1", "#9dff6b"];
+    pts.forEach(function (p, i) { s += '<circle class="light" cx="' + p[0] + '" cy="' + p[1] + '" r="6" fill="' + cols[i % cols.length] + '" stroke="#fff6" stroke-width="1.5"/>'; });
+    lg.innerHTML = s;
+  }
+}
+var goldStar = false, lightsOn = false;
+
+function setChar(id, x, y, scale, inner, cls) {
+  var g = document.getElementById(id);
+  if (!g) { g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("id", id); document.getElementById("chars").appendChild(g); }
+  g.setAttribute("class", "char tappable " + (cls || ""));
+  g.innerHTML = '<g transform="translate(' + x + ' ' + y + ') scale(' + scale + ')">' + inner + '<rect x="-50" y="-110" width="100" height="210" fill="transparent"/></g>';
+  g.dataset.x = x;
+  return g;
+}
+function moveChar(id, x, y, scale) {
+  var g = document.getElementById(id); if (!g) return;
+  var inner = g.firstChild; if (!inner) return;
+  var sc = scale || (inner.getAttribute("transform").match(/scale\(([^)]+)\)/) || [0, 1])[1];
+  inner.setAttribute("transform", "translate(" + x + " " + y + ") scale(" + sc + ")");
+}
+function removeChar(id) { var g = document.getElementById(id); if (g) g.remove(); }
+function redrawPip(o, cls) { var g = document.getElementById("pip"); if (!g) return; var t = g.firstChild.getAttribute("transform"); g.firstChild.innerHTML = pip(o) + '<rect x="-50" y="-110" width="100" height="210" fill="transparent"/>'; if (cls !== undefined) g.setAttribute("class", "char tappable " + cls); }
+function redrawPosy(o) { var g = document.getElementById("posy"); if (!g) return; g.firstChild.innerHTML = posy(o) + '<rect x="-50" y="-110" width="100" height="210" fill="transparent"/>'; }
+
+/* ---------- tray & drag/tap ---------- */
+var trayItems = [], selected = null, onPlace = null, placeKind = null;
+function clearTray() { tray.innerHTML = ""; tray.className = "empty"; trayItems = []; selected = null; onPlace = null; }
+function showTray(kinds, labels, handler) {
+  tray.innerHTML = ""; tray.className = ""; trayItems = []; selected = null; onPlace = handler;
+  kinds.forEach(function (k, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "item"; b.dataset.kind = k; b.dataset.idx = i;
+    b.setAttribute("aria-label", labels ? labels[i] : k);
+    b.innerHTML = iconSvg(k) + (labels ? '<span class="lbl">' + labels[i] + '</span>' : "");
+    tray.appendChild(b); trayItems.push(b);
+    b.addEventListener("pointerdown", onItemDown);
+  });
+  resetIdle();
+}
+var drag = null;
+function onItemDown(e) {
+  var b = e.currentTarget; if (b.classList.contains("used") || !onPlace) return;
+  e.preventDefault();
+  drag = { b: b, x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId };
+  try { b.setPointerCapture(e.pointerId); } catch (err) {}
+  resetIdle();
+}
+window.addEventListener("pointermove", function (e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+  if (!drag.moved && Math.hypot(dx, dy) > 10) {
+    drag.moved = true;
+    var gh = document.getElementById("ghost");
+    gh.innerHTML = iconSvg(drag.b.dataset.kind); gh.style.display = "block";
+  }
+  if (drag.moved) { var gh2 = document.getElementById("ghost"); gh2.style.transform = "translate(" + (e.clientX - 42) + "px," + (e.clientY - 52) + "px)"; }
+});
+function endDrag(e) {
+  if (!drag || (e.pointerId !== undefined && e.pointerId !== drag.id)) return;
+  var d = drag; drag = null;
+  document.getElementById("ghost").style.display = "none";
+  if (!onPlace || d.b.classList.contains("used")) return;
+  if (!d.moved) { // tap: select then place (tap again also places)
+    placeItem(d.b);
+    return;
+  }
+  var r = stage.getBoundingClientRect();
+  var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  if (inside) placeItem(d.b, e.clientX, e.clientY);
+  else { sfx("pop"); }
+}
+window.addEventListener("pointerup", endDrag);
+window.addEventListener("pointercancel", function (e) { if (drag) { drag = null; document.getElementById("ghost").style.display = "none"; } });
+function placeItem(b) {
+  if (!onPlace) return;
+  var ok = onPlace(b.dataset.kind, b);
+  if (ok !== false) { b.classList.add("used"); b.classList.remove("sel", "hint"); }
+  selected = null;
+  resetIdle();
+}
+
+/* tap on stage elements */
+stage.addEventListener("pointerup", function (e) {
+  if (drag) return;
+  var t = e.target;
+  var deco = t.closest ? t.closest(".deco") : null;
+  if (deco && stageTap && stageTap.deco) { stageTap.deco(parseInt(deco.dataset.i, 10)); return; }
+  var ch = t.closest ? t.closest(".char") : null;
+  if (ch && stageTap && stageTap.char) { stageTap.char(ch.id); return; }
+  var door = t.closest ? t.closest("#door") : null;
+  if (door && stageTap && stageTap.door) { stageTap.door(); return; }
+  var gf = t.closest ? t.closest(".gift") : null;
+  if (gf && stageTap && stageTap.gift) { stageTap.gift(gf.dataset.who); return; }
+  if (stageTap && stageTap.any) stageTap.any();
+});
+var stageTap = null;
+
+/* idle hints */
+var idleT = null;
+function resetIdle() {
+  clearTimeout(idleT);
+  trayItems.forEach(function (b) { b.classList.remove("hint"); });
+  svg.classList.remove("hinting", "doorhint");
+  idleT = setTimeout(function () {
+    var live = trayItems.filter(function (b) { return !b.classList.contains("used"); });
+    if (live.length && onPlace) { live[0].classList.add("hint"); svg.classList.add("hinting"); }
+    else if (phase === "send") svg.classList.add("doorhint");
+    else if (stageTap && stageTap.hint) stageTap.hint();
+  }, 5000);
+}
+["pointerdown", "keydown"].forEach(function (ev) { window.addEventListener(ev, function () { if (sceneNo) resetIdle(); }, true); });
+
+function bubble(n) {
+  var b = document.getElementById("countBubble");
+  b.textContent = n; b.classList.add("show");
+  clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove("show"); }, 1400);
+}
+function popword(text) {
+  var w = document.createElement("div"); w.className = "popword"; w.textContent = text;
+  document.getElementById("fxLayer").appendChild(w);
+  requestAnimationFrame(function () { w.classList.add("show"); });
+  setTimeout(function () { w.classList.remove("show"); setTimeout(function () { w.remove(); }, 400); }, 1500);
+}
+function confetti(n) {
+  var L = document.getElementById("fxLayer"), cols = ["#e8453c", "#ffd23f", "#3fae5a", "#4f9dde", "#ff8ad1", "#fff"];
+  for (var i = 0; i < n; i++) {
+    var c = document.createElement("div"); c.className = "confetti";
+    c.style.left = Math.random() * 100 + "%"; c.style.background = cols[i % cols.length];
+    c.style.animationDuration = 2.2 + Math.random() * 2 + "s"; c.style.animationDelay = Math.random() * 0.8 + "s";
+    if (i % 3 === 0) { c.style.borderRadius = "50%"; c.style.background = "#fff"; }
+    L.appendChild(c); (function (el) { setTimeout(function () { el.remove(); }, 5200); })(c);
+  }
+}
+function bigButton(label, cls, fn) {
+  tray.innerHTML = ""; tray.className = ""; trayItems = []; onPlace = null;
+  var b = document.createElement("button"); b.type = "button"; b.className = "bigbtn pulse " + (cls || ""); b.textContent = label;
+  b.addEventListener("click", function () { sfx("pop"); fn(); });
+  tray.appendChild(b);
+}
+
+/* ======================= Scenes ======================= */
+function startScene(n) {
+  clearTimers(); stopVoice(); clearTray(); stageTap = null;
+  document.getElementById("fxLayer").innerHTML = "";
+  sceneNo = n; dots();
+  [scene1, scene2, scene3, scene4, scene5, scene6][n - 1]();
+}
+
+/* ---- generic hanging scene for treats ---- */
+function hangScene(n, kind, total, introKey, introText, after) {
+  phase = "hang";
+  renderRoom();
+  setChar("pip", 92, 372, 0.95, pip({}));
+  setChar("posy", 318, 372, 0.95, posy({}));
+  var placedCount = decos.filter(function (d) { return d.kind === kind; }).length;
+  var kinds = [], labels = [];
+  for (var i = placedCount; i < total; i++) { kinds.push(kind); labels.push(""); }
+  say(introKey, introText);
+  showTray(kinds, null, function () {
+    var slot = decos.filter(function (d) { return d.kind === kind; }).length;
+    decos.push({ kind: kind, slot: slot });
+    drawDecos(); sfx("place");
+    var c = slot + 1; bubble(c);
+    speak("n" + c);
+    if (c >= total) { later(after, 1500); }
+    return true;
+  });
+}
+
+/* Posy leaves through the door, Pip sneaks and eats */
+function sendPhase(n, goKey, goText) {
+  phase = "send"; clearTray();
+  say(goKey, goText);
+  redrawPosy({ wave: true });
+  stageTap = { char: function (id) { if (id === "posy") leave(); }, door: leave };
+  var sent = false;
+  function leave() {
+    if (sent) return; sent = true; stageTap = null; svg.classList.remove("doorhint");
+    sfx("pop"); speak("s1_bye", "See you soon!");
+    moveChar("posy", 372, 372, 0.7);
+    later(function () { var p = document.getElementById("posy"); if (p) p.style.opacity = 0; }, 900);
+    later(function () { removeChar("posy"); sneak(n); }, 1700);
+  }
+  resetIdle();
+}
+
+function sneak(n) {
+  phase = "sneak";
+  var my = token;
+  sfx("tiptoe");
+  var p = document.getElementById("pip"); if (p) p.classList.add("tiptoe");
+  moveChar("pip", 150, 372, 0.95);
+  later(function () {
+    if (p) p.classList.remove("tiptoe");
+    if (n === 1) { eatOne("biscuit"); sfx("crunch"); crumbs = "biscuit"; speak("s1_eat", "Tiptoe, tiptoe... Crunch!"); popword("CRUNCH!"); }
+    if (n === 2) { eatOne("cane"); sfx("munch"); crumbs = "cane"; speak("s2_eat", "Tiptoe, tiptoe... Munch!"); popword("MUNCH!"); }
+    if (n === 3) { gobbleAll(); }
+    redrawPip({ crumbs: crumbs, mood: "guilty" });
+  }, 1300);
+  later(function () { moveChar("pip", 92, 372, 0.95); }, 3000);
+  later(function () { posyReturns(n); }, n === 3 ? 5600 : 4400);
+}
+function eatOne(kind) {
+  for (var i = decos.length - 1; i >= 0; i--) if (decos[i].kind === kind) { decos[i].eaten = true; break; }
+  drawDecos();
+  later(function () { decos = decos.filter(function (d) { return !d.eaten; }); drawDecos(); }, 700);
+}
+function gobbleAll() {
+  speak("s3_eat", "Gobble, gobble, gobble! Pip ate all the treats!");
+  popword("GOBBLE!");
+  var order = decos.slice().reverse();
+  order.forEach(function (d, k) {
+    later(function () { d.eaten = true; drawDecos(); sfx(k % 2 ? "munch" : "crunch"); }, 300 + k * 380);
+  });
+  later(function () { decos = []; drawDecos(); crumbs = "biscuit"; redrawPip({ crumbs: "biscuit", mood: "guilty" }); }, 400 + order.length * 380 + 600);
+}
+function posyReturns(n) {
+  phase = "return";
+  setChar("posy", 372, 372, 0.7, posy({}));
+  var p = document.getElementById("posy"); p.style.opacity = 0;
+  later(function () { p.style.opacity = 1; moveChar("posy", 318, 372, 0.95); }, 50);
+  later(function () {
+    redrawPosy({ mood: "surprised" });
+    if (n === 1) detective(1, "biscuit", 4);
+    else if (n === 2) detective(2, "cane", 3);
+    else {
+      phase = "bare";
+      say("s3_back", "Oh no! Zero treats left! The tree is empty!").then(function () {
+        later(function () { say("s3_next", "Where is Pip? Let's find him!"); }, 400);
+        later(function () { startScene(4); }, 3800);
+      });
+    }
+  }, 1300);
+}
+
+function detective(n, kind, total) {
+  phase = "count";
+  var counted = 0;
+  say("s" + n + "_back", n === 1 ? "There were five biscuits... now there are only four! Who ate one?" : "There were four candy canes... now there are only three! Who ate one?").then(function () {
+    if (phase === "count") say("s" + n + "_count", n === 1 ? "Tap the biscuits on the tree and count them!" : "Tap the candy canes on the tree and count them!");
+  });
+  stageTap = {
+    deco: function (i) {
+      var d = decos[i]; if (!d) return;
+      if (phase === "count") {
+        if (d.kind !== kind || d.counted) return;
+        counted++; d.counted = counted; drawDecos(); sfx("count"); bubble(counted);
+        speak("n" + counted);
+        if (counted >= total) {
+          phase = "who";
+          later(function () { popword(counted + "!"); }, 500);
+          later(function () { say("s" + n + "_who", "Who ate one? Tap the cheeky snacker!"); }, 1300);
+        }
+      }
+    },
+    char: function (id) {
+      if (id !== "pip") { if (id === "posy") { sfx("giggle"); } return; }
+      if (phase === "count") { say("s" + n + "_first", n === 1 ? "First, let's count the biscuits!" : "First, let's count the candy canes!"); return; }
+      if (phase !== "who") return;
+      phase = "caught"; stageTap = null;
+      sfx("giggle"); confetti(30);
+      redrawPip({ crumbs: crumbs, mood: "happy" }, "dance");
+      popword("Pip!");
+      say("s" + n + "_caught", n === 1 ? "It was Pip! Look at the crumbs on his face! Cheeky Pip!" : "It was Pip! Look at the sticky red crumbs on his whiskers!").then(function () {
+        later(function () { crumbs = null; startScene(n + 1); }, 900);
+      });
+    },
+    hint: function () {
+      if (phase === "count") { var g = document.querySelector("#decos .deco:not(.counted)"); if (g) g.style.filter = "drop-shadow(0 0 8px #ffd23f)"; }
+      if (phase === "who") { var pp = document.getElementById("pip"); if (pp) pp.classList.add("tiptoe"); }
+    }
+  };
+}
+
+function scene1() {
+  decos = []; goldStar = false; crumbs = null;
+  hangScene(1, "biscuit", 5, "s1_intro", "Let's hang five star biscuits on the Christmas tree!", function () {
+    popword("5!"); sfx("twinkle");
+    later(function () { sendPhase(1, "s1_go", "I'm going to fetch the candy canes! Tap me, or tap the door!"); }, 900);
+  });
+}
+function biscuitsLeft() { decos = []; for (var i = 0; i < 4; i++) decos.push({ kind: "biscuit", slot: i }); }
+function scene2() {
+  biscuitsLeft();
+  hangScene(2, "cane", 4, "s2_intro", "Now let's hang four candy canes on the tree!", function () {
+    popword("4!"); sfx("twinkle");
+    later(function () { sendPhase(2, "s2_go", "I'm going to get the chocolate bells! Tap me, or tap the door!"); }, 900);
+  });
+}
+function scene3() {
+  biscuitsLeft(); decos.push({ kind: "cane", slot: 0 }, { kind: "cane", slot: 1 }, { kind: "cane", slot: 2 });
+  hangScene(3, "bell", 3, "s3_intro", "Let's hang three chocolate bells on the tree!", function () {
+    popword("3!"); sfx("twinkle");
+    later(function () { sendPhase(3, "s3_go", "I'm going to get the Christmas star! Tap me, or tap the door!"); }, 900);
+  });
+}
+
+/* ---- Scene 4: tummy ache ---- */
+function sofa() {
+  return '<g id="sofa"><ellipse cx="200" cy="470" rx="170" ry="12" fill="#000" opacity=".08"/>' +
+    '<rect x="40" y="300" width="320" height="110" rx="30" fill="#6aa6a0"/>' +
+    '<rect x="30" y="380" width="340" height="80" rx="22" fill="#7fb8b1"/>' +
+    '<rect x="22" y="330" width="50" height="130" rx="20" fill="#5d9791"/><rect x="328" y="330" width="50" height="130" rx="20" fill="#5d9791"/>' +
+    '<rect x="50" y="452" width="14" height="22" fill="#6b4226"/><rect x="336" y="452" width="14" height="22" fill="#6b4226"/>' +
+    '<rect x="70" y="318" width="60" height="60" rx="12" fill="#f2c14e" transform="rotate(-10 100 348)"/>' +
+    '</g>';
+}
+var careDone = {};
+function scene4() {
+  phase = "care"; decos = [];
+  svg.innerHTML = room() + tree(TREE_X) + sofa() + '<g id="chars"></g><g id="extra"></g>';
+  // Pip lying on sofa
+  var g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("id", "pip"); g.setAttribute("class", "char");
+  g.innerHTML = '<g transform="translate(190 372) rotate(-78) scale(0.95)"><g class="breathe">' + pip({ mood: "sick", crumbs: "biscuit" }) + '</g></g>';
+  document.getElementById("chars").appendChild(g);
+  setChar("posy", 330, 392, 0.9, posy({ mood: "surprised" }));
+  careDone = {};
+  say("s4_intro", "Oh no! Poor Pip is lying on the sofa.").then(function () {
+    sfx("rumble");
+    return laterSpeak("s4_pip", '"Ohhh, my tummy hurts..."');
+  }).then(function () {
+    return laterSpeak("s4_care", "Let's help Pip feel better! Give him some water, a cozy blanket, and a big hug!");
+  });
+  showTray(["water", "blanket", "hug"], ["Water", "Blanket", "Hug"], function (kind) {
+    if (careDone[kind]) return false;
+    careDone[kind] = true;
+    var ex = document.getElementById("extra");
+    if (kind === "water") { ex.insertAdjacentHTML("beforeend", '<g class="fadein" transform="translate(262 420) scale(.8)">' + ART.water() + '</g>'); sfx("pop"); speak("s4_water", "Here is some water for you, Pip."); }
+    if (kind === "blanket") { ex.insertAdjacentHTML("beforeend", '<g class="fadein"><path d="M120 372 Q190 340 262 372 L266 440 Q190 452 116 440 Z" fill="#8f7bd6" opacity=".95"/><path d="M130 400 Q190 380 258 400 M128 424 Q190 406 262 424" stroke="#b9aaf0" stroke-width="4" fill="none"/></g>'); sfx("pop"); speak("s4_blanket", "A cozy blanket. There, there."); }
+    if (kind === "hug") { ex.insertAdjacentHTML("beforeend", '<g transform="translate(200 320)">' + heartPath(0, 0, 2.2, "#ef5b7a").replace("<path ", '<path class="heart" ') + '</g><g transform="translate(170 300)">' + heartPath(0, 0, 1.5, "#ff8aa5").replace("<path ", '<path class="heart" style="animation-delay:.3s" ') + '</g>'); sfx("hug"); speak("s4_hug", "A big, big hug!"); }
+    if (careDone.water && careDone.blanket && careDone.hug) later(pipBetter, 2200);
+    return true;
+  });
+}
+function laterSpeak(k, t) { return new Promise(function (res) { later(function () { say(k, t).then(res); }, 350); }); }
+function pipBetter() {
+  phase = "better"; clearTray();
+  var g = document.getElementById("pip");
+  g.innerHTML = '<g transform="translate(180 330) scale(0.95)">' + pip({ mood: "smile" }) + '</g>';
+  sfx("twinkle");
+  say("s4_thanks", '"Thank you, Posy! I\'m sorry! I ate all the decorations."').then(function () {
+    return laterSpeak("s4_know", '"Yes, I know, Pip. Let\'s make some paper decorations!"');
+  }).then(function () { later(function () { startScene(5); }, 800); });
+}
+
+/* ---- Scene 5: paper crafts ---- */
+var paperPlaced = 0, paperUsed = {};
+function scene5() {
+  phase = "paper"; decos = []; goldStar = false; lightsOn = false;
+  renderRoom();
+  setChar("pip", 92, 372, 0.95, pip({ mood: "happy" }));
+  setChar("posy", 318, 372, 0.95, posy({}));
+  paperPlaced = 0; paperUsed = {};
+  say("s5_intro", "Let's make paper decorations! You can't eat paper!");
+  var kinds = SLOTS.paper.map(function (p) { return p[0] === "pstar" ? "pstar" : p[0]; });
+  showTray(kinds, null, function (kind, b) {
+    var slot = parseInt(b.dataset.idx, 10);
+    if (paperUsed[slot]) return false;
+    paperUsed[slot] = true;
+    decos.push({ kind: "paper", slot: slot }); paperPlaced++;
+    drawDecos(); sfx("place"); bubble(paperPlaced);
+    if (paperPlaced >= SLOTS.paper.length) later(askStar, 900);
+    return true;
+  });
+}
+function askStar() {
+  phase = "star";
+  say("s5_star", "Now put the big golden star on top of the tree!");
+  showTray(["gold"], ["Star"], function () {
+    goldStar = true; drawDecos(); sfx("twinkle");
+    later(askLight, 900);
+    return true;
+  });
+}
+function askLight() {
+  phase = "light";
+  say("s5_light", "Wonderful! Now tap Light Up!");
+  bigButton("✨ Light Up!", "gold", lightUp);
+}
+function lightUp() {
+  if (phase !== "light") return;
+  phase = "lit";
+  svg.classList.add("lit"); lightsOn = true;
+  sfx("chime"); later(function () { sfx("jingle"); }, 700);
+  var pp = document.getElementById("pip"), po = document.getElementById("posy");
+  if (pp) pp.classList.add("dance"); if (po) po.classList.add("dance");
+  redrawPip({ mood: "happy", wave: true }, "dance"); redrawPosy({ wave: true });
+  confetti(40);
+  clearTray();
+  say("s5_cheer", "Hooray! The tree looks beautiful! Merry Christmas!").then(function () {
+    later(function () { startScene(6); }, 5200);
+  });
+}
+
+/* ---- Scene 6: presents ---- */
+function gift(who, x, color, ribbon) {
+  return '<g class="gift shake" data-who="' + who + '" transform="translate(' + x + ' 0)">' +
+    '<g class="present-item" transform="translate(0 -34)">' + (who === "posy" ? scissors() : toothbrush()) + '</g>' +
+    '<rect x="-40" y="-60" width="80" height="60" rx="6" fill="' + color + '"/>' +
+    '<rect x="-7" y="-60" width="14" height="60" fill="' + ribbon + '"/>' +
+    '<g class="lid"><rect x="-46" y="-72" width="92" height="16" rx="4" fill="' + color + '"/><rect x="-7" y="-72" width="14" height="16" fill="' + ribbon + '"/>' +
+    '<path d="M0 -72 Q-22 -92 -8 -80 Q0 -76 0 -72 Q22 -92 8 -80 Q0 -76 0 -72" fill="' + ribbon + '" stroke="' + ribbon + '" stroke-width="3"/></g>' +
+    '<rect x="-50" y="-80" width="100" height="90" fill="transparent"/></g>';
+}
+function scissors() {
+  return '<g transform="scale(1.1)"><circle cx="-10" cy="14" r="8" fill="none" stroke="#e85d75" stroke-width="5"/><circle cx="10" cy="14" r="8" fill="none" stroke="#e85d75" stroke-width="5"/>' +
+    '<g fill="#fff"><circle cx="-10" cy="14" r="2"/><circle cx="10" cy="14" r="2"/></g>' +
+    '<path d="M-6 8 L8 -26 L4 -28 L-10 6 Z" fill="#c9d3dc" stroke="#8a97a3" stroke-width="1.5"/><path d="M6 8 L-8 -26 L-4 -28 L10 6 Z" fill="#dde4ea" stroke="#8a97a3" stroke-width="1.5"/>' +
+    '<circle cx="0" cy="-4" r="2.5" fill="#f2c14e"/></g>';
+}
+function toothbrush() {
+  var cols = ["#e8453c", "#f39c12", "#f1c40f", "#3fae5a", "#4f9dde", "#9b59b6"];
+  var s = '<g transform="rotate(20)"><rect x="-5" y="-30" width="10" height="60" rx="5" fill="#f7f7f7" stroke="#ccc"/>';
+  cols.forEach(function (c, i) { s += '<rect x="-5" y="' + (-28 + i * 9) + '" width="10" height="6" fill="' + c + '"/>'; });
+  s += '<rect x="-7" y="-44" width="14" height="16" rx="4" fill="#fff" stroke="#bbb"/><path d="M-6 -44 V-36 M-2 -44 V-36 M2 -44 V-36 M6 -44 V-36" stroke="#9fd3f0" stroke-width="2"/></g>';
+  return s;
+}
+var opened = {};
+function scene6() {
+  phase = "gifts"; decos = [];
+  SLOTS.paper.forEach(function (p, i) { decos.push({ kind: "paper", slot: i }); });
+  goldStar = true;
+  renderRoom();
+  svg.classList.add("lit");
+  setChar("pip", 80, 372, 0.9, pip({ mood: "happy" }));
+  setChar("posy", 330, 372, 0.9, posy({}));
+  document.getElementById("extra").innerHTML = '<g transform="translate(0 470)">' + gift("posy", 166, "#e85d75", "#fff") + gift("pip", 238, "#4f9dde", "#ffd23f") + '</g>';
+  opened = {};
+  say("s6_intro", "It's Christmas morning! There are presents under the tree! Tap a present to open it!");
+  stageTap = { gift: openGift, hint: function () { } };
+}
+function openGift(who) {
+  if (phase !== "gifts" || opened[who]) return;
+  opened[who] = true;
+  var g = document.querySelector('.gift[data-who="' + who + '"]');
+  if (g) { g.classList.remove("shake"); g.classList.add("opened"); }
+  sfx("unwrap"); later(function () { sfx("twinkle"); }, 300);
+  var line = who === "posy" ? say("s6_posy", '"Polka-dot scissors! Thank you, Pip!"') : say("s6_pip", '"A rainbow toothbrush! That\'s just what I need! Thank you, Posy!"');
+  if (who === "posy") redrawPosy({ wave: true }); else redrawPip({ mood: "happy", wave: true });
+  line.then(function () {
+    if (opened.posy && opened.pip && phase === "gifts") later(finale, 500);
+  });
+}
+function finale() {
+  phase = "finale"; stageTap = null;
+  confetti(70); sfx("jingle");
+  var pp = document.getElementById("pip"), po = document.getElementById("posy");
+  if (pp) pp.classList.add("dance"); if (po) po.classList.add("dance");
+  popword("Merry Christmas!");
+  say("s6_end", "Merry Christmas, Pip and Posy! Merry Christmas, everyone!");
+  later(function () { confetti(40); }, 2500);
+  bigButton("▶ Play Again!", "green", function () { startScene(1); });
+}
+
+/* ======================= Cover & controls ======================= */
+(function coverArt() {
+  var c = document.getElementById("coverSvg");
+  c.innerHTML = '<defs><linearGradient id="ctree" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4faa5c"/><stop offset="1" stop-color="#1f6e3a"/></linearGradient></defs>' +
+    '<g>' + snow(26, 400, 420) + '</g>' +
+    '<path d="M0 360 Q100 330 200 356 T400 350 V420 H0 Z" fill="#fff"/>' +
+    '<g transform="translate(200 0)"><path d="M-26 330 H26 L20 372 H-20 Z" fill="#c8703c"/>' +
+    [[60, 60, 140], [110, 90, 210], [170, 120, 280], [236, 150, 340]].map(function (L) { return '<path d="M0 ' + L[0] + ' Q' + (-L[1] * 0.7) + ' ' + (L[2] - 30) + ' ' + (-L[1]) + ' ' + L[2] + ' Q0 ' + (L[2] + 20) + ' ' + L[1] + ' ' + L[2] + ' Q' + (L[1] * 0.7) + ' ' + (L[2] - 30) + ' 0 ' + L[0] + ' Z" fill="url(#ctree)" stroke="#1b5e31" stroke-width="2.5"/>'; }).join("") +
+    '<g transform="translate(0 52)">' + ART.gold() + '</g></g>' +
+    '<g transform="translate(78 300) scale(1.05)">' + pip({ wave: true }) + '</g>' +
+    '<g transform="translate(322 306) scale(1.05)">' + posy({ wave: true }) + '</g>';
+})();
+
+document.getElementById("playBtn").addEventListener("click", function () {
+  unlock(); sfx("chime");
+  document.getElementById("cover").classList.add("hidden");
+  startScene(1);
+});
+document.getElementById("repeatBtn").addEventListener("click", function () { unlock(); sfx("pop"); speak(sceneNo ? lastLine : "cover"); });
+document.getElementById("muteBtn").addEventListener("click", function () {
+  muted = !muted;
+  this.textContent = muted ? "🔕" : "🔔";
+  this.classList.toggle("off", muted);
+  if (muted) { stopVoice(true); }
+});
+// gentle cover voice on first touch if allowed (ignored when autoplay blocked)
+document.addEventListener("pointerdown", function firstTouch() {
+  document.removeEventListener("pointerdown", firstTouch);
+}, { once: true });
+
+window.__game = { startScene: startScene, state: function () { return { sceneNo: sceneNo, phase: phase, decos: decos.length }; } };
+})();
+</script>
 </body>
 </html>
