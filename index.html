@@ -102,6 +102,10 @@
     border-color: var(--maisy-border);
     box-shadow: 0 6px 0 rgba(59, 130, 246, .16), 0 12px 24px rgba(58, 46, 42, .06);
   }
+  .series[data-series="pip-posy"] {
+    border-color: #f0b4a8;
+    box-shadow: 0 6px 0 rgba(200, 60, 50, .14), 0 12px 24px rgba(58, 46, 42, .06);
+  }
 
   .series-toggle {
     width: 100%;
@@ -119,6 +123,9 @@
   }
   .series[data-series="maisy"] .series-toggle {
     background: var(--maisy-bg);
+  }
+  .series[data-series="pip-posy"] .series-toggle {
+    background: linear-gradient(135deg, #ffe3dc 0%, #e3f6df 55%, #fff3cf 100%);
   }
   .series-toggle:active { transform: scale(.99); }
 
@@ -150,6 +157,9 @@
   }
   .series[data-series="maisy"] .series-count {
     background: var(--maisy-badge);
+  }
+  .series[data-series="pip-posy"] .series-count {
+    background: #d6453d;
   }
   .series-sub {
     font-size: 14px;
@@ -193,6 +203,10 @@
     border-color: #cfe4ff;
     box-shadow: 0 4px 0 rgba(59, 130, 246, .15), 0 6px 16px rgba(0,0,0,.04);
   }
+  .series[data-series="pip-posy"] a.game {
+    border-color: #f6d2c8;
+    box-shadow: 0 4px 0 rgba(200, 60, 50, .14), 0 6px 16px rgba(0,0,0,.04);
+  }
   a.game:active { transform: translateY(3px); }
   a.game .icon { font-size: 38px; line-height: 1; flex-shrink: 0; }
   a.game .info { flex: 1; min-width: 0; }
@@ -207,6 +221,9 @@
   }
   .series[data-series="maisy"] a.game .go {
     background: var(--maisy-badge);
+  }
+  .series[data-series="pip-posy"] a.game .go {
+    background: #d6453d;
   }
 
   footer { margin-top: 32px; font-size: 14px; color: #a3938a; text-align: center; }
@@ -355,6 +372,30 @@
         </a>
       </div>
     </section>
+    <section class="series" data-series="pip-posy" id="pip-posy">
+      <button class="series-toggle" type="button" aria-expanded="false" aria-controls="series-body-pip-posy">
+        <div class="series-icon">🎄</div>
+        <div class="series-meta">
+          <div class="series-title-row">
+            <span class="series-name">波西和皮普 (Pip and Posy)</span>
+            <span class="series-count">1 个游戏</span>
+          </div>
+          <div class="series-sub">Pip and Posy 绘本互动系列</div>
+        </div>
+        <div class="series-arrow">展开 ▾</div>
+      </button>
+      <div class="series-body" id="series-body-pip-posy">
+        <a class="game" href="./pip-posy-christmas-tree/">
+          <div class="icon">🎄</div>
+          <div class="info">
+            <div class="title">波西和皮普：圣诞树（全英文）</div>
+            <div class="desc">装扮圣诞树 · 皮普偷吃饼干彩蛋 · 亮灯跳舞派对</div>
+          </div>
+          <div class="go">开始玩 ▶</div>
+        </a>
+      </div>
+    </section>
+
   </main>
 
   <footer>每天玩一玩，开心玩中学 ⭐</footer>
