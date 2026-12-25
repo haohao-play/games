@@ -1,4 +1,4 @@
-const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225stomp6");
+const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225wavehand");
 let ctx,
   enabled = true,
   player = null,
@@ -595,6 +595,12 @@ export function fx(key = "ding", n = 1) {
     case "num-act-5":
     case "num-act-7":
     case "num-act-8":
+      playSfxFile(`./audio/sfx-num-act-8.mp3?v=${ASSET_V}`, () => {
+        [0.52, 1.06, 1.60, 2.15, 2.69, 3.23, 3.77, 4.31].forEach((t, i) => {
+          noise(0.24, i % 2 === 0 ? 860 : 720, Math.max(0, t - 0.1));
+        });
+      });
+      break;
     case "num-act-9":
     case "num-act-10":
       playSfxFile(`./audio/sfx-${key}.mp3?v=${ASSET_V}`, () => {
