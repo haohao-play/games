@@ -1,4 +1,4 @@
-import { defineVideo } from "./scene.js?v=20261225eyes";
+import { defineVideo } from "./scene.js?v=20261225mouth";
 
 const meta = [
   ["nod-head", "Nod your head", "", "body", 17],
@@ -24,7 +24,7 @@ export const cards = [
   videoCard(0, "Tap Maisy to nod your head!", "ding"),
   videoCard(1, "Tap to hear Maisy speak and watch Ostrich close and open his eyes!", "sleep", { hasAudio: true, fallbackSound: "sleep" }),
   videoCard(2, "Tap Koala to make a big happy smile!", "kiss"),
-  videoCard(3, "Tap Charley to open and close your mouth!", "boing"),
+  videoCard(3, "Tap to hear Maisy speak and watch Charley open and close his mouth!", "boing", { hasAudio: true, fallbackSound: "boing" }),
   videoCard(4, "Tap Tallulah to clap your hands!", "clap"),
   videoCard(5, "Tap to help the friends hold hands!", "ding"),
   videoCard(6, "Tap Tallulah to stomp your feet!", "step"),
