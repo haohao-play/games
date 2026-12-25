@@ -1,4 +1,4 @@
-import { defineVideo } from "./scene.js?v=20261225slowen";
+import { defineVideo } from "./scene.js?v=20261225recheck";
 
 const meta = [
   ["meow-cat", "Meow like a cat", "", "play", 33],
@@ -27,7 +27,7 @@ const specs = [
   ["Tap to watch the kangaroo hop, then Maisy hop too!", "hop", { hasAudio: true, fallbackSound: "hop" }],
   ["Tap to watch Eddie stomp, then Maisy walk like an elephant!", "elephant", { hasAudio: true, fallbackSound: "elephant" }],
   ["Tap to kick the football!", "play-football", { hasAudio: true, fallbackSound: "play-football" }],
-  ["Tap to splash and play with water!", "water"],
+  ["Tap to splash and play with water!", "water", { hasAudio: true, fallbackSound: "water" }],
   ["Tap to ride the bike! Ring, ring!", "ride-bike", { hasAudio: true, fallbackSound: "ride-bike" }],
   ["Tap Charley to rub his hungry tummy!", "rumble", { hasAudio: true, fallbackSound: "rumble" }],
   ["Tap the car to zoom forward! Vroom!", "drive-car", { hasAudio: true, fallbackSound: "drive-car" }],
