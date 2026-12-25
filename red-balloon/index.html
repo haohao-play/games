@@ -172,7 +172,7 @@
     <div id="tag"></div>
     <div id="pop-card">
       <div class="bang" id="pop-bang">砰！炸开啦！🎉</div>
-      <p id="pop-text">飞得越高，外面的空气抱抱越松，里面的小气点把气球撑得越来越大，红色外衣拉不动了，就砰地炸开啦！</p>
+      <p id="pop-text">飞得越高，外面的空气变得比里面少啦！里面的空气使劲往外撑，把红气球撑得越来越大，红色外衣拉不动了，就砰地炸开啦！</p>
       <div class="row">
         <button id="again-btn" type="button">🔁 再飞一次！</button>
       </div>
@@ -519,14 +519,18 @@
 
   var AIR = [];   // air friend slots around the balloon (angles)
   for (var ai = 0; ai < 14; ai++) AIR.push({ ang: -Math.PI / 2 + ai * (Math.PI * 2 / 14) + 0.1, ph: hash(ai + 3) * 6.28, sz: 0.85 + hash(ai + 9) * 0.3 });
+  // 10 inside air buddies (7 outer-ring pushers leaving bottom face clear + 3 inner core buddies)
   var GAS = [
-    { ang: -Math.PI / 2, d: 0, ph: 0.3, center: true },
-    { ang: -158 * Math.PI / 180, d: 1, ph: 0.0 },
-    { ang: -116 * Math.PI / 180, d: 1, ph: 2.1 },
-    { ang: -64 * Math.PI / 180, d: 1, ph: 4.2 },
-    { ang: -22 * Math.PI / 180, d: 1, ph: 1.05 },
-    { ang: 24 * Math.PI / 180, d: 1, ph: 3.15 },
-    { ang: 156 * Math.PI / 180, d: 1, ph: 5.25 }
+    { ang: -162 * Math.PI / 180, ring: 1, d: 0.5, ph: 0.0 },
+    { ang: -124 * Math.PI / 180, ring: 1, d: 0.5, ph: 1.4 },
+    { ang: -88 * Math.PI / 180,  ring: 1, d: 0.5, ph: 2.8 },
+    { ang: -52 * Math.PI / 180,  ring: 1, d: 0.5, ph: 4.1 },
+    { ang: -16 * Math.PI / 180,  ring: 1, d: 0.5, ph: 5.3 },
+    { ang: 28 * Math.PI / 180,   ring: 1, d: 0.5, ph: 0.9 },
+    { ang: 152 * Math.PI / 180,  ring: 1, d: 0.5, ph: 3.5 },
+    { ang: -145 * Math.PI / 180, ring: 0, d: 0.2, ph: 1.1 },
+    { ang: -35 * Math.PI / 180,  ring: 0, d: 0.2, ph: 3.2 },
+    { ang: 90 * Math.PI / 180,   ring: 0, d: 0.16, ph: 5.0 }
   ];
 
   var stars = [];
@@ -545,12 +549,12 @@
   var STOPS = [0, 0.33, 0.66, 1];
   function zoneOf(a) { if (a < 0.17) return 0; if (a < 0.5) return 1; if (a < 0.84) return 2; return 3; }
   var ZONE_LINE = ["ground", "climb1", "climb2", "climb3"];
-  var ZONE_TAG = ["🤗 空气紧紧抱", "抱抱变松啦！", "伸懒腰！", "快撑不住啦！"];
+  var ZONE_TAG = ["🤗 外面空气多，紧紧抱住", "外面空气少了！里面往外撑！", "外面更少，里面使劲往外撑！", "外面几乎没空气，要撑破啦！"];
   var ZONE_BUBBLE = [
-    "🌱 地面：好多空气小伙伴紧紧抱住红气球，气球刚刚好！",
-    "☁️ 云朵：空气小伙伴变少了，抱抱变松啦！小气点开始伸懒腰！",
-    "✈️ 飞机：抱抱更松了，小气点使劲伸懒腰，气球更大更亮啦！",
-    "🌌 深蓝高空：几乎没有空气抱抱了，气球鼓鼓的，马上要砰啦！"
+    "🌱 地面：外面空气好多，紧紧抱住红气球，里面的空气乖乖待着！",
+    "☁️ 云朵：外面空气少了，里面空气多一些，里面的空气开始往外撑啦！",
+    "✈️ 飞机：外面空气更少了！里面的空气使劲往外撑，把气球撑得鼓鼓的！",
+    "🌌 深蓝高空：外面几乎没空气啦！里面的空气拼命往外撑，马上要砰啦！"
   ];
 
   function flyScale(a) { return 1 + 0.62 * Math.pow(a, 1.15); }
@@ -702,257 +706,280 @@
     ctx.restore();
   }
 
-  // rhythmic outward pushing motion for air buddies inside the balloon
-  function gasPushAt(gd, t, stretch) {
-    var speed = 2.8 + 3.4 * stretch;
-    var indiv = 0.5 + 0.5 * Math.sin(t * speed + gd.ph);
-    var sync = 0.5 + 0.5 * Math.sin(t * speed * 0.7);
-    var raw = clamp(indiv * 0.72 + sync * 0.28, 0, 1);
-    var thrust = Math.pow(raw, 1.35);
-    var effort = (0.28 + 0.72 * stretch) * thrust;
-    return { thrust: thrust, effort: effort };
+  // compute rhythmic outward push force for each outer-ring inside air buddy
+  function computePushers(stretch, t) {
+    var freq = 2.6 + 2.4 * stretch;
+    var out = [];
+    for (var g = 0; g < GAS.length; g++) {
+      var gd = GAS[g];
+      if (gd.ring !== 1) continue;
+      var wave = Math.sin(t * freq + gd.ph * 0.22);
+      var heave = Math.pow(Math.max(0, wave), 1.35);
+      var force = stretch > 0.08 ? stretch * (0.35 + 0.65 * heave) : 0;
+      out.push({ ang: gd.ang, force: force, heave: heave, idx: g });
+    }
+    return out;
   }
 
-  function balloonBulgeAt(ang, stretch, t) {
-    var bump = 0;
-    for (var g = 1; g < GAS.length; g++) {
-      var gd = GAS[g];
-      var dAng = Math.atan2(Math.sin(ang - gd.ang), Math.cos(ang - gd.ang));
-      if (Math.abs(dAng) < 0.75) {
-        var p = gasPushAt(gd, t, stretch);
-        bump += Math.exp(-(dAng * dAng) / (2 * 0.23 * 0.23)) * p.effort * (0.022 + 0.068 * stretch);
+  function angleDiff(a, b) {
+    var d = a - b;
+    while (d > Math.PI) d -= 6.2831853;
+    while (d < -Math.PI) d += 6.2831853;
+    return d;
+  }
+
+  function balloonWallRadius(rx, ry, ang, pushers) {
+    var bulge = 0;
+    if (pushers) {
+      for (var i = 0; i < pushers.length; i++) {
+        var p = pushers[i];
+        if (p.force <= 0.01) continue;
+        var da = angleDiff(ang, p.ang);
+        if (Math.abs(da) < 0.7) {
+          bulge += p.force * 0.095 * Math.exp(-(da * da) / (2 * 0.22 * 0.22));
+        }
       }
     }
-    return bump;
+    return { x: Math.cos(ang) * rx * (1 + bulge), y: Math.sin(ang) * ry * (1 + bulge), bulge: bulge };
   }
 
-  function traceBalloonPath(rx, ry, stretch, t, scale) {
-    var sc = scale === undefined ? 1 : scale;
-    var steps = 72;
+  function traceBalloonPath(rx, ry, pushers) {
+    var N = 72;
     ctx.beginPath();
-    for (var i = 0; i <= steps; i++) {
-      var ang = (i / steps) * Math.PI * 2;
-      var bulge = 1 + balloonBulgeAt(ang, stretch, t);
-      var px = Math.cos(ang) * rx * sc * bulge;
-      var py = Math.sin(ang) * ry * sc * bulge;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
+    for (var i = 0; i <= N; i++) {
+      var ang = (i / N) * 6.2831853;
+      var pt = balloonWallRadius(rx, ry, ang, pushers);
+      if (i === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
     }
     ctx.closePath();
   }
 
-  function drawGasFace(x, y, s, straining) {
+  // cute inside air buddy actively bracing and pushing outward against the balloon wall
+  function drawGasDot(bx, by, rx, ry, gd, rDot, stretch, t, pushForce, heave) {
     ctx.save();
-    ctx.strokeStyle = "#7a4408";
-    ctx.fillStyle = "#7a4408";
-    ctx.lineCap = "round";
-    if (straining) {
-      // determined "> <" effort eyes
-      ctx.lineWidth = Math.max(1.3, 1.7 * s);
-      ctx.beginPath();
-      ctx.moveTo(x - 4.4 * s, y - 2.6 * s);
-      ctx.lineTo(x - 2.0 * s, y - 1.3 * s);
-      ctx.lineTo(x - 4.4 * s, y + 0.1 * s);
-      ctx.moveTo(x + 4.4 * s, y - 2.6 * s);
-      ctx.lineTo(x + 2.0 * s, y - 1.3 * s);
-      ctx.lineTo(x + 4.4 * s, y + 0.1 * s);
-      ctx.stroke();
-      // puffed-up effort mouth
-      ctx.fillStyle = "#e06d53";
-      ctx.beginPath();
-      ctx.ellipse(x, y + 2.4 * s, 2.4 * s, 1.7 * s, 0, 0, 6.2832);
-      ctx.fill();
-      ctx.strokeStyle = "#7a4408";
-      ctx.lineWidth = Math.max(1.1, 1.3 * s);
-      ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.arc(x - 3.1 * s, y - 1.5 * s, 1.65 * s, 0, 6.2832); ctx.fill();
-      ctx.beginPath(); ctx.arc(x + 3.1 * s, y - 1.5 * s, 1.65 * s, 0, 6.2832); ctx.fill();
-      ctx.lineWidth = Math.max(1.2, 1.5 * s);
-      ctx.beginPath(); ctx.arc(x, y + 1.0 * s, 3.0 * s, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-    }
-    // rosy puffed cheeks
-    ctx.fillStyle = straining ? "rgba(255,95,115,.65)" : "rgba(255,120,145,.45)";
-    ctx.beginPath(); ctx.arc(x - 5.4 * s, y + 1.4 * s, (straining ? 2.2 : 1.7) * s, 0, 6.2832); ctx.fill();
-    ctx.beginPath(); ctx.arc(x + 5.4 * s, y + 1.4 * s, (straining ? 2.2 : 1.7) * s, 0, 6.2832); ctx.fill();
-    ctx.restore();
-  }
+    var ang = gd.ang;
+    var isOuter = gd.ring === 1;
+    var pushers = null;
+    // base radial position inside balloon: moves outward toward wall as stretch rises
+    var radialFrac = isOuter
+      ? lerp(0.45, 0.63, clamp(stretch * 1.15, 0, 1)) + pushForce * 0.09
+      : lerp(0.18, 0.26, stretch) + Math.sin(t * 3 + gd.ph) * 0.03;
+    var bob = Math.sin(t * 2.4 + gd.ph) * rDot * 0.14 * (1 - 0.5 * stretch);
+    var x = bx + Math.cos(ang) * rx * radialFrac + Math.cos(ang + 1.57) * bob;
+    var y = by + Math.sin(ang) * ry * radialFrac + Math.sin(ang + 1.57) * bob;
 
-  // draws all inner air buddies actively pushing ("撑") outward against the red balloon wall
-  function drawInnerAir(bx, by, rx, ry, stretch, t) {
-    ctx.save();
-    // 1. soft pulsing expansion rings radiating from the center
-    var ringPhase = (t * (0.9 + 1.1 * stretch)) % 1;
-    var ringAlpha = (1 - ringPhase) * (0.14 + 0.26 * stretch);
-    if (ringAlpha > 0.02) {
-      ctx.strokeStyle = "rgba(255,244,185," + ringAlpha.toFixed(2) + ")";
-      ctx.lineWidth = 2 + 2 * stretch;
-      ctx.beginPath();
-      ctx.ellipse(bx, by, rx * (0.18 + 0.72 * ringPhase), ry * (0.18 + 0.72 * ringPhase), 0, 0, 6.2832);
-      ctx.stroke();
-    }
+    // target inner wall contact point for outer-ring buddies
+    var wallX = bx + Math.cos(ang) * rx * (0.95 + pushForce * 0.08);
+    var wallY = by + Math.sin(ang) * ry * (0.95 + pushForce * 0.08);
 
-    // 2. center air buddy doing a big 4-limb starfish "伸懒腰/撑开" stretch
-    var cg = GAS[0];
-    var cp = gasPushAt(cg, t, stretch);
-    var cr = R0 * (0.145 + 0.045 * stretch) * (1 + 0.1 * cp.thrust);
-    var cy = by - ry * 0.04;
-    var limbAngles = [-Math.PI * 0.75, -Math.PI * 0.25, Math.PI * 0.25, Math.PI * 0.75];
-    var limbLen = cr * (0.95 + 1.15 * stretch + 0.65 * cp.thrust);
-    ctx.lineCap = "round";
-    for (var li = 0; li < limbAngles.length; li++) {
-      var la = limbAngles[li] + Math.sin(t * 4 + li) * 0.08;
-      var sx = bx + Math.cos(la) * cr * 0.72;
-      var sy = cy + Math.sin(la) * cr * 0.72;
-      var ex = bx + Math.cos(la) * (cr * 0.72 + limbLen);
-      var ey = cy + Math.sin(la) * (cr * 0.72 + limbLen);
-      ctx.strokeStyle = "#ffd966";
-      ctx.lineWidth = Math.max(3, cr * 0.42);
-      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
-      ctx.fillStyle = "#fff6cc";
-      ctx.strokeStyle = "#e8a825";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(ex, ey, cr * 0.36, 0, 6.2832); ctx.fill(); ctx.stroke();
-    }
-    var cgGrad = ctx.createRadialGradient(bx - cr * 0.3, cy - cr * 0.3, cr * 0.1, bx, cy, cr);
-    cgGrad.addColorStop(0, "#fffdf0"); cgGrad.addColorStop(0.5, "#ffea99"); cgGrad.addColorStop(1, "#f5be3b");
-    ctx.fillStyle = cgGrad;
-    ctx.strokeStyle = "#e5a020";
-    ctx.lineWidth = Math.max(1.4, cr * 0.12);
-    ctx.beginPath(); ctx.arc(bx, cy, cr, 0, 6.2832); ctx.fill(); ctx.stroke();
-    drawGasFace(bx, cy, cr / 10, stretch > 0.55 && cp.thrust > 0.55);
+    // 1. Outward pushing arms + flat pressed palms against the balloon inner wall
+    if (isOuter && stretch > 0.10) {
+      var spread = 0.36;
+      var perpX = -Math.sin(ang), perpY = Math.cos(ang);
+      var dirX = Math.cos(ang), dirY = Math.sin(ang);
+      var reach = clamp(stretch * 1.25, 0, 1);
+      var palmDist = lerp(rDot * 1.35, Math.hypot(wallX - x, wallY - y) - rDot * 0.18, reach);
+      palmDist = Math.max(rDot * 1.15, palmDist);
 
-    // 3. perimeter air buddies visibly lunging & pressing both palms against the balloon wall!
-    for (var g = 1; g < GAS.length; g++) {
-      var gd = GAS[g];
-      var ang = gd.ang;
-      var push = gasPushAt(gd, t, stretch);
-      var thrust = push.thrust;
-      var effort = push.effort;
-      var bulge = 1 + balloonBulgeAt(ang, stretch, t);
-
-      var ux = Math.cos(ang), uy = Math.sin(ang);
-      var tx = -uy, ty = ux; // tangent unit vector
-
-      // body lunges outward toward the inner balloon wall during each thrust
-      var bodyFrac = 0.44 + 0.10 * stretch + 0.12 * thrust;
-      var gx = bx + ux * rx * bodyFrac;
-      var gy = by + uy * ry * bodyFrac;
-      var gr = R0 * (0.125 + 0.038 * stretch);
-
-      // wall contact target right inside the bulging red balloon skin
-      var wallFrac = (0.87 + 0.04 * thrust) * bulge;
-      var palmSpread = 0.18 + 0.05 * stretch;
-
-      // draw TWO arms reaching from shoulders -> bent elbows -> flat palms pressing the wall
       for (var k = -1; k <= 1; k += 2) {
-        var palmAng = ang + k * palmSpread;
-        var palmBulge = 1 + balloonBulgeAt(palmAng, stretch, t);
-        var px = bx + Math.cos(palmAng) * rx * (0.88 + 0.035 * thrust) * palmBulge;
-        var py = by + Math.sin(palmAng) * ry * (0.88 + 0.035 * thrust) * palmBulge;
+        var shX = x + perpX * k * rDot * 0.58 + dirX * rDot * 0.3;
+        var shY = y + perpY * k * rDot * 0.58 + dirY * rDot * 0.3;
+        var px = x + dirX * palmDist + perpX * k * rDot * (0.68 + 0.18 * pushForce);
+        var py = y + dirY * palmDist + perpY * k * rDot * (0.68 + 0.18 * pushForce);
+        // elbow slight bend that straightens during heave!
+        var bend = (1 - heave * 0.7) * rDot * 0.35;
+        var ex = (shX + px) * 0.5 + perpX * k * bend;
+        var ey = (shY + py) * 0.5 + perpY * k * bend;
 
-        var shX = gx + tx * k * gr * 0.65 + ux * gr * 0.25;
-        var shY = gy + ty * k * gr * 0.65 + uy * gr * 0.25;
+        // arm outline + bright golden arm
+        ctx.strokeStyle = "#c97b08"; ctx.lineWidth = Math.max(3.6, rDot * 0.44); ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(shX, shY); ctx.quadraticCurveTo(ex, ey, px, py); ctx.stroke();
+        ctx.strokeStyle = "#ffe066"; ctx.lineWidth = Math.max(2.2, rDot * 0.28);
+        ctx.beginPath(); ctx.moveTo(shX, shY); ctx.quadraticCurveTo(ex, ey, px, py); ctx.stroke();
 
-        // elbow bends outward when coiled back, straightens firmly when thrusting!
-        var bend = (1 - thrust) * gr * 0.85 + gr * 0.18;
-        var elX = (shX + px) * 0.5 + tx * k * bend - ux * (1 - thrust) * gr * 0.25;
-        var elY = (shY + py) * 0.5 + ty * k * bend - uy * (1 - thrust) * gr * 0.25;
-
-        // arm stroke
-        ctx.strokeStyle = "#ffd966";
-        ctx.lineWidth = Math.max(3.2, gr * 0.42);
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(shX, shY);
-        ctx.quadraticCurveTo(elX, elY, px, py);
-        ctx.stroke();
-
-        // flat pressing palm pad right against the inner balloon wall
+        // flat pressed palm against the red inner wall
         ctx.save();
         ctx.translate(px, py);
-        ctx.rotate(palmAng);
-        ctx.fillStyle = "#fff8d6";
-        ctx.strokeStyle = "#e09a1d";
-        ctx.lineWidth = 1.4;
+        ctx.rotate(ang);
+        ctx.fillStyle = "#fff1a8";
+        ctx.strokeStyle = "#d9880f";
+        ctx.lineWidth = Math.max(1.2, rDot * 0.13);
         ctx.beginPath();
-        ctx.ellipse(0, 0, gr * 0.28, gr * (0.44 + 0.1 * thrust), 0, 0, 6.2832);
+        ctx.ellipse(0, 0, rDot * 0.28, rDot * (0.42 + 0.12 * pushForce), 0, 0, 6.2832);
         ctx.fill();
         ctx.stroke();
         ctx.restore();
       }
 
-      // draw buddy body with subtle squash-and-stretch along the push direction
-      ctx.save();
-      ctx.translate(gx, gy);
-      ctx.rotate(ang);
-      var squashAlong = 1 - 0.13 * effort;
-      var squashPerp = 1 + 0.11 * effort;
-      ctx.scale(squashAlong, squashPerp);
-      var bg = ctx.createRadialGradient(-gr * 0.3, -gr * 0.3, gr * 0.1, 0, 0, gr);
-      bg.addColorStop(0, "#fffdf0"); bg.addColorStop(0.55, "#ffea99"); bg.addColorStop(1, "#f5be3b");
-      ctx.fillStyle = bg;
-      ctx.strokeStyle = "#e5a020";
-      ctx.lineWidth = Math.max(1.3, gr * 0.12);
-      ctx.beginPath(); ctx.arc(0, 0, gr, 0, 6.2832); ctx.fill(); ctx.stroke();
-      ctx.restore();
-
-      // upright cute face (unrotated so it's always easy for a 3yo to read!)
-      drawGasFace(gx, gy, gr / 10, stretch > 0.45 && thrust > 0.55);
-
-      // outward push force ripples & chevron ("»") right where palms push the balloon wall!
-      if (thrust > 0.32) {
-        var pushVis = clamp((thrust - 0.32) / 0.68, 0, 1) * (0.45 + 0.55 * stretch);
-        var fx = bx + ux * rx * (wallFrac + 0.03 + 0.04 * thrust);
-        var fy = by + uy * ry * (wallFrac + 0.03 + 0.04 * thrust);
+      // glowing push-ripple arc right where palms push the balloon wall
+      if (pushForce > 0.14) {
+        var ripR = rDot * (0.95 + 0.45 * heave);
         ctx.save();
-        ctx.translate(fx, fy);
+        ctx.translate(wallX, wallY);
         ctx.rotate(ang);
-        ctx.strokeStyle = "rgba(255,248,195," + (0.85 * pushVis).toFixed(2) + ")";
-        ctx.lineWidth = Math.max(2, gr * 0.24);
+        ctx.strokeStyle = "rgba(255,248,180," + clamp(0.35 + 0.6 * pushForce, 0, 0.95).toFixed(2) + ")";
+        ctx.lineWidth = Math.max(1.8, rDot * 0.18);
         ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        // curved push ripple arc
         ctx.beginPath();
-        ctx.arc(-gr * 0.35, 0, gr * (0.75 + 0.35 * thrust), -0.55, 0.55);
+        ctx.arc(-rDot * 0.35, 0, ripR, -0.65, 0.65);
         ctx.stroke();
-        // crisp outward chevron arrow (">")
-        var chevX = gr * (0.35 + 0.3 * thrust);
-        var chevS = gr * (0.36 + 0.14 * stretch);
-        ctx.beginPath();
-        ctx.moveTo(chevX - chevS * 0.7, -chevS);
-        ctx.lineTo(chevX + chevS * 0.3, 0);
-        ctx.lineTo(chevX - chevS * 0.7, chevS);
-        ctx.stroke();
-        // second chevron when pushing really hard!
-        if (stretch > 0.35) {
-          ctx.strokeStyle = "rgba(255,232,130," + (0.7 * pushVis).toFixed(2) + ")";
-          var chevX2 = chevX + chevS * 0.85;
-          ctx.beginPath();
-          ctx.moveTo(chevX2 - chevS * 0.6, -chevS * 0.85);
-          ctx.lineTo(chevX2 + chevS * 0.25, 0);
-          ctx.lineTo(chevX2 - chevS * 0.6, chevS * 0.85);
-          ctx.stroke();
-        }
         ctx.restore();
       }
+
+      // clear outward push chevron arrow (>>) pulsing outward past the wall
+      if (stretch > 0.18) {
+        var arrPulse = (t * (1.8 + 1.6 * stretch) + gd.ph * 0.15) % 1;
+        var arrAlpha = Math.sin(arrPulse * Math.PI) * clamp((stretch - 0.12) * 1.4, 0, 0.95);
+        if (arrAlpha > 0.06) {
+          var arrDist = Math.hypot(wallX - bx, wallY - by) + rDot * (0.35 + arrPulse * 1.15);
+          var ax = bx + Math.cos(ang) * arrDist;
+          var ay = by + Math.sin(ang) * arrDist;
+          var as = rDot * (0.48 + 0.24 * stretch);
+          ctx.save();
+          ctx.translate(ax, ay);
+          ctx.rotate(ang);
+          ctx.globalAlpha = arrAlpha;
+          ctx.strokeStyle = "#fff6b0";
+          ctx.lineWidth = Math.max(2.2, rDot * 0.22);
+          ctx.lineCap = "round"; ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(-as * 0.55, -as * 0.55); ctx.lineTo(as * 0.35, 0); ctx.lineTo(-as * 0.55, as * 0.55);
+          ctx.stroke();
+          // second outer chevron when pushing hard
+          if (stretch > 0.45) {
+            ctx.beginPath();
+            ctx.moveTo(as * 0.05, -as * 0.55); ctx.lineTo(as * 0.95, 0); ctx.lineTo(as * 0.05, as * 0.55);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+    } else if (!isOuter && stretch > 0.15) {
+      // inner core buddies cheer & stretch arms outward to help push!
+      var arm = rDot * (0.85 + 0.75 * stretch);
+      ctx.strokeStyle = "#ffe066"; ctx.lineWidth = Math.max(2, rDot * 0.25); ctx.lineCap = "round";
+      for (var c = -1; c <= 1; c += 2) {
+        var ca = ang + c * 0.65;
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(ca) * rDot * 0.7, y + Math.sin(ca) * rDot * 0.7);
+        ctx.lineTo(x + Math.cos(ca) * (rDot * 0.7 + arm), y + Math.sin(ca) * (rDot * 0.7 + arm));
+        ctx.stroke();
+      }
+    }
+
+    // 2. Plump golden inside-air buddy body (slightly squashed along push axis during heave)
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    var sqX = 1 + pushForce * 0.12;
+    var sqY = 1 - pushForce * 0.07;
+    var gg = ctx.createRadialGradient(-rDot * 0.3, -rDot * 0.3, rDot * 0.1, 0, 0, rDot * 1.05);
+    gg.addColorStop(0, "#fffdf0");
+    gg.addColorStop(0.45, "#ffe985");
+    gg.addColorStop(1, "#f7b731");
+    ctx.fillStyle = gg;
+    ctx.strokeStyle = "#d9880f";
+    ctx.lineWidth = Math.max(1.3, rDot * 0.13);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rDot * sqX, rDot * sqY, 0, 0, 6.2832);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. Cute expressive face (calm on ground -> pushing hard with puffed cheeks when high!)
+    var fs = rDot / 10;
+    if (stretch > 0.58 && isOuter) {
+      // straining cute "> <" pushing-hard eyes + puffed rosy cheeks
+      ctx.strokeStyle = "#7a4405"; ctx.lineWidth = Math.max(1.3, 1.5 * fs); ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(x - 4.4 * fs, y - 2.6 * fs); ctx.lineTo(x - 2.1 * fs, y - 1.3 * fs); ctx.lineTo(x - 4.4 * fs, y + 0.1 * fs);
+      ctx.moveTo(x + 4.4 * fs, y - 2.6 * fs); ctx.lineTo(x + 2.1 * fs, y - 1.3 * fs); ctx.lineTo(x + 4.4 * fs, y + 0.1 * fs);
+      ctx.stroke();
+      // rosy puffed cheeks
+      ctx.fillStyle = "rgba(255,105,120,.58)";
+      ctx.beginPath(); ctx.arc(x - 5.4 * fs, y + 1.4 * fs, 2.3 * fs, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 5.4 * fs, y + 1.4 * fs, 2.3 * fs, 0, 6.2832); ctx.fill();
+      // effortful little "o" / grin mouth
+      ctx.fillStyle = "#8a4b08";
+      ctx.beginPath(); ctx.ellipse(x, y + 2.5 * fs, 2.1 * fs, 1.6 * fs, 0, 0, 6.2832); ctx.fill();
+    } else {
+      face(x, y, fs, stretch > 0.2, "#7a4405");
     }
     ctx.restore();
   }
 
-  function drawBalloon(x, y, r, stretch, t, opts) {
-    opts = opts || {};
+  // compact top-left visual comparison badge: 外面空气 vs 里面空气
+  function drawAirCompareBadge(outsideCount, insideCount, stretch) {
+    ctx.save();
+    var compact = W < 430;
+    var bw = compact ? 174 : 208;
+    var bh = compact ? 56 : 64;
+    var bx = 10, by = 10;
+    var r = 14;
+    // pill bg
+    ctx.fillStyle = "rgba(255,255,255,.84)";
+    ctx.strokeStyle = stretch > 0.2 ? "rgba(255,193,7,.85)" : "rgba(95,178,245,.55)";
+    ctx.lineWidth = stretch > 0.2 ? 2.2 : 1.5;
+    ctx.beginPath();
+    ctx.moveTo(bx + r, by);
+    ctx.arcTo(bx + bw, by, bx + bw, by + bh, r);
+    ctx.arcTo(bx + bw, by + bh, bx, by + bh, r);
+    ctx.arcTo(bx, by + bh, bx, by, r);
+    ctx.arcTo(bx, by, bx + bw, by, r);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    var fontSize = compact ? 11 : 12.5;
+    ctx.font = "800 " + fontSize + "px 'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+
+    // Row 1: Outside air (blue)
+    var y1 = by + bh * 0.30;
+    ctx.fillStyle = "#1c5496";
+    ctx.fillText("外面空气", bx + 9, y1);
+    var outDots = Math.round((outsideCount / AIR.length) * 5);
+    var dotStart = bx + (compact ? 62 : 72);
+    var dotGap = compact ? 10.5 : 12.5;
+    for (var d = 0; d < 5; d++) {
+      ctx.beginPath();
+      ctx.arc(dotStart + d * dotGap, y1, compact ? 3.5 : 4.2, 0, 6.2832);
+      if (d < outDots) { ctx.fillStyle = "#4fa8f5"; ctx.fill(); }
+      else { ctx.strokeStyle = "rgba(79,168,245,.38)"; ctx.lineWidth = 1.2; ctx.stroke(); }
+    }
+    var outWord = outsideCount >= 10 ? "多" : (outsideCount >= 4 ? "少了" : "很少");
+    ctx.fillStyle = outsideCount < insideCount ? "#e05a2b" : "#1c5496";
+    ctx.fillText(outWord, dotStart + 5 * dotGap + 2, y1);
+
+    // Row 2: Inside air (golden)
+    var y2 = by + bh * 0.72;
+    ctx.fillStyle = "#9c5c00";
+    ctx.fillText("里面空气", bx + 9, y2);
+    for (var d2 = 0; d2 < 5; d2++) {
+      ctx.beginPath();
+      ctx.arc(dotStart + d2 * dotGap, y2, compact ? 3.5 : 4.2, 0, 6.2832);
+      ctx.fillStyle = "#f7b731";
+      ctx.fill();
+      ctx.strokeStyle = "#d9880f"; ctx.lineWidth = 0.9; ctx.stroke();
+    }
+    var inWord = outsideCount < insideCount ? "多→撑!" : "多";
+    ctx.fillStyle = outsideCount < insideCount ? "#d6293f" : "#9c5c00";
+    ctx.fillText(inWord, dotStart + 5 * dotGap + 2, y2);
+    ctx.restore();
+  }
+
+  function drawBalloonBack(x, y, r, stretch, t, pushers) {
     var wob = Math.sin(t * 5.5) * 0.03 * (0.3 + stretch) + (wiggle > 0 ? Math.sin(wiggle * 40) * 0.06 * wiggle : 0);
     var rx = r * (1 + wob), ry = r * 1.08 * (1 - wob);
     ctx.save();
     ctx.translate(x, y);
     // soft glow when big & shiny
     if (stretch > 0.25) {
-      ctx.globalAlpha = 0.25 * stretch;
+      ctx.globalAlpha = 0.28 * stretch;
       ctx.fillStyle = "#ffd1d8";
-      traceBalloonPath(rx, ry, stretch, t, 1.15);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, 0, rx * 1.22, ry * 1.22, 0, 0, 6.2832); ctx.fill();
       ctx.globalAlpha = 1;
     }
     // string
@@ -963,28 +990,60 @@
     // knot
     ctx.fillStyle = "#d6293f";
     ctx.beginPath(); ctx.moveTo(-r * 0.13, ry - 1); ctx.lineTo(r * 0.13, ry - 1); ctx.lineTo(r * 0.08, ry + r * 0.17); ctx.lineTo(-r * 0.08, ry + r * 0.17); ctx.closePath(); ctx.fill();
-    // body (deforms subtly outward where inside air buddies are pushing!)
-    var g = ctx.createRadialGradient(-rx * 0.3, -ry * 0.35, rx * 0.1, 0, 0, rx * 1.18);
-    g.addColorStop(0, "#ff9aa6"); g.addColorStop(0.35, "#f5404f"); g.addColorStop(0.8, "#d81f38"); g.addColorStop(1, "#a8122a");
+    // body with localized outward bulges where inside air buddies push!
+    var g = ctx.createRadialGradient(-rx * 0.15, -ry * 0.15, rx * 0.1, 0, 0, rx * 1.18);
+    g.addColorStop(0, "rgba(255,155,168,.88)");
+    g.addColorStop(0.55, "rgba(245,64,79,.90)");
+    g.addColorStop(0.88, "rgba(216,31,56,.95)");
+    g.addColorStop(1, "rgba(168,18,42,.98)");
     ctx.fillStyle = g;
-    traceBalloonPath(rx, ry, stretch, t, 1);
+    traceBalloonPath(rx, ry, pushers);
     ctx.fill();
-    ctx.strokeStyle = "rgba(120,10,30,.38)"; ctx.lineWidth = 2.2; ctx.stroke();
-    // stretch lines when stretched
-    if (stretch > 0.32) {
-      ctx.strokeStyle = "rgba(255,220,225," + (0.4 * stretch).toFixed(2) + ")"; ctx.lineWidth = 1.6;
-      for (var i = 0; i < 6; i++) {
-        var an = i * Math.PI / 3 + 0.3;
-        ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.92, ry * 0.92, 0, an, an + 0.35); ctx.stroke();
-      }
-    }
-    // highlight (shinier as it stretches)
-    ctx.fillStyle = "rgba(255,255,255," + (0.5 + 0.32 * stretch).toFixed(2) + ")";
-    ctx.beginPath(); ctx.ellipse(-rx * 0.38, -ry * 0.45, rx * 0.15, ry * 0.24, -0.6, 0, 6.2832); ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,.65)";
-    ctx.beginPath(); ctx.arc(-rx * 0.2, -ry * 0.66, rx * 0.055, 0, 6.2832); ctx.fill();
     ctx.restore();
     return { rx: rx, ry: ry };
+  }
+
+  function drawBalloonFront(x, y, rx, ry, stretch, pushers) {
+    ctx.save();
+    ctx.translate(x, y);
+    // crisp translucent outer skin rim so inside buddies clearly appear enclosed inside
+    traceBalloonPath(rx, ry, pushers);
+    ctx.strokeStyle = stretch > 0.55 ? "rgba(255,210,215,.72)" : "rgba(140,12,32,.42)";
+    ctx.lineWidth = stretch > 0.55 ? 2.6 : 2.2;
+    ctx.stroke();
+    // stretch stress arcs near bulging wall
+    if (stretch > 0.3) {
+      ctx.strokeStyle = "rgba(255,235,238," + (0.42 * stretch).toFixed(2) + ")"; ctx.lineWidth = 1.6;
+      for (var i = 0; i < 6; i++) {
+        var an = i * Math.PI / 3 + 0.3;
+        ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.93, ry * 0.93, 0, an, an + 0.35); ctx.stroke();
+      }
+    }
+    // glossy balloon highlight
+    ctx.fillStyle = "rgba(255,255,255," + (0.45 + 0.35 * stretch).toFixed(2) + ")";
+    ctx.beginPath(); ctx.ellipse(-rx * 0.42, -ry * 0.48, rx * 0.14, ry * 0.23, -0.6, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.65)";
+    ctx.beginPath(); ctx.arc(-rx * 0.24, -ry * 0.68, rx * 0.055, 0, 6.2832); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawInsideAir(bx, by, rx, ry, stretch, t, pushers, dotScale) {
+    var map = {};
+    for (var i = 0; i < pushers.length; i++) map[pushers[i].idx] = pushers[i];
+    // draw inner core buddies first, then outer-ring pushers
+    for (var g = 0; g < GAS.length; g++) {
+      var gd = GAS[g];
+      if (gd.ring === 0) {
+        drawGasDot(bx, by, rx, ry, gd, R0 * dotScale * 0.92 * (1 + 0.18 * stretch), stretch, t, 0, 0);
+      }
+    }
+    for (var g2 = 0; g2 < GAS.length; g2++) {
+      var gd2 = GAS[g2];
+      if (gd2.ring === 1) {
+        var p = map[g2] || { force: 0, heave: 0 };
+        drawGasDot(bx, by, rx, ry, gd2, R0 * dotScale * (1 + 0.22 * stretch), stretch, t, p.force, p.heave);
+      }
+    }
   }
 
   // positions of air friends around balloon
@@ -1089,16 +1148,18 @@
     var r = R0 * sc;
     balloon.x = p.x; balloon.y = p.y; balloon.r = r; balloon.scale = sc;
     var hugFrac = 1 - alt;
+    var count = presentCount(hugFrac);
     if (!popped) {
+      var stretch = alt;
+      var pushers = computePushers(stretch, time);
       drawHugHands(p.x, p.y, r, hugFrac, time);
-      var dims = drawBalloon(p.x, p.y, r, alt, time);
-      // inside air buddies actively pushing ("撑") outward against the balloon wall
-      drawInnerAir(p.x, p.y, dims.rx, dims.ry, alt, time);
+      var dims = drawBalloonBack(p.x, p.y, r, stretch, time, pushers);
+      drawInsideAir(p.x, p.y, dims.rx, dims.ry, stretch, time, pushers, 0.14);
+      drawBalloonFront(p.x, p.y, dims.rx, dims.ry, stretch, pushers);
       // balloon's own cute face near bottom
-      face(p.x, p.y + r * 0.72, R0 * 0.072 * sc, true, "rgba(255,240,240,.95)");
+      face(p.x, p.y + r * 0.74, R0 * 0.068 * sc, true, "rgba(255,240,240,.92)");
     }
     // outside air friends
-    var count = presentCount(hugFrac);
     var slots = airPositions(p.x, p.y, r, count, time);
     flySlots = slots;
     for (var i = 0; i < slots.length; i++) {
@@ -1110,6 +1171,7 @@
       ctx.fillStyle = "rgba(255,255,255,.9)";
       ctx.beginPath(); ctx.moveTo(p.x, hy - 16); ctx.lineTo(p.x - 14, hy); ctx.lineTo(p.x - 5, hy); ctx.lineTo(p.x - 5, hy + 14); ctx.lineTo(p.x + 5, hy + 14); ctx.lineTo(p.x + 5, hy); ctx.lineTo(p.x + 14, hy); ctx.closePath(); ctx.fill();
     }
+    if (!popped) drawAirCompareBadge(count, GAS.length, alt);
     updateTag(popped ? null : ZONE_TAG[zoneOf(alt)], p.x, p.y - r - R0 * 0.55);
   }
   var flySlots = [];
@@ -1128,13 +1190,15 @@
     balloon.x = p.x; balloon.y = p.y; balloon.r = r; balloon.scale = labScaleAnim;
     var hugFrac = hugs / HUGS_MAX;
     var stretch = 1 - hugFrac;
-    if (!labPopped) {
-      drawHugHands(p.x, p.y, r, hugFrac, time);
-      var dims = drawBalloon(p.x, p.y, r, stretch, time);
-      drawInnerAir(p.x, p.y, dims.rx, dims.ry, stretch, time);
-      face(p.x, p.y + r * 0.72, R0 * 0.068 * labScaleAnim, true, "rgba(255,240,240,.95)");
-    }
     var count = Math.round(hugFrac * AIR.length);
+    if (!labPopped) {
+      var pushers = computePushers(stretch, time);
+      drawHugHands(p.x, p.y, r, hugFrac, time);
+      var dims = drawBalloonBack(p.x, p.y, r, stretch, time, pushers);
+      drawInsideAir(p.x, p.y, dims.rx, dims.ry, stretch, time, pushers, 0.135);
+      drawBalloonFront(p.x, p.y, dims.rx, dims.ry, stretch, pushers);
+      face(p.x, p.y + r * 0.74, R0 * 0.064 * labScaleAnim, true, "rgba(255,240,240,.92)");
+    }
     var slots = airPositions(p.x, p.y, r, count, time);
     labSlots = slots;
     for (var i = 0; i < slots.length; i++) {
@@ -1142,7 +1206,8 @@
       if (isPresent(i, count)) drawAirFriend(slots[i].x, slots[i].y, slots[i].r * 1.1, time, slots[i].ph, 1, slots[i].ang + Math.PI);
       else drawEmptySlot(slots[i].x, slots[i].y, slots[i].r * 1.05, time);
     }
-    var tagText = labPopped ? null : (hugs === HUGS_MAX ? "🤗 空气紧紧抱" : (hugs >= 4 ? "抱抱有点松～" : (hugs >= 2 ? "伸懒腰！气球变大啦！" : "快撑不住啦！")));
+    if (!labPopped) drawAirCompareBadge(count, GAS.length, stretch);
+    var tagText = labPopped ? null : (hugs === HUGS_MAX ? "🤗 外面空气多，紧紧抱住" : (hugs >= 4 ? "外面空气少了，里面往外撑！" : (hugs >= 2 ? "里面空气比外面多，使劲往外撑！" : "外面几乎没空气，要撑破啦！")));
     updateTag(tagText, p.x, p.y - r - R0 * 0.55);
   }
 
