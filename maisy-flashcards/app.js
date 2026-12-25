@@ -40,7 +40,7 @@ const palette = [
   "#fce2ce",
   "#e1e9f1",
 ];
-const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225drivecar");
+const ASSET_V = encodeURIComponent(new URLSearchParams(location.search).get("v") || "20261225ridebike");
 const file = (n) => "./art/" + String(n).padStart(2, "0") + ".webp?v=" + ASSET_V;
 function read(k, d) {
   try {
