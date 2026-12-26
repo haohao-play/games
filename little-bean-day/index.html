@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#FFF9EC" />
+<title>小豆子的一天 · 绘本动画</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <a class="back" href="../" aria-label="返回好好的游戏">← 返回</a>
+    <div class="scene-title" id="sceneTitle">小豆子的一天 🫛</div>
+    <div class="clockbox" aria-label="故事时钟">
+      <svg id="clock" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="#fffaf0" stroke="#4a3b32" stroke-width="5"/>
+        <circle cx="50" cy="50" r="38" fill="#fffdf6" stroke="#f1dca8" stroke-width="2"/>
+        <g stroke="#4a3b32" stroke-width="3" stroke-linecap="round">
+          <line x1="50" y1="14" x2="50" y2="20"/><line x1="86" y1="50" x2="80" y2="50"/>
+          <line x1="50" y1="86" x2="50" y2="80"/><line x1="14" y1="50" x2="20" y2="50"/>
+        </g>
+        <circle cx="36" cy="44" r="2.6" fill="#4a3b32"/><circle cx="64" cy="44" r="2.6" fill="#4a3b32"/>
+        <path d="M43 60 Q50 66 57 60" stroke="#4a3b32" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <g id="hourHand" style="transition: transform 1.2s ease"><line x1="50" y1="52" x2="50" y2="32" stroke="#5aa454" stroke-width="6" stroke-linecap="round"/></g>
+        <g id="minuteHand" style="transition: transform 1.2s ease"><line x1="50" y1="53" x2="50" y2="22" stroke="#e08a3c" stroke-width="4" stroke-linecap="round"/></g>
+        <circle cx="50" cy="50" r="4" fill="#4a3b32"/>
+      </svg>
+      <div class="clock-meta">
+        <div id="digital">07:00 <small>☀️</small></div>
+        <div class="daybar" aria-hidden="true"><div id="daydot"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="stage">
+    <div id="toast"></div>
+    <div id="ending" aria-live="polite">
+      <div class="end-card">
+        <h2>晚安，小豆豆！ 🌙</h2>
+        <p>明天又是开心的一天！</p>
+        <button class="replay-btn" id="endReplay" type="button">🔄 再看一遍</button>
+      </div>
+    </div>
+    <div id="cover">
+      <p class="cover-kicker">加古里子 · 经典绘本动画</p>
+      <svg class="cover-art" viewBox="0 0 520 330" aria-hidden="true">
+        <defs>
+          <linearGradient id="cpod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6e07c"/><stop offset="1" stop-color="#6fb84e"/></linearGradient>
+        </defs>
+        <circle cx="440" cy="60" r="34" fill="#ffd35c" stroke="#4a3b32" stroke-width="4"/>
+        <g stroke="#ffd35c" stroke-width="6" stroke-linecap="round"><path d="M440 12v-8M440 116v-8M392 60h-8M496 60h-8M406 26l-6-6M474 94l6 6M474 26l6-6M406 94l-6 6"/></g>
+        <path d="M30 250 Q120 40 260 36 Q400 40 490 250 Q260 150 30 250 Z" fill="#c4ec9c" stroke="#4a3b32" stroke-width="5" stroke-linejoin="round"/>
+        <g stroke="#4a3b32" stroke-width="4">
+          <circle cx="120" cy="190" r="58" fill="#6fbf52"/>
+          <circle cx="222" cy="176" r="54" fill="#7cc95b"/>
+          <circle cx="318" cy="184" r="48" fill="#62cf45"/>
+          <circle cx="404" cy="206" r="34" fill="#b4e36f"/>
+        </g>
+        <!-- papa glasses + mustache + tie -->
+        <g fill="rgba(255,255,255,.25)" stroke="#4a3b32" stroke-width="3"><circle cx="102" cy="182" r="14"/><circle cx="138" cy="182" r="14"/></g>
+        <path d="M116 180 Q120 176 124 180" stroke="#4a3b32" stroke-width="3" fill="none"/>
+        <g fill="#4a3b32"><ellipse cx="102" cy="182" rx="5" ry="6.5"/><ellipse cx="138" cy="182" rx="5" ry="6.5"/></g>
+        <path d="M100 204 Q110 198 118 204 Q110 207 100 204Z M140 204 Q130 198 122 204 Q130 207 140 204Z" fill="#5a4636"/>
+        <path d="M108 214 Q120 226 132 214" stroke="#4a3b32" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M114 236 L126 236 L128 262 L120 268 L112 262 Z" fill="#4f7fd1" stroke="#4a3b32" stroke-width="2.5"/>
+        <!-- mama bow -->
+        <g stroke="#4a3b32" stroke-width="3" stroke-linejoin="round"><path d="M222 124 C210 104 186 108 192 124 C186 140 210 142 222 124Z" fill="#f7a3b5"/><path d="M222 124 C234 104 258 108 252 124 C258 140 234 142 222 124Z" fill="#f7a3b5"/></g>
+        <circle cx="222" cy="124" r="7" fill="#f58aa2" stroke="#4a3b32" stroke-width="3"/>
+        <g fill="#4a3b32"><ellipse cx="206" cy="170" rx="5" ry="6.5"/><ellipse cx="238" cy="170" rx="5" ry="6.5"/></g>
+        <path d="M212 196 Q222 208 232 196" stroke="#4a3b32" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M190 206 Q222 222 254 206 Q258 236 222 240 Q186 236 190 206Z" fill="#f58f7c" stroke="#4a3b32" stroke-width="3"/>
+        <!-- little sprout -->
+        <path d="M318 136 Q314 116 326 110 Q336 104 332 116 Q328 122 324 116" fill="#8fdc62" stroke="#4a3b32" stroke-width="3"/>
+        <g fill="#4a3b32"><ellipse cx="304" cy="178" rx="5" ry="6.5"/><ellipse cx="332" cy="178" rx="5" ry="6.5"/></g>
+        <path d="M308 200 Q318 212 328 200" stroke="#4a3b32" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <!-- baby bib -->
+        <g fill="#4a3b32"><ellipse cx="394" cy="202" rx="4" ry="5"/><ellipse cx="414" cy="202" rx="4" ry="5"/></g>
+        <path d="M396 214 Q404 222 412 214" stroke="#4a3b32" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M384 216 Q404 224 424 216 Q420 244 404 246 Q388 244 384 216Z" fill="#fffdf6" stroke="#4a3b32" stroke-width="3"/>
+        <g fill="#ff9d8a" opacity=".65"><ellipse cx="84" cy="196" rx="10" ry="6"/><ellipse cx="156" cy="196" rx="10" ry="6"/><ellipse cx="190" cy="184" rx="9" ry="5"/><ellipse cx="254" cy="184" rx="9" ry="5"/><ellipse cx="290" cy="190" rx="8" ry="5"/><ellipse cx="346" cy="190" rx="8" ry="5"/></g>
+        <!-- front pod -->
+        <path d="M16 236 C30 330 490 330 504 236 Q260 300 16 236 Z" fill="url(#cpod)" stroke="#4a3b32" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M60 262 Q260 312 460 262" stroke="#d8f5b8" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>
+        <path d="M500 240 q30 -34 12 -66 q-6 34 -26 56" fill="#7cc25a" stroke="#4a3b32" stroke-width="4" stroke-linejoin="round"/>
+      </svg>
+      <h1 class="cover-title">小豆子的一天</h1>
+      <p class="cover-sub">小豌豆一家从早到晚的温馨日常 · 有声小动画</p>
+      <button class="start-btn" id="startBtn" type="button">▶ 开始看动画</button>
+      <a class="cover-back" href="../">← 返回好好的游戏</a>
+    </div>
+  </main>
+
+  <div id="subs"><div id="subline">点一下「开始看动画」，豆豆一家就出发啦！</div></div>
+
+  <nav id="controls" aria-label="动画控制">
+    <button class="ctl" id="btnPrev" type="button" aria-label="上一幕">⏮</button>
+    <button class="ctl main lbl" id="btnPlay" type="button">⏸ 暂停</button>
+    <button class="ctl" id="btnNext" type="button" aria-label="下一幕">⏭</button>
+    <button class="ctl lbl" id="btnMusic" type="button">🔊 音乐</button>
+    <button class="ctl" id="btnReplay" type="button" aria-label="重播">🔄</button>
+    <div id="dots" aria-label="选择场景">
+      <button class="dot" data-i="0" type="button">1</button>
+      <button class="dot" data-i="1" type="button">2</button>
+      <button class="dot" data-i="2" type="button">3</button>
+      <button class="dot" data-i="3" type="button">4</button>
+      <button class="dot" data-i="4" type="button">5</button>
+      <button class="dot" data-i="5" type="button">6</button>
+      <button class="dot" data-i="6" type="button">7</button>
+      <button class="dot" data-i="7" type="button">8</button>
+      <button class="dot" data-i="8" type="button">9</button>
+    </div>
+  </nav>
+</div>
+<script src="./app.js"></script>
+</body>
+</html>

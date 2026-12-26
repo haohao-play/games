@@ -107,6 +107,24 @@
     box-shadow: 0 6px 0 rgba(200, 60, 50, .14), 0 12px 24px rgba(58, 46, 42, .06);
   }
 
+
+  .series[data-series="picture-book"] {
+    border-color: #9ed894;
+    box-shadow: 0 6px 0 rgba(90, 164, 84, .16), 0 12px 24px rgba(58, 46, 42, .06);
+  }
+  .series[data-series="picture-book"] .series-toggle {
+    background: #e9f8e4;
+  }
+  .series[data-series="picture-book"] .series-count {
+    background: #5aa454;
+  }
+  .series[data-series="picture-book"] a.game {
+    border-color: #9ed894;
+    box-shadow: 0 4px 0 rgba(90, 164, 84, .15), 0 6px 16px rgba(0,0,0,.04);
+  }
+  .series[data-series="picture-book"] a.game .go {
+    background: #5aa454;
+  }
   .series-toggle {
     width: 100%;
     border: none;
@@ -420,6 +438,30 @@
       </div>
     </section>
 
+
+    <section class="series" data-series="picture-book" id="picture-book">
+      <button class="series-toggle" type="button" aria-expanded="false" aria-controls="series-body-picture-book">
+        <div class="series-icon">🫛</div>
+        <div class="series-meta">
+          <div class="series-title-row">
+            <span class="series-name">绘本动画</span>
+            <span class="series-count">1 部动画</span>
+          </div>
+          <div class="series-sub">加古里子等经典绘本 · 有声小动画</div>
+        </div>
+        <div class="series-arrow">展开 ▾</div>
+      </button>
+      <div class="series-body" id="series-body-picture-book">
+        <a class="game" href="./little-bean-day/">
+          <div class="icon">🫛</div>
+          <div class="info">
+            <div class="title">小豆子的一天</div>
+            <div class="desc">小豌豆一家从早到晚的幼儿园温馨日常 · 全自动有声动画</div>
+          </div>
+          <div class="go">看动画 ▶</div>
+        </a>
+      </div>
+    </section>
   </main>
 
   <footer>每天玩一玩，开心玩中学 ⭐</footer>
