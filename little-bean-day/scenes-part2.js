@@ -439,7 +439,7 @@
     ctx.beginPath(); ctx.arc(948, 311, 2.2, 0, Math.PI * 2); ctx.arc(956, 315, 2.2, 0, Math.PI * 2); ctx.arc(961, 309, 2, 0, Math.PI * 2); ctx.fill();
 
     // Teacher sitting on yellow stage reading an open picture book!
-    D.drawTeacher(ctx, 818, 268, 0.88, { color: "#b6cc5a", dir: -1, armL: 0.3, armR: 0.3 });
+    D.drawTeacher(ctx, 818, 268, 0.88, { color: "#b6cc5a", dir: -1, ribbon: true, armL: 0.3, armR: 0.3 });
     // Open book in teacher's hands
     ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.moveTo(740, 286); ctx.lineTo(776, 276); ctx.lineTo(806, 288); ctx.lineTo(772, 304); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -576,7 +576,7 @@
     D.drawPea(ctx, 704, 608, 16, { color: "#b6d864", armR: 0.2 });
     ctx.strokeStyle = "#5aaef0"; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.moveTo(724, 610); ctx.lineTo(778, 628); ctx.stroke();
-    D.drawMom(ctx, 932, 628, 0.92, { dir: -1, armL: 0.5 });
+    D.drawTeacher(ctx, 932, 628, 0.92, { color: "#88c440", dir: -1, armL: 0.5 });
     D.drawPea(ctx, 868, 650, 14, { color: "#a4d454", armR: -0.4 });
     ctx.restore();
 
@@ -1004,7 +1004,7 @@
     ctx.fillStyle = "#ffffff";
     ctx.beginPath(); ctx.arc(715, 205, 20, 0, Math.PI * 2); ctx.fill();
     // Bean Mom drying Baby Pea with soft white towel!
-    D.drawMom(ctx, 845, 295, 0.95, { dir: -1, armL: 0.4 + Math.sin(t * 6) * 0.2 });
+    D.drawMom(ctx, 845, 295, 0.95, { dir: -1, headscarf: false, apron: true, armL: 0.4 + Math.sin(t * 6) * 0.2 });
     D.drawBaby(ctx, 770, 315 + Math.sin(t * 5) * 3, 1.0, {});
 
     // Round white bathtub on bottom-left with Bean Dad & little peas splashing!
@@ -1150,7 +1150,7 @@
 
     // Bean Dad, Bean Mom, and 5 little peas eating & chatting warmly!
     D.drawDad(ctx, 295, 268 + Math.sin(t * 3) * 3, 1.0, { noLegs: true, dir: 1 });
-    D.drawMom(ctx, 175, 555 + Math.sin(t * 2.5) * 3, 1.05, { dir: 1 });
+    D.drawMom(ctx, 175, 555 + Math.sin(t * 2.5) * 3, 1.05, { dir: 1, headscarf: false });
     const diners = [[475, 268], [645, 275], [755, 395], [745, 535], [465, 608]];
     for (let i = 0; i < diners.length; i++) {
       const talk = Math.sin(t * 6 + i * 1.3) > 0.1;
@@ -1183,7 +1183,7 @@
     ctx.fillStyle = "#869ec4"; ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
     D.roundRect(ctx, 290, 230, 420, 130, 24); ctx.fill(); ctx.stroke();
     D.drawDad(ctx, 415, 285, 0.95, { noLegs: true, dir: 1 });
-    D.drawMom(ctx, 565, 290, 0.95, { dir: -1 });
+    D.drawMom(ctx, 565, 290, 0.95, { dir: -1, headscarf: false });
     D.drawBaby(ctx, 525, 298 + Math.sin(t * 3) * 2, 0.95, {});
 
     // 1. Wooden blocks tower + 2 peas stacking
@@ -1261,7 +1261,7 @@
     ctx.fillRect(670, 170, 215, 130); ctx.strokeRect(670, 170, 215, 130);
 
     // Bean Mom cradling Baby Pea + Bean Dad gently guiding little peas!
-    D.drawMom(ctx, 515, 495 + Math.sin(t * 2) * 3, 1.15, { dir: 1, armL: 0.4, armR: 0.4 });
+    D.drawMom(ctx, 515, 495 + Math.sin(t * 2) * 3, 1.15, { dir: 1, headscarf: false, armL: 0.4, armR: 0.4 });
     D.drawBaby(ctx, 540, 488, 1.0, { sleep: true });
     D.drawDad(ctx, 685, 492, 1.15, { dir: 1, armR: 0.4 });
     for (let i = 0; i < 3; i++) {
@@ -1296,7 +1296,7 @@
     ctx.beginPath(); ctx.arc(230, 360, 200, 0, Math.PI * 2); ctx.fill();
 
     // Mom & Dad waving goodnight warmly!
-    D.drawMom(ctx, 355, 505, 1.15, { dir: 1, armR: -1.0 + Math.sin(t * 6) * 0.3 });
+    D.drawMom(ctx, 355, 505, 1.15, { dir: 1, headscarf: false, armR: -1.0 + Math.sin(t * 6) * 0.3 });
     D.drawBaby(ctx, 380, 498, 0.95, { sleep: true });
     D.drawDad(ctx, 515, 500, 1.15, { dir: 1, armR: -1.0 + Math.cos(t * 6) * 0.3 });
 

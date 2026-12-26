@@ -240,7 +240,7 @@
     ctx.restore();
   }
 
-  // Draw Bean Dad (tall green bean with round white glasses)
+  // Draw Bean Dad (tall double-lobed broad-bean green dad with round white glasses, oval green feet & round hands)
   function drawDad(ctx, x, y, scale, opts) {
     const o = opts || {};
     const s = scale || 1;
@@ -252,9 +252,11 @@
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(s, s);
+    if (o.tilt) ctx.rotate(o.tilt);
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.3;
     ctx.lineCap = "round";
+    ctx.lineJoin = "round";
 
     // Shadow
     if (!o.noShadow) {
@@ -264,102 +266,172 @@
       ctx.fill();
     }
 
-    // Pants / legs
+    // Pants / legs + green oval feet (faithful to book!)
     if (!o.noLegs) {
       const l1 = Math.sin(walk) * 9;
       const l2 = -Math.sin(walk) * 9;
       if (o.pajamas) {
-        // Blue-white striped pajama pants
+        // Blue-white vertical striped pajama pants (frame_03)
+        ctx.save();
         ctx.fillStyle = "#ffffff";
-        roundRect(ctx, -18, 22, 16, 36, 4);
-        ctx.fill(); ctx.stroke();
-        roundRect(ctx, 2, 22, 16, 36, 4);
-        ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = "#4c78c8";
-        ctx.lineWidth = 3;
-        for (let sx = -14; sx <= -5; sx += 5) {
-          ctx.beginPath(); ctx.moveTo(sx, 24); ctx.lineTo(sx, 56); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-20, 20);
+        ctx.lineTo(-22 + l1 * 0.4, 54);
+        ctx.lineTo(-3 + l1 * 0.4, 54);
+        ctx.lineTo(0, 34);
+        ctx.lineTo(3 + l2 * 0.4, 54);
+        ctx.lineTo(22 + l2 * 0.4, 54);
+        ctx.lineTo(20, 20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.clip();
+        ctx.strokeStyle = "#4874c4";
+        ctx.lineWidth = 3.2;
+        for (let sx = -20; sx <= 20; sx += 6.5) {
+          ctx.beginPath(); ctx.moveTo(sx, 18); ctx.lineTo(sx, 58); ctx.stroke();
         }
-        for (let sx = 6; sx <= 15; sx += 5) {
-          ctx.beginPath(); ctx.moveTo(sx, 24); ctx.lineTo(sx, 56); ctx.stroke();
-        }
-        ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+        ctx.restore();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-20, 20);
+        ctx.lineTo(-22 + l1 * 0.4, 54);
+        ctx.lineTo(-3 + l1 * 0.4, 54);
+        ctx.lineTo(0, 34);
+        ctx.lineTo(3 + l2 * 0.4, 54);
+        ctx.lineTo(22 + l2 * 0.4, 54);
+        ctx.lineTo(20, 20);
+        ctx.closePath();
+        ctx.stroke();
+        // Green oval feet peeking under pajama pants
+        ctx.fillStyle = "#84c245";
+        ctx.beginPath();
+        ctx.ellipse(-13 + l1 * 0.4 + dir * 2, 57, 9, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(13 + l2 * 0.4 + dir * 2, 57, 9, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
       } else if (o.trackPants) {
+        // Blue athletic pants with white side stripes (frame_04, frame_05)
         ctx.fillStyle = "#3464b8";
-        roundRect(ctx, -18, 22, 15, 36, 4);
+        ctx.beginPath();
+        ctx.moveTo(-20, 20);
+        ctx.lineTo(-21 + l1 * 0.4, 54);
+        ctx.lineTo(-3 + l1 * 0.4, 54);
+        ctx.lineTo(0, 34);
+        ctx.lineTo(3 + l2 * 0.4, 54);
+        ctx.lineTo(21 + l2 * 0.4, 54);
+        ctx.lineTo(20, 20);
+        ctx.closePath();
         ctx.fill(); ctx.stroke();
-        roundRect(ctx, 3, 22, 15, 36, 4);
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-17, 23); ctx.lineTo(-18 + l1 * 0.4, 52);
+        ctx.moveTo(17, 23); ctx.lineTo(18 + l2 * 0.4, 52);
+        ctx.stroke();
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+        ctx.fillStyle = "#84c245";
+        ctx.beginPath();
+        ctx.ellipse(-12 + l1 * 0.4 + dir * 2, 57, 9, 4.5, 0, 0, Math.PI * 2);
         ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-14, 24); ctx.lineTo(-14, 56); ctx.moveTo(14, 24); ctx.lineTo(14, 56); ctx.stroke();
-        ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(12 + l2 * 0.4 + dir * 2, 57, 9, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
       } else {
         ctx.beginPath();
-        ctx.moveTo(-10, 28); ctx.lineTo(-12 + l1, 58); ctx.lineTo(-12 + l1 + dir * 8, 58);
-        ctx.moveTo(10, 28); ctx.lineTo(12 + l2, 58); ctx.lineTo(12 + l2 + dir * 8, 58);
+        ctx.moveTo(-11, 28); ctx.lineTo(-13 + l1, 56);
+        ctx.moveTo(11, 28); ctx.lineTo(13 + l2, 56);
         ctx.stroke();
+        ctx.fillStyle = "#84c245";
+        ctx.beginPath();
+        ctx.ellipse(-13 + l1 + dir * 3, 58, 9.5, 4.8, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(13 + l2 + dir * 3, 58, 9.5, 4.8, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
       }
     }
 
-    // Arms
-    ctx.beginPath();
-    ctx.moveTo(-22, -4);
-    ctx.lineTo(-22 - Math.cos(armL) * 26, -4 + Math.sin(armL) * 26);
-    ctx.moveTo(22, -4);
-    ctx.lineTo(22 + Math.cos(armR) * 26, -4 + Math.sin(armR) * 26);
-    ctx.stroke();
+    // Arms with round green pea-hands
+    const lx2 = -22 - Math.cos(armL) * 24;
+    const ly2 = -2 + Math.sin(armL) * 24;
+    const rx2 = 22 + Math.cos(armR) * 24;
+    const ry2 = -2 + Math.sin(armR) * 24;
+    if (!o.noArms) {
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      ctx.moveTo(-21, -2); ctx.lineTo(lx2, ly2);
+      ctx.moveTo(21, -2); ctx.lineTo(rx2, ry2);
+      ctx.stroke();
+      ctx.fillStyle = "#84c245";
+      ctx.beginPath(); ctx.arc(lx2, ly2, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(rx2, ry2, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
 
     // Briefcase if carrying
     if (o.briefcase) {
-      const bx = dir > 0 ? 34 : -54;
-      ctx.fillStyle = "#3b4252";
-      roundRect(ctx, bx, 12, 24, 18, 3);
+      const bx = dir > 0 ? rx2 - 6 : lx2 - 18;
+      const by = (dir > 0 ? ry2 : ly2) + 4;
+      ctx.fillStyle = "#2d353b";
+      roundRect(ctx, bx, by, 26, 19, 3);
       ctx.fill(); ctx.stroke();
       ctx.beginPath();
-      ctx.arc(bx + 12, 12, 5, Math.PI, 0);
+      ctx.arc(bx + 13, by, 5, Math.PI, 0);
       ctx.stroke();
     }
 
-    // Tall peanut/kidney green bean body
-    ctx.fillStyle = "#7ec43c";
+    // Tall broad-bean body with Dad's signature double-lobed indented top!
+    ctx.fillStyle = "#84c245";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.3;
     ctx.beginPath();
-    ctx.moveTo(0, -48);
-    ctx.bezierCurveTo(26, -48, 28, -14, 22, 0);
-    ctx.bezierCurveTo(28, 16, 24, 34, 0, 34);
-    ctx.bezierCurveTo(-24, 34, -28, 16, -22, 0);
-    ctx.bezierCurveTo(-28, -14, -26, -48, 0, -48);
+    ctx.moveTo(0, -45);
+    ctx.bezierCurveTo(6, -55, 23, -53, 22, -33);
+    ctx.bezierCurveTo(26, -15, 29, 12, 23, 27);
+    ctx.bezierCurveTo(17, 36, -17, 36, -23, 27);
+    ctx.bezierCurveTo(-29, 12, -26, -15, -22, -33);
+    ctx.bezierCurveTo(-23, -53, -6, -55, 0, -45);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Signature round white glasses!
-    const gx = dir * 4;
+    // Subtle highlight
+    ctx.fillStyle = "rgba(255,255,255,0.22)";
+    ctx.beginPath();
+    ctx.ellipse(-11, -24, 5, 11, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Signature big round white glasses!
+    const gx = dir * 5;
     ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.arc(gx - 9, -24, 8.5, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(gx + 9, -24, 8.5, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    // Bridge
-    ctx.beginPath();
-    ctx.moveTo(gx - 0.5, -24); ctx.lineTo(gx + 0.5, -24);
-    ctx.stroke();
-    // Pupils
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath(); ctx.arc(gx - 8.5, -23, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(gx + 8.5, -23, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Small dot pupils
     ctx.fillStyle = INK;
     ctx.beginPath();
-    ctx.arc(gx - 9 + dir * 2, -24, 2.3, 0, Math.PI * 2);
-    ctx.arc(gx + 9 + dir * 2, -24, 2.3, 0, Math.PI * 2);
+    ctx.arc(gx - 8 + dir * 1.5, -23, 2.0, 0, Math.PI * 2);
+    ctx.arc(gx + 9 + dir * 1.5, -23, 2.0, 0, Math.PI * 2);
     ctx.fill();
-    // Smile
+
+    // Cheerful little white smile / warm grin under glasses
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.7;
     ctx.beginPath();
-    ctx.arc(gx, -8, 7, 0.15, Math.PI - 0.15);
+    ctx.moveTo(gx - 5.5, -10);
+    ctx.lineTo(gx + 5.5, -10);
+    ctx.arc(gx, -10, 5.5, 0, Math.PI, false);
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
 
     ctx.restore();
   }
 
-  // Draw Bean Mom (green dress with wavy hem, white triangular headscarf with dotted trim, white striped waist apron)
+  // Draw Bean Mom (faithful to book: unified green pea-woman in long green dress with wavy hem,
+  // white dotted headscarf when doing chores/going out, green hair bun when headscarf is off,
+  // green-white striped half-apron ONLY when opts.apron is true, round green hands & oval feet)
   function drawMom(ctx, x, y, scale, opts) {
     const o = opts || {};
     const s = scale || 1;
@@ -368,8 +440,8 @@
     const walk = o.walk || 0;
     const armL = o.armL !== undefined ? o.armL : 0.4;
     const armR = o.armR !== undefined ? o.armR : -0.2;
-    const showApron = o.apron !== false;
-    const showScarf = o.scarf !== false && o.headscarf !== false;
+    const headscarf = o.headscarf !== false;
+    const apron = !!o.apron;
 
     ctx.save();
     ctx.translate(x, y);
@@ -383,172 +455,171 @@
     if (!o.noShadow) {
       ctx.fillStyle = "rgba(42,58,74,0.13)";
       ctx.beginPath();
-      ctx.ellipse(0, 58, 25, 6.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 59, 25, 6.5, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    function drawArm(side, angle) {
-      if (o.noArms) return;
-      const sx = side < 0 ? -12 : 12;
-      const sy = -1;
-      const ex = sx + side * Math.cos(angle) * 21;
-      const ey = sy + Math.sin(angle) * 21;
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.quadraticCurveTo(sx + side * Math.cos(angle) * 10, sy + Math.sin(angle) * 10 + 3, ex, ey);
-      ctx.stroke();
-      ctx.fillStyle = PEA_GREEN;
-      ctx.beginPath();
-      ctx.arc(ex, ey, 4.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    // Back arm (behind dress)
-    const backSide = -f;
-    drawArm(backSide, backSide < 0 ? armL : armR);
-
-    // Mirrored body/head/apron/scarf (local +x is facing direction)
-    ctx.save();
-    ctx.scale(f, 1);
-
-    // Little feet peeking neatly under dress hem
+    // Little rounded green pea-feet peeking under dress
     const l1 = Math.sin(walk) * 6;
-    ctx.fillStyle = "#73be3a";
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.0;
+    ctx.fillStyle = "#82c243";
     ctx.beginPath();
-    ctx.ellipse(-11 + l1, 54, 8.5, 4.4, -0.08, 0, Math.PI * 2);
+    ctx.ellipse(-10 + l1 + dir * 2, 55, 9, 4.5, 0, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
     ctx.beginPath();
-    ctx.ellipse(10 - l1, 54, 8.5, 4.4, 0.08, 0, Math.PI * 2);
+    ctx.ellipse(10 - l1 + dir * 2, 55, 9, 4.5, 0, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
 
-    // Flowing green dress (flared A-line silhouette matching Kako Satoshi's book)
-    ctx.fillStyle = "#7ec342";
+    // Arms with rounded green pea-hands
+    const lx2 = -17 - Math.cos(armL) * 22;
+    const ly2 = 2 + Math.sin(armL) * 22;
+    const rx2 = 17 + Math.cos(armR) * 22;
+    const ry2 = 2 + Math.sin(armR) * 22;
+    if (!o.noArms) {
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-15, 0); ctx.lineTo(lx2, ly2);
+      ctx.moveTo(15, 0); ctx.lineTo(rx2, ry2);
+      ctx.stroke();
+      ctx.fillStyle = "#82c243";
+      ctx.beginPath(); ctx.arc(lx2, ly2, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(rx2, ry2, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // Unified pea-woman head + long flowing green A-line dress
+    ctx.fillStyle = "#82c243";
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(-12, -12);
-    ctx.lineTo(12, -12);
-    ctx.bezierCurveTo(13, 4, 13, 18, 20, 49);
-    ctx.quadraticCurveTo(0, 56, -26, 49);
-    ctx.bezierCurveTo(-18, 26, -15, 6, -12, -12);
+    // Double-bump crown + cute back hair bun when headscarf is off
+    if (!headscarf) {
+      if (dir >= 0) {
+        ctx.moveTo(0, -45);
+        ctx.bezierCurveTo(6, -50, 16, -46, 17, -33);
+        ctx.bezierCurveTo(18, -21, 15, -12, 15, -6);
+        ctx.bezierCurveTo(19, 14, 24, 38, 28, 50);
+        ctx.quadraticCurveTo(0, 56, -28, 50);
+        ctx.bezierCurveTo(-22, 34, -18, 12, -16, -8);
+        // Cute green hair bun sticking out the back-left!
+        ctx.bezierCurveTo(-20, -14, -27, -20, -25, -28);
+        ctx.bezierCurveTo(-23, -34, -17, -34, -15, -38);
+        ctx.bezierCurveTo(-13, -47, -4, -49, 0, -45);
+      } else {
+        ctx.moveTo(0, -45);
+        ctx.bezierCurveTo(-6, -50, -16, -46, -17, -33);
+        ctx.bezierCurveTo(-18, -21, -15, -12, -15, -6);
+        ctx.bezierCurveTo(-19, 14, -24, 38, -28, 50);
+        ctx.quadraticCurveTo(0, 56, 28, 50);
+        ctx.bezierCurveTo(22, 34, 18, 12, 16, -8);
+        // Cute green hair bun sticking out the back-right!
+        ctx.bezierCurveTo(20, -14, 27, -20, 25, -28);
+        ctx.bezierCurveTo(23, -34, 17, -34, 15, -38);
+        ctx.bezierCurveTo(13, -47, 4, -49, 0, -45);
+      }
+    } else {
+      ctx.moveTo(0, -45);
+      ctx.bezierCurveTo(7, -50, 17, -45, 17, -31);
+      ctx.bezierCurveTo(17, -18, 15, -10, 15, -4);
+      ctx.bezierCurveTo(19, 15, 24, 38, 28, 50);
+      ctx.quadraticCurveTo(0, 56, -28, 50);
+      ctx.bezierCurveTo(-24, 38, -19, 15, -15, -4);
+      ctx.bezierCurveTo(-15, -10, -17, -18, -17, -31);
+      ctx.bezierCurveTo(-17, -45, -7, -50, 0, -45);
+    }
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Wavy green decorative stripe along lower dress hem
-    ctx.save();
-    ctx.strokeStyle = "#51962a";
-    ctx.lineWidth = 1.9;
+    // Subtle dress waistline & signature wavy darker-green hem trim (frame_02, frame_18, frame_21)
+    ctx.strokeStyle = "rgba(46,96,34,0.48)";
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(-22, 43);
-    for (let wx = -22; wx < 17; wx += 8) {
-      ctx.quadraticCurveTo(wx + 2, 40.5, wx + 4, 43);
-      ctx.quadraticCurveTo(wx + 6, 45.5, wx + 8, 43);
+    ctx.moveTo(-17, 10);
+    ctx.quadraticCurveTo(0, 14, 17, 10);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-25, 44);
+    for (let dx = -25; dx < 23; dx += 8) {
+      ctx.quadraticCurveTo(dx + 4, 48, dx + 8, 44);
     }
     ctx.stroke();
-    ctx.restore();
 
-    // White striped waist apron tied neatly at the waist
-    if (showApron) {
-      // Cute tie bow at the back waist
-      ctx.fillStyle = "#f8fbf7";
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(-14, 10);
-      ctx.quadraticCurveTo(-22, 5, -23, 11);
-      ctx.quadraticCurveTo(-21, 15, -14, 12);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-15, 12);
-      ctx.quadraticCurveTo(-21, 17, -19, 22);
-      ctx.stroke();
-
-      // Half-apron skirt draping naturally over front of dress
+    // Optional green-and-white vertical striped half-apron at waist (frame_02 wake up, frame_17 bath)
+    if (apron) {
       ctx.save();
       ctx.beginPath();
-      ctx.moveTo(-5, 12);
-      ctx.quadraticCurveTo(4, 14, 13.5, 12);
-      ctx.bezierCurveTo(15, 23, 18, 32, 21.5, 37.5);
-      ctx.quadraticCurveTo(9, 43, -2, 37.5);
-      ctx.bezierCurveTo(-5.5, 30, -6.5, 20, -5, 12);
+      if (dir >= 0) {
+        ctx.moveTo(-6, 10);
+        ctx.lineTo(17, 10);
+        ctx.quadraticCurveTo(23, 28, 20, 41);
+        ctx.quadraticCurveTo(4, 45, -8, 38);
+        ctx.quadraticCurveTo(-10, 24, -6, 10);
+      } else {
+        ctx.moveTo(6, 10);
+        ctx.lineTo(-17, 10);
+        ctx.quadraticCurveTo(-23, 28, -20, 41);
+        ctx.quadraticCurveTo(-4, 45, 8, 38);
+        ctx.quadraticCurveTo(10, 24, 6, 10);
+      }
       ctx.closePath();
-      ctx.fillStyle = "#f9fcf8";
+      ctx.fillStyle = "#ffffff";
       ctx.fill();
-
-      // Soft light-green vertical stripes clipped inside apron
       ctx.save();
       ctx.clip();
-      ctx.strokeStyle = "#9ec49d";
-      ctx.lineWidth = 1.7;
-      for (let i = 0; i < 5; i++) {
-        const sx = -2.5 + i * 3.6;
-        ctx.beginPath();
-        ctx.moveTo(sx, 11);
-        ctx.quadraticCurveTo(sx + 1.8 + i * 0.6, 25, sx + 3.4 + i * 1.1, 41);
-        ctx.stroke();
+      ctx.strokeStyle = "#8bc852";
+      ctx.lineWidth = 2.1;
+      for (let ax = -20; ax <= 22; ax += 5.5) {
+        ctx.beginPath(); ctx.moveTo(ax, 8); ctx.lineTo(ax + dir * 2, 46); ctx.stroke();
       }
       ctx.restore();
-
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.9;
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
       ctx.stroke();
       ctx.restore();
+    }
 
-      // Clean waistband wrapping around the waist from back to front
+    // Signature white triangular headscarf draped over back of head with dotted green trim!
+    if (headscarf) {
       ctx.fillStyle = "#ffffff";
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 2.0;
       ctx.beginPath();
-      ctx.moveTo(-15, 9.5);
-      ctx.quadraticCurveTo(0, 12.5, 14, 10);
-      ctx.lineTo(14.3, 13.5);
-      ctx.quadraticCurveTo(0, 16, -15.3, 13);
+      if (dir >= 0) {
+        ctx.moveTo(5, -46);
+        ctx.bezierCurveTo(-14, -49, -24, -32, -28, -6);
+        ctx.quadraticCurveTo(-12, -2, 6, -12);
+        ctx.bezierCurveTo(-4, -22, -4, -37, 5, -46);
+      } else {
+        ctx.moveTo(-5, -46);
+        ctx.bezierCurveTo(14, -49, 24, -32, 28, -6);
+        ctx.quadraticCurveTo(12, -2, -6, -12);
+        ctx.bezierCurveTo(4, -22, 4, -37, -5, -46);
+      }
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      // Dotted green trim along headscarf bottom hem
+      ctx.fillStyle = "#76b83c";
+      for (let i = 0; i < 6; i++) {
+        const tDot = i / 5;
+        const dx = dir >= 0 ? (-23 + tDot * 24) : (23 - tDot * 24);
+        const dy = -8 - tDot * 4 + Math.sin(tDot * Math.PI) * 3;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
-    // Head (warm pea green with cute little double-bump forehead crest)
-    ctx.fillStyle = PEA_GREEN;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(-11, -12);
-    if (showScarf) {
-      ctx.bezierCurveTo(-16, -24, -14, -44, 0, -46);
-    } else {
-      // Soft green wavy hair contour at back of head when not wearing headscarf
-      ctx.bezierCurveTo(-18, -18, -21, -30, -15, -39);
-      ctx.bezierCurveTo(-13, -45, -6, -47, 0, -46);
-    }
-    ctx.bezierCurveTo(6, -48, 12.5, -46, 13.5, -41);
-    ctx.bezierCurveTo(19, -34, 19, -20, 11.5, -12);
-    ctx.quadraticCurveTo(0, -9, -11, -12);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Gentle face (clear & unobstructed on front of head)
+    // Gentle face (simple dot eyes + warm smile, matching book ink style)
+    const fx = dir * 7;
     ctx.fillStyle = INK;
     ctx.beginPath();
-    ctx.arc(6.5, -29, 1.9, 0, Math.PI * 2);
-    ctx.arc(13.5, -29, 1.9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "rgba(240,125,115,0.34)";
-    ctx.beginPath();
-    ctx.arc(8.8, -23.5, 3.2, 0, Math.PI * 2);
+    ctx.arc(fx - 2.5, -31, 1.9, 0, Math.PI * 2);
+    ctx.arc(fx + 5.5, -31, 1.9, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.7;
     ctx.beginPath();
-    ctx.arc(10.5, -23, 3.8, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.arc(fx + 1.5, -24, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
 
     // Signature white triangular headscarf draped snugly over crown & back of head
@@ -637,56 +708,136 @@
     ctx.restore();
   }
 
-  // Draw Kindergarten Teacher (tall yellow-green bean with leaf cap)
+  // Draw Kindergarten Teacher (faithful to book: pear/broad-bean shaped yellow-green or leaf-green teacher,
+  // flowing calyx leafy hair with side-swept leaf tail & optional red ribbon, pointed leaf-shaped shoes, round hands)
   function drawTeacher(ctx, x, y, scale, opts) {
     const o = opts || {};
     const s = scale || 1;
-    const armL = o.armL !== undefined ? o.armL : -0.3;
-    const armR = o.armR !== undefined ? o.armR : 0.3;
+    const dir = o.dir || 1;
+    const col = o.color || "#c5d866";
+    const hairCol = o.hairColor || (col === "#88c440" || col === "#8fc652" || col === "#98cf58" ? "#6eb035" : "#88be42");
+    const armL = o.armL !== undefined ? o.armL : -0.35;
+    const armR = o.armR !== undefined ? o.armR : 0.35;
+    const walk = o.walk || 0;
+
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(s, s);
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.1;
     ctx.lineCap = "round";
+    ctx.lineJoin = "round";
 
-    // Legs
+    const lSw = Math.sin(walk) * 7;
+    const rSw = -Math.sin(walk) * 7;
+
+    // Legs + signature pointed curved leaf-shaped slippers/feet (frame_09, p_teacher, frame_10, frame_12, frame_13)
     ctx.beginPath();
-    ctx.moveTo(-8, 30); ctx.lineTo(-10, 56); ctx.lineTo(-3, 56);
-    ctx.moveTo(8, 30); ctx.lineTo(10, 56); ctx.lineTo(17, 56);
+    ctx.moveTo(-9, 28); ctx.lineTo(-11 + lSw, 52);
+    ctx.moveTo(9, 28); ctx.lineTo(11 + rSw, 52);
     ctx.stroke();
 
-    // Arms
+    // Left pointed leaf shoe
+    ctx.fillStyle = col;
     ctx.beginPath();
-    ctx.moveTo(-18, 0); ctx.lineTo(-18 - Math.cos(armL) * 24, Math.sin(armL) * 24);
-    ctx.moveTo(18, 0); ctx.lineTo(18 + Math.cos(armR) * 24, Math.sin(armR) * 24);
+    ctx.moveTo(-11 + lSw, 50);
+    ctx.quadraticCurveTo(-22 + lSw, 51, -24 + lSw, 55);
+    ctx.quadraticCurveTo(-14 + lSw, 59, -6 + lSw, 54);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Right pointed leaf shoe
+    ctx.beginPath();
+    ctx.moveTo(11 + rSw, 50);
+    ctx.quadraticCurveTo(22 + rSw, 51, 24 + rSw, 55);
+    ctx.quadraticCurveTo(14 + rSw, 59, 6 + rSw, 54);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Arms with rounded bean hands
+    const lx2 = -19 - Math.cos(armL) * 22;
+    const ly2 = -2 + Math.sin(armL) * 22;
+    const rx2 = 19 + Math.cos(armR) * 22;
+    const ry2 = -2 + Math.sin(armR) * 22;
+    ctx.beginPath();
+    ctx.moveTo(-17, -2); ctx.lineTo(lx2, ly2);
+    ctx.moveTo(17, -2); ctx.lineTo(rx2, ry2);
+    ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(lx2, ly2, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(rx2, ry2, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Pear / teardrop / broad-bean body (narrower at top, gently fuller at bottom!)
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(0, -35);
+    ctx.bezierCurveTo(16, -35, 20, -14, 22, 4);
+    ctx.bezierCurveTo(24, 22, 16, 34, 0, 34);
+    ctx.bezierCurveTo(-16, 34, -24, 22, -22, 4);
+    ctx.bezierCurveTo(-20, -14, -16, -35, 0, -35);
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
 
-    // Tall yellow-green bean body
-    ctx.fillStyle = o.color || "#c2d85a";
+    // Signature flowing calyx leafy hair hugging top of head with side-swept leaf tail!
+    ctx.fillStyle = hairCol;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 19, 34, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
+    if (dir >= 0) {
+      ctx.moveTo(-18, -22);
+      ctx.bezierCurveTo(-20, -36, -6, -42, 4, -40);
+      ctx.quadraticCurveTo(10, -45, 14, -38);
+      // Graceful pointed leaf ponytail sweeping out to the right/back
+      ctx.bezierCurveTo(22, -36, 30, -32, 34, -24);
+      ctx.bezierCurveTo(25, -24, 18, -27, 13, -23);
+      // Cute bangs / calyx dips along forehead
+      ctx.quadraticCurveTo(6, -30, 1, -22);
+      ctx.quadraticCurveTo(-5, -31, -18, -22);
+    } else {
+      ctx.moveTo(18, -22);
+      ctx.bezierCurveTo(20, -36, 6, -42, -4, -40);
+      ctx.quadraticCurveTo(-10, -45, -14, -38);
+      // Graceful pointed leaf ponytail sweeping out to the left/back
+      ctx.bezierCurveTo(-22, -36, -30, -32, -34, -24);
+      ctx.bezierCurveTo(-25, -24, -18, -27, -13, -23);
+      ctx.quadraticCurveTo(-6, -30, -1, -22);
+      ctx.quadraticCurveTo(5, -31, 18, -22);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
 
-    // Cute leaf hat on top
-    ctx.fillStyle = "#76bf3c";
-    ctx.beginPath();
-    ctx.ellipse(-6, -34, 14, 6, -0.3, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
+    // Optional cute little red ribbon bow on ponytail (p_teacher stage & frame_13 mushroom pavilion!)
+    if (o.ribbon) {
+      const rx = dir >= 0 ? 22 : -22;
+      const ry = -31;
+      ctx.fillStyle = "#e05648";
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(rx - 4, ry - 3, 5, 3, -0.4, 0, Math.PI * 2);
+      ctx.ellipse(rx + 4, ry + 2, 5, 3, 0.4, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(rx, ry, 2.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 2.1;
+    }
 
-    // Face
+    // Gentle friendly face
+    const fx = dir * 3;
     ctx.fillStyle = INK;
     ctx.beginPath();
-    ctx.arc(-6, -12, 2.2, 0, Math.PI * 2);
-    ctx.arc(6, -12, 2.2, 0, Math.PI * 2);
+    ctx.arc(fx - 6, -12, 2.0, 0, Math.PI * 2);
+    ctx.arc(fx + 6, -12, 2.0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "rgba(240,120,110,0.35)";
+    // Cheerful little white D-smile or warm curve
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(-11, -6, 3.5, 0, Math.PI * 2);
-    ctx.arc(11, -6, 3.5, 0, Math.PI * 2);
+    ctx.moveTo(fx - 5, -3);
+    ctx.lineTo(fx + 5, -3);
+    ctx.arc(fx, -3, 5, 0, Math.PI, false);
+    ctx.closePath();
     ctx.fill();
-    ctx.beginPath();
-    ctx.arc(0, -4, 6, 0.2, Math.PI - 0.2);
     ctx.stroke();
 
     ctx.restore();

@@ -625,6 +625,7 @@
 
   function drawPeaDad(ctx, x, y, s = 1, opts = {}) {
     const facing = opts.facing || 1;
+    const dir = facing >= 0 ? 1 : -1;
     const walk = opts.walk || 0;
     const armL = opts.armL !== undefined ? opts.armL : 0.45;
     const armR = opts.armR !== undefined ? opts.armR : 0.45;
@@ -632,113 +633,132 @@
     ctx.translate(x, y);
     ctx.scale(s, s);
     if (opts.tilt) ctx.rotate(opts.tilt);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
 
-    // Legs or striped pajama pants
-    const lSw = Math.sin(walk) * 10;
-    const rSw = -Math.sin(walk) * 10;
-    if (opts.pajamas) {
-      // Blue-and-white striped pajama pants
+    const lSw = Math.sin(walk) * 9;
+    const rSw = -Math.sin(walk) * 9;
+    if (opts.pajamas && !opts.noLegs) {
       ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(-22, 18);
-      ctx.lineTo(-24 + lSw * 0.6, 56);
-      ctx.lineTo(-4 + lSw * 0.6, 56);
-      ctx.lineTo(0, 32);
-      ctx.lineTo(4 + rSw * 0.6, 56);
-      ctx.lineTo(24 + rSw * 0.6, 56);
-      ctx.lineTo(22, 18);
-      ctx.closePath();
       ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(-20, 20);
+      ctx.lineTo(-22 + lSw * 0.4, 54);
+      ctx.lineTo(-3 + lSw * 0.4, 54);
+      ctx.lineTo(0, 34);
+      ctx.lineTo(3 + rSw * 0.4, 54);
+      ctx.lineTo(22 + rSw * 0.4, 54);
+      ctx.lineTo(20, 20);
+      ctx.closePath();
       ctx.fill();
       ctx.clip();
-      ctx.fillStyle = '#5c83c4';
-      for (let sx = -32; sx <= 32; sx += 9) {
-        ctx.fillRect(sx, 14, 4.5, 48);
+      ctx.strokeStyle = '#4874c4';
+      ctx.lineWidth = 3.2;
+      for (let sx = -20; sx <= 20; sx += 6.5) {
+        ctx.beginPath(); ctx.moveTo(sx, 18); ctx.lineTo(sx, 58); ctx.stroke();
       }
       ctx.restore();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(-22, 18);
-      ctx.lineTo(-24 + lSw * 0.6, 56);
-      ctx.lineTo(-4 + lSw * 0.6, 56);
-      ctx.lineTo(0, 32);
-      ctx.lineTo(4 + rSw * 0.6, 56);
-      ctx.lineTo(24 + rSw * 0.6, 56);
-      ctx.lineTo(22, 18);
+      ctx.moveTo(-20, 20);
+      ctx.lineTo(-22 + lSw * 0.4, 54);
+      ctx.lineTo(-3 + lSw * 0.4, 54);
+      ctx.lineTo(0, 34);
+      ctx.lineTo(3 + rSw * 0.4, 54);
+      ctx.lineTo(22 + rSw * 0.4, 54);
+      ctx.lineTo(20, 20);
       ctx.closePath();
-      strokeStyle(ctx, INK, 2.2);
       ctx.stroke();
-      drawEllipse(ctx, -14 + lSw * 0.6 + facing * 3, 59, 9, 4.5, 0, PEA_GREEN, INK, 1.8);
-      drawEllipse(ctx, 14 + rSw * 0.6 + facing * 3, 59, 9, 4.5, 0, PEA_GREEN, INK, 1.8);
+      drawEllipse(ctx, -13 + lSw * 0.4 + dir * 2, 57, 9, 4.5, 0, '#84c245', INK, 1.9);
+      drawEllipse(ctx, 13 + rSw * 0.4 + dir * 2, 57, 9, 4.5, 0, '#84c245', INK, 1.9);
+    } else if (opts.trackPants && !opts.noLegs) {
+      ctx.fillStyle = '#3464b8';
+      ctx.beginPath();
+      ctx.moveTo(-20, 20);
+      ctx.lineTo(-21 + lSw * 0.4, 54);
+      ctx.lineTo(-3 + lSw * 0.4, 54);
+      ctx.lineTo(0, 34);
+      ctx.lineTo(3 + rSw * 0.4, 54);
+      ctx.lineTo(21 + rSw * 0.4, 54);
+      ctx.lineTo(20, 20);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-17, 23); ctx.lineTo(-18 + lSw * 0.4, 52);
+      ctx.moveTo(17, 23); ctx.lineTo(18 + rSw * 0.4, 52);
+      ctx.stroke();
+      drawEllipse(ctx, -12 + lSw * 0.4 + dir * 2, 57, 9, 4.5, 0, '#84c245', INK, 1.9);
+      drawEllipse(ctx, 12 + rSw * 0.4 + dir * 2, 57, 9, 4.5, 0, '#84c245', INK, 1.9);
     } else if (!opts.noLegs) {
       strokeStyle(ctx, INK, 2.3);
       ctx.beginPath();
-      ctx.moveTo(-11, 28); ctx.lineTo(-14 + lSw, 58);
-      ctx.moveTo(11, 28); ctx.lineTo(14 + rSw, 58);
+      ctx.moveTo(-11, 28); ctx.lineTo(-13 + lSw, 56);
+      ctx.moveTo(11, 28); ctx.lineTo(13 + rSw, 56);
       ctx.stroke();
-      drawEllipse(ctx, -14 + lSw + facing * 4, 60, 10, 5, 0, PEA_GREEN, INK, 1.9);
-      drawEllipse(ctx, 14 + rSw + facing * 4, 60, 10, 5, 0, PEA_GREEN, INK, 1.9);
+      drawEllipse(ctx, -13 + lSw + dir * 3, 58, 9.5, 4.8, 0, '#84c245', INK, 1.9);
+      drawEllipse(ctx, 13 + rSw + dir * 3, 58, 9.5, 4.8, 0, '#84c245', INK, 1.9);
     }
 
-    // Arms
-    const lx2 = -24 - Math.cos(armL) * 24, ly2 = -2 + Math.sin(armL) * 24;
-    const rx2 = 24 + Math.cos(armR) * 24, ry2 = -2 + Math.sin(armR) * 24;
+    const lx2 = -22 - Math.cos(armL) * 24, ly2 = -2 + Math.sin(armL) * 24;
+    const rx2 = 22 + Math.cos(armR) * 24, ry2 = -2 + Math.sin(armR) * 24;
     if (!opts.noArms) {
       strokeStyle(ctx, INK, 2.3);
       ctx.beginPath();
-      ctx.moveTo(-22, -2); ctx.lineTo(lx2, ly2);
-      ctx.moveTo(22, -2); ctx.lineTo(rx2, ry2);
+      ctx.moveTo(-21, -2); ctx.lineTo(lx2, ly2);
+      ctx.moveTo(21, -2); ctx.lineTo(rx2, ry2);
       ctx.stroke();
-      drawCircle(ctx, lx2, ly2, 5.5, PEA_GREEN, INK, 1.8);
-      drawCircle(ctx, rx2, ry2, 5.5, PEA_GREEN, INK, 1.8);
+      drawCircle(ctx, lx2, ly2, 5.2, '#84c245', INK, 1.8);
+      drawCircle(ctx, rx2, ry2, 5.2, '#84c245', INK, 1.8);
     }
 
-    // Briefcase if carried
     if (opts.briefcase) {
-      const bx = facing >= 0 ? rx2 : lx2;
-      const by = (facing >= 0 ? ry2 : ly2) + 12;
+      const bx = dir > 0 ? rx2 : lx2;
+      const by = (dir > 0 ? ry2 : ly2) + 12;
       drawRoundRect(ctx, bx - 14, by - 9, 28, 20, 3, '#2d353b', INK, 2);
       strokeStyle(ctx, '#2d353b', 2.2);
       ctx.beginPath();
       ctx.arc(bx, by - 9, 5, Math.PI, 0);
       ctx.stroke();
-      drawRoundRect(ctx, bx - 3, by - 2, 6, 4, 1, '#f3d46b', INK, 1.2);
     }
 
-    // Tall double-lobed peanut/bean silhouette
+    // Tall broad-bean body with Dad's signature double-lobed indented top
     ctx.beginPath();
-    ctx.moveTo(-19, -36);
-    ctx.bezierCurveTo(-22, -56, -2, -62, 0, -50);
-    ctx.bezierCurveTo(2, -62, 22, -56, 19, -36);
-    ctx.bezierCurveTo(27, -20, 29, 10, 22, 26);
-    ctx.bezierCurveTo(16, 36, -16, 36, -22, 26);
-    ctx.bezierCurveTo(-29, 10, -27, -20, -19, -36);
+    ctx.moveTo(0, -45);
+    ctx.bezierCurveTo(6, -55, 23, -53, 22, -33);
+    ctx.bezierCurveTo(26, -15, 29, 12, 23, 27);
+    ctx.bezierCurveTo(17, 36, -17, 36, -23, 27);
+    ctx.bezierCurveTo(-29, 12, -26, -15, -22, -33);
+    ctx.bezierCurveTo(-23, -53, -6, -55, 0, -45);
     ctx.closePath();
     ctx.fillStyle = '#84c245';
     ctx.fill();
     strokeStyle(ctx, INK, 2.3);
     ctx.stroke();
 
-    // Soft highlight
     ctx.beginPath();
-    ctx.ellipse(-9, -26, 6, 12, -0.2, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.24)';
+    ctx.ellipse(-11, -24, 5, 11, -0.15, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
     ctx.fill();
 
-    // Signature round white glasses!
-    const gx = facing * 5;
-    drawCircle(ctx, gx - 9, -24, 8.5, '#ffffff', INK, 2);
-    drawCircle(ctx, gx + 9, -24, 8.5, '#ffffff', INK, 2);
-    strokeStyle(ctx, INK, 1.8);
-    ctx.beginPath();
-    ctx.moveTo(gx - 0.5, -24); ctx.lineTo(gx + 0.5, -24);
-    ctx.stroke();
-    drawCircle(ctx, gx - 8 + facing * 1.5, -24, 2, INK, null);
-    drawCircle(ctx, gx + 10 + facing * 1.5, -24, 2, INK, null);
+    // Signature round white glasses
+    const gx = dir * 5;
+    drawCircle(ctx, gx - 8.5, -23, 8.5, '#ffffff', INK, 2);
+    drawCircle(ctx, gx + 8.5, -23, 8.5, '#ffffff', INK, 2);
+    drawCircle(ctx, gx - 8 + dir * 1.5, -23, 2, INK, null);
+    drawCircle(ctx, gx + 9 + dir * 1.5, -23, 2, INK, null);
 
-    // Warm smile
-    strokeStyle(ctx, INK, 1.9);
+    // Cheerful white D-smile under glasses
+    ctx.fillStyle = '#ffffff';
+    strokeStyle(ctx, INK, 1.7);
     ctx.beginPath();
-    ctx.arc(gx, -11, 6, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.moveTo(gx - 5.5, -10);
+    ctx.lineTo(gx + 5.5, -10);
+    ctx.arc(gx, -10, 5.5, 0, Math.PI, false);
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
 
     ctx.restore();
@@ -746,13 +766,12 @@
 
   function drawPeaMom(ctx, x, y, s = 1, opts = {}) {
     const facing = opts.facing || 1;
-    const f = facing >= 0 ? 1 : -1;
+    const dir = facing >= 0 ? 1 : -1;
     const walk = opts.walk || 0;
     const armL = opts.armL !== undefined ? opts.armL : 0.4;
     const armR = opts.armR !== undefined ? opts.armR : -0.35;
-    const showApron = opts.apron !== false;
-    const showScarf = opts.scarf !== false && opts.headscarf !== false;
-
+    const headscarf = opts.headscarf !== false;
+    const apron = !!opts.apron;
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(s, s);
@@ -760,242 +779,250 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    function drawArm(side, angle) {
-      if (opts.noArms) return;
-      const sx = side < 0 ? -12 : 12;
-      const sy = -1;
-      const ex = sx + side * Math.cos(angle) * 21;
-      const ey = sy + Math.sin(angle) * 21;
+    const lSw = Math.sin(walk) * 6;
+    const rSw = -Math.sin(walk) * 6;
+    drawEllipse(ctx, -10 + lSw + dir * 2, 55, 9, 4.5, 0, '#82c243', INK, 1.9);
+    drawEllipse(ctx, 10 + rSw + dir * 2, 55, 9, 4.5, 0, '#82c243', INK, 1.9);
+
+    const lx2 = -17 - Math.cos(armL) * 22, ly2 = 2 + Math.sin(armL) * 22;
+    const rx2 = 17 + Math.cos(armR) * 22, ry2 = 2 + Math.sin(armR) * 22;
+    if (!opts.noArms) {
       strokeStyle(ctx, INK, 2.2);
       ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.quadraticCurveTo(sx + side * Math.cos(angle) * 10, sy + Math.sin(angle) * 10 + 3, ex, ey);
+      ctx.moveTo(-15, 0); ctx.lineTo(lx2, ly2);
+      ctx.moveTo(15, 0); ctx.lineTo(rx2, ry2);
       ctx.stroke();
-      drawCircle(ctx, ex, ey, 4.8, PEA_GREEN, INK, 1.8);
+      drawCircle(ctx, lx2, ly2, 4.8, '#82c243', INK, 1.8);
+      drawCircle(ctx, rx2, ry2, 4.8, '#82c243', INK, 1.8);
     }
 
-    // Back arm (behind dress)
-    const backSide = -f;
-    drawArm(backSide, backSide < 0 ? armL : armR);
-
-    // Mirrored body/head/apron/scarf (local +x is facing direction)
-    ctx.save();
-    ctx.scale(f, 1);
-
-    // Feet beneath dress
-    const lSw = Math.sin(walk) * 6;
-    drawEllipse(ctx, -11 + lSw, 54, 8.5, 4.4, -0.08, '#73be3a', INK, 1.9);
-    drawEllipse(ctx, 10 - lSw, 54, 8.5, 4.4, 0.08, '#73be3a', INK, 1.9);
-
-    // Flowing green dress (flared A-line silhouette matching Kako Satoshi's book)
-    ctx.beginPath();
-    ctx.moveTo(-12, -12);
-    ctx.lineTo(12, -12);
-    ctx.bezierCurveTo(13, 4, 13, 18, 20, 49);
-    ctx.quadraticCurveTo(0, 56, -26, 49);
-    ctx.bezierCurveTo(-18, 26, -15, 6, -12, -12);
-    ctx.closePath();
-    ctx.fillStyle = '#7ec342';
-    ctx.fill();
+    // Unified pea-woman head + long flowing green A-line dress
+    ctx.fillStyle = '#82c243';
     strokeStyle(ctx, INK, 2.2);
-    ctx.stroke();
-
-    // Wavy green decorative stripe along lower dress hem
-    strokeStyle(ctx, '#51962a', 1.9);
     ctx.beginPath();
-    ctx.moveTo(-22, 43);
-    for (let wx = -22; wx < 17; wx += 8) {
-      ctx.quadraticCurveTo(wx + 2, 40.5, wx + 4, 43);
-      ctx.quadraticCurveTo(wx + 6, 45.5, wx + 8, 43);
+    if (!headscarf) {
+      if (dir >= 0) {
+        ctx.moveTo(0, -45);
+        ctx.bezierCurveTo(6, -50, 16, -46, 17, -33);
+        ctx.bezierCurveTo(18, -21, 15, -12, 15, -6);
+        ctx.bezierCurveTo(19, 14, 24, 38, 28, 50);
+        ctx.quadraticCurveTo(0, 56, -28, 50);
+        ctx.bezierCurveTo(-22, 34, -18, 12, -16, -8);
+        ctx.bezierCurveTo(-20, -14, -27, -20, -25, -28);
+        ctx.bezierCurveTo(-23, -34, -17, -34, -15, -38);
+        ctx.bezierCurveTo(-13, -47, -4, -49, 0, -45);
+      } else {
+        ctx.moveTo(0, -45);
+        ctx.bezierCurveTo(-6, -50, -16, -46, -17, -33);
+        ctx.bezierCurveTo(-18, -21, -15, -12, -15, -6);
+        ctx.bezierCurveTo(-19, 14, -24, 38, -28, 50);
+        ctx.quadraticCurveTo(0, 56, 28, 50);
+        ctx.bezierCurveTo(22, 34, 18, 12, 16, -8);
+        ctx.bezierCurveTo(20, -14, 27, -20, 25, -28);
+        ctx.bezierCurveTo(23, -34, 17, -34, 15, -38);
+        ctx.bezierCurveTo(13, -47, 4, -49, 0, -45);
+      }
+    } else {
+      ctx.moveTo(0, -45);
+      ctx.bezierCurveTo(7, -50, 17, -45, 17, -31);
+      ctx.bezierCurveTo(17, -18, 15, -10, 15, -4);
+      ctx.bezierCurveTo(19, 15, 24, 38, 28, 50);
+      ctx.quadraticCurveTo(0, 56, -28, 50);
+      ctx.bezierCurveTo(-24, 38, -19, 15, -15, -4);
+      ctx.bezierCurveTo(-15, -10, -17, -18, -17, -31);
+      ctx.bezierCurveTo(-17, -45, -7, -50, 0, -45);
     }
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
 
-    // White striped waist apron tied neatly at the waist
-    if (showApron) {
-      // Cute tie bow at the back waist
-      ctx.fillStyle = '#f8fbf7';
-      strokeStyle(ctx, INK, 1.8);
+    // Dress waist & signature wavy hem line
+    strokeStyle(ctx, 'rgba(46,96,34,0.48)', 1.6);
+    ctx.beginPath();
+    ctx.moveTo(-17, 10); ctx.quadraticCurveTo(0, 14, 17, 10);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-25, 44);
+    for (let dx = -25; dx < 23; dx += 8) ctx.quadraticCurveTo(dx + 4, 48, dx + 8, 44);
+    ctx.stroke();
+
+    // Optional green-white vertical striped half-apron
+    if (apron) {
+      ctx.save();
       ctx.beginPath();
-      ctx.moveTo(-14, 10);
-      ctx.quadraticCurveTo(-22, 5, -23, 11);
-      ctx.quadraticCurveTo(-21, 15, -14, 12);
+      if (dir >= 0) {
+        ctx.moveTo(-6, 10); ctx.lineTo(17, 10);
+        ctx.quadraticCurveTo(23, 28, 20, 41);
+        ctx.quadraticCurveTo(4, 45, -8, 38);
+        ctx.quadraticCurveTo(-10, 24, -6, 10);
+      } else {
+        ctx.moveTo(6, 10); ctx.lineTo(-17, 10);
+        ctx.quadraticCurveTo(-23, 28, -20, 41);
+        ctx.quadraticCurveTo(-4, 45, 8, 38);
+        ctx.quadraticCurveTo(10, 24, 6, 10);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.save(); ctx.clip();
+      strokeStyle(ctx, '#8bc852', 2.1);
+      for (let ax = -20; ax <= 22; ax += 5.5) {
+        ctx.beginPath(); ctx.moveTo(ax, 8); ctx.lineTo(ax + dir * 2, 46); ctx.stroke();
+      }
+      ctx.restore();
+      strokeStyle(ctx, INK, 1.8); ctx.stroke();
+      ctx.restore();
+    }
+
+    // White dotted headscarf when doing chores/going out
+    if (headscarf) {
+      ctx.fillStyle = '#ffffff';
+      strokeStyle(ctx, INK, 2);
+      ctx.beginPath();
+      if (dir >= 0) {
+        ctx.moveTo(5, -46);
+        ctx.bezierCurveTo(-14, -49, -24, -32, -28, -6);
+        ctx.quadraticCurveTo(-12, -2, 6, -12);
+        ctx.bezierCurveTo(-4, -22, -4, -37, 5, -46);
+      } else {
+        ctx.moveTo(-5, -46);
+        ctx.bezierCurveTo(14, -49, 24, -32, 28, -6);
+        ctx.quadraticCurveTo(12, -2, -6, -12);
+        ctx.bezierCurveTo(4, -22, 4, -37, -5, -46);
+      }
       ctx.closePath();
       ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-15, 12);
-      ctx.quadraticCurveTo(-21, 17, -19, 22);
-      ctx.stroke();
-
-      // Half-apron skirt draping naturally over front of dress
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(-5, 12);
-      ctx.quadraticCurveTo(4, 14, 13.5, 12);
-      ctx.bezierCurveTo(15, 23, 18, 32, 21.5, 37.5);
-      ctx.quadraticCurveTo(9, 43, -2, 37.5);
-      ctx.bezierCurveTo(-5.5, 30, -6.5, 20, -5, 12);
-      ctx.closePath();
-      ctx.fillStyle = '#f9fcf8';
-      ctx.fill();
-
-      // Soft light-green vertical stripes clipped inside apron
-      ctx.save();
-      ctx.clip();
-      strokeStyle(ctx, '#9ec49d', 1.7);
-      for (let i = 0; i < 5; i++) {
-        const sx = -2.5 + i * 3.6;
-        ctx.beginPath();
-        ctx.moveTo(sx, 11);
-        ctx.quadraticCurveTo(sx + 1.8 + i * 0.6, 25, sx + 3.4 + i * 1.1, 41);
-        ctx.stroke();
+      ctx.fillStyle = '#76b83c';
+      for (let i = 0; i < 6; i++) {
+        const tDot = i / 5;
+        const dx = dir >= 0 ? (-23 + tDot * 24) : (23 - tDot * 24);
+        const dy = -8 - tDot * 4 + Math.sin(tDot * Math.PI) * 3;
+        ctx.beginPath(); ctx.arc(dx, dy, 1.5, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.restore();
-
-      strokeStyle(ctx, INK, 1.9);
-      ctx.stroke();
-      ctx.restore();
-
-      // Clean waistband wrapping around the waist from back to front
-      ctx.fillStyle = '#ffffff';
-      strokeStyle(ctx, INK, 1.8);
-      ctx.beginPath();
-      ctx.moveTo(-15, 9.5);
-      ctx.quadraticCurveTo(0, 12.5, 14, 10);
-      ctx.lineTo(14.3, 13.5);
-      ctx.quadraticCurveTo(0, 16, -15.3, 13);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
     }
 
-    // Head (warm pea green with cute little double-bump forehead crest)
-    ctx.fillStyle = '#8ac84b';
-    strokeStyle(ctx, INK, 2.2);
-    ctx.beginPath();
-    ctx.moveTo(-11, -12);
-    if (showScarf) {
-      ctx.bezierCurveTo(-16, -24, -14, -44, 0, -46);
-    } else {
-      ctx.bezierCurveTo(-18, -18, -21, -30, -15, -39);
-      ctx.bezierCurveTo(-13, -45, -6, -47, 0, -46);
-    }
-    ctx.bezierCurveTo(6, -48, 12.5, -46, 13.5, -41);
-    ctx.bezierCurveTo(19, -34, 19, -20, 11.5, -12);
-    ctx.quadraticCurveTo(0, -9, -11, -12);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Gentle face (clear & unobstructed on front of head)
-    drawCircle(ctx, 6.5, -29, 1.9, INK, null);
-    drawCircle(ctx, 13.5, -29, 1.9, INK, null);
-    ctx.fillStyle = 'rgba(240,125,115,0.34)';
-    ctx.beginPath();
-    ctx.arc(8.8, -23.5, 3.2, 0, Math.PI * 2);
-    ctx.fill();
+    // Gentle face
+    const fx = dir * 7;
+    drawCircle(ctx, fx - 2.5, -31, 1.9, INK, null);
+    drawCircle(ctx, fx + 5.5, -31, 1.9, INK, null);
     strokeStyle(ctx, INK, 1.7);
     ctx.beginPath();
-    ctx.arc(10.5, -23, 3.8, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.arc(fx + 1.5, -24, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
 
-    // Signature white triangular headscarf draped snugly over crown & back of head
-    if (showScarf) {
-      ctx.fillStyle = '#ffffff';
-      strokeStyle(ctx, INK, 2.0);
-      ctx.beginPath();
-      ctx.moveTo(4, -46.5);
-      ctx.bezierCurveTo(-11, -48, -21, -35, -25, -20);
-      ctx.quadraticCurveTo(-28, -14, -32.5, -11);
-      ctx.quadraticCurveTo(-14, -6.5, 9.5, -11);
-      ctx.bezierCurveTo(1, -14.5, -1.5, -25, -0.8, -35);
-      ctx.quadraticCurveTo(0.2, -42, 4, -46.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Subtle fabric fold line
-      strokeStyle(ctx, 'rgba(43,58,74,0.22)', 1.3);
-      ctx.beginPath();
-      ctx.moveTo(-12, -37);
-      ctx.quadraticCurveTo(-17, -25, -22, -15);
-      ctx.stroke();
-
-      // Delicate green dotted trim along the bottom border of the headscarf
-      ctx.fillStyle = '#6cae46';
-      const dots = [
-        [-25.5, -11.4], [-20.5, -10.5], [-15.5, -9.9], [-10.5, -9.7],
-        [-5.5, -9.8], [-0.5, -10.2], [4.5, -10.9]
-      ];
-      for (const [dx, dy] of dots) {
-        ctx.beginPath();
-        ctx.arc(dx, dy, 1.35, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    ctx.restore(); // end mirrored block
-
-    // Front arm (in front of dress/apron)
-    const frontSide = f;
-    drawArm(frontSide, frontSide < 0 ? armL : armR);
-
-    // Holding baby pea optionally
     if (opts.holdBaby) {
-      const bx = f * 15, by = 0;
-      drawEllipse(ctx, bx, by + 4, 14, 9, 0.15 * f, '#f3f7fc', INK, 1.7);
-      drawBabyPea(ctx, bx + f * 4, by - 3, 8.5, { sleeping: opts.babySleep });
+      const bx = dir * 14, by = 0;
+      drawEllipse(ctx, bx, by + 4, 14, 9, 0.15 * dir, '#f3f7fc', INK, 1.7);
+      drawBabyPea(ctx, bx + dir * 4, by - 3, 8.5, { sleeping: opts.babySleep });
     }
 
     ctx.restore();
   }
 
   function drawTeacher(ctx, x, y, s = 1, opts = {}) {
-    const col = opts.color || '#c5d664';
+    const dir = (opts.facing || opts.dir || 1) >= 0 ? 1 : -1;
+    const col = opts.color || '#c5d866';
+    const hairCol = opts.hairColor || (col === '#88c440' || col === '#8ac84b' || col === '#9cd06c' ? '#6eb035' : '#88be42');
     const armL = opts.armL !== undefined ? opts.armL : -0.4;
     const armR = opts.armR !== undefined ? opts.armR : 0.4;
     const walk = opts.walk || 0;
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(s, s);
-    const lSw = Math.sin(walk) * 8;
-    const rSw = -Math.sin(walk) * 8;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const lSw = Math.sin(walk) * 7;
+    const rSw = -Math.sin(walk) * 7;
+
     strokeStyle(ctx, INK, 2.1);
     ctx.beginPath();
-    ctx.moveTo(-9, 26); ctx.lineTo(-12 + lSw, 48);
-    ctx.moveTo(9, 26); ctx.lineTo(12 + rSw, 48);
+    ctx.moveTo(-9, 28); ctx.lineTo(-11 + lSw, 52);
+    ctx.moveTo(9, 28); ctx.lineTo(11 + rSw, 52);
     ctx.stroke();
-    drawEllipse(ctx, -12 + lSw, 50, 8, 4, 0, col, INK, 1.7);
-    drawEllipse(ctx, 12 + rSw, 50, 8, 4, 0, col, INK, 1.7);
 
-    // Arms
-    const lx2 = -20 - Math.cos(armL) * 20, ly2 = -4 + Math.sin(armL) * 20;
-    const rx2 = 20 + Math.cos(armR) * 20, ry2 = -4 + Math.sin(armR) * 20;
+    // Signature pointed curved leaf-shaped slippers/feet
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(-11 + lSw, 50);
+    ctx.quadraticCurveTo(-22 + lSw, 51, -24 + lSw, 55);
+    ctx.quadraticCurveTo(-14 + lSw, 59, -6 + lSw, 54);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(11 + rSw, 50);
+    ctx.quadraticCurveTo(22 + rSw, 51, 24 + rSw, 55);
+    ctx.quadraticCurveTo(14 + rSw, 59, 6 + rSw, 54);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Arms with round hands
+    const lx2 = -19 - Math.cos(armL) * 22, ly2 = -2 + Math.sin(armL) * 22;
+    const rx2 = 19 + Math.cos(armR) * 22, ry2 = -2 + Math.sin(armR) * 22;
     strokeStyle(ctx, INK, 2.1);
     ctx.beginPath();
-    ctx.moveTo(-18, -4); ctx.lineTo(lx2, ly2);
-    ctx.moveTo(18, -4); ctx.lineTo(rx2, ry2);
+    ctx.moveTo(-17, -2); ctx.lineTo(lx2, ly2);
+    ctx.moveTo(17, -2); ctx.lineTo(rx2, ry2);
     ctx.stroke();
-    drawCircle(ctx, lx2, ly2, 5, col, INK, 1.6);
-    drawCircle(ctx, rx2, ry2, 5, col, INK, 1.6);
+    drawCircle(ctx, lx2, ly2, 4.8, col, INK, 1.7);
+    drawCircle(ctx, rx2, ry2, 4.8, col, INK, 1.7);
 
-    // Bean teacher body
-    drawEllipse(ctx, 0, 0, 21, 31, 0, col, INK, 2.2);
-    // Cute leafy hair wave on top
+    // Pear / broad-bean body
+    ctx.fillStyle = col;
+    strokeStyle(ctx, INK, 2.1);
     ctx.beginPath();
-    ctx.moveTo(-12, -26);
-    ctx.quadraticCurveTo(4, -40, 26, -24);
-    ctx.quadraticCurveTo(10, -20, -12, -26);
-    ctx.fillStyle = '#90c248';
-    ctx.fill();
-    strokeStyle(ctx, INK, 1.8);
-    ctx.stroke();
+    ctx.moveTo(0, -35);
+    ctx.bezierCurveTo(16, -35, 20, -14, 22, 4);
+    ctx.bezierCurveTo(24, 22, 16, 34, 0, 34);
+    ctx.bezierCurveTo(-16, 34, -24, 22, -22, 4);
+    ctx.bezierCurveTo(-20, -14, -16, -35, 0, -35);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
 
-    drawCircle(ctx, -6, -10, 2.2, INK, null);
-    drawCircle(ctx, 6, -10, 2.2, INK, null);
-    strokeStyle(ctx, INK, 1.8);
+    // Signature flowing calyx leafy hair with side-swept leaf tail
+    ctx.fillStyle = hairCol;
     ctx.beginPath();
-    ctx.arc(0, -2, 6, 0.1 * Math.PI, 0.9 * Math.PI);
-    ctx.stroke();
+    if (dir >= 0) {
+      ctx.moveTo(-18, -22);
+      ctx.bezierCurveTo(-20, -36, -6, -42, 4, -40);
+      ctx.quadraticCurveTo(10, -45, 14, -38);
+      ctx.bezierCurveTo(22, -36, 30, -32, 34, -24);
+      ctx.bezierCurveTo(25, -24, 18, -27, 13, -23);
+      ctx.quadraticCurveTo(6, -30, 1, -22);
+      ctx.quadraticCurveTo(-5, -31, -18, -22);
+    } else {
+      ctx.moveTo(18, -22);
+      ctx.bezierCurveTo(20, -36, 6, -42, -4, -40);
+      ctx.quadraticCurveTo(-10, -45, -14, -38);
+      ctx.bezierCurveTo(-22, -36, -30, -32, -34, -24);
+      ctx.bezierCurveTo(-25, -24, -18, -27, -13, -23);
+      ctx.quadraticCurveTo(-6, -30, -1, -22);
+      ctx.quadraticCurveTo(5, -31, 18, -22);
+    }
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    if (opts.ribbon) {
+      const rx = dir >= 0 ? 22 : -22, ry = -31;
+      ctx.fillStyle = '#e05648';
+      strokeStyle(ctx, INK, 1.5);
+      ctx.beginPath();
+      ctx.ellipse(rx - 4, ry - 3, 5, 3, -0.4, 0, Math.PI * 2);
+      ctx.ellipse(rx + 4, ry + 2, 5, 3, 0.4, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      drawCircle(ctx, rx, ry, 2.2, '#e05648', INK, 1.4);
+    }
+
+    const fx = dir * 3;
+    drawCircle(ctx, fx - 6, -12, 2.0, INK, null);
+    drawCircle(ctx, fx + 6, -12, 2.0, INK, null);
+    ctx.fillStyle = '#ffffff';
+    strokeStyle(ctx, INK, 1.6);
+    ctx.beginPath();
+    ctx.moveTo(fx - 5, -3);
+    ctx.lineTo(fx + 5, -3);
+    ctx.arc(fx, -3, 5, 0, Math.PI, false);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
     ctx.restore();
   }
 
@@ -1112,7 +1139,7 @@
     const momX = lerp(210, 420, Math.min(1, prog * 0.85) + Math.sin(t * 0.6) * 0.04);
     const momY = 445 + Math.abs(Math.sin(t * 4.2)) * -6;
     const wave = -0.9 + Math.sin(t * 6.5) * 0.45;
-    drawPeaMom(ctx, momX, momY, 1.35, { facing: 1, walk: t * 4.2, armR: wave, armL: 0.65 });
+    drawPeaMom(ctx, momX, momY, 1.35, { facing: 1, walk: t * 4.2, apron: true, headscarf: true, armR: wave, armL: 0.65 });
 
     // Woven basket with Baby Pea carried by Mom
     const bx = momX - 30, by = momY + 12 + Math.sin(t * 4.2) * 2;
@@ -1290,7 +1317,7 @@
     const armAngle = -0.2 - Math.abs(ex) * 1.15;
     const bend = Math.sin(t * 2.2) * 0.14;
     // Pea Dad in striped pajama pants leading exercises
-    drawPeaDad(ctx, 130, 545, 1.05, { pajamas: true, armL: armAngle, armR: armAngle, tilt: bend });
+    drawPeaDad(ctx, 130, 545, 1.05, { trackPants: true, armL: armAngle, armR: armAngle, tilt: bend });
 
     // 5 little peas doing synchronized arm-up / side-bend exercises!
     for (let i = 0; i < 5; i++) {
@@ -1328,7 +1355,7 @@
 
     // 2. Pea Dad pushing Baby Pea in stroller
     const stX = 485 + Math.sin(t * 1.6) * 26;
-    drawPeaDad(ctx, stX + 58, 208, 0.85, { facing: -1, walk: t * 3.2, armL: 0.35, armR: 0.35 });
+    drawPeaDad(ctx, stX + 58, 208, 0.85, { facing: -1, trackPants: true, walk: t * 3.2, armL: 0.35, armR: 0.35 });
     // Stroller
     drawEllipse(ctx, stX, 225, 32, 18, 0, '#dcebfa', INK_BLUE, 2);
     drawBabyPea(ctx, stX - 8, 214, 10, {});
@@ -1733,7 +1760,7 @@
 
     // Smiling bean teacher performing with 2 cute swaying hand puppets!
     const sway = Math.sin(t * 4.2);
-    drawTeacher(ctx, sx, 268, 1.05, { color: '#cad86a', armL: -0.6 + sway * 0.35, armR: -0.6 - sway * 0.35 });
+    drawTeacher(ctx, sx, 268, 1.05, { color: '#cad86a', ribbon: true, armL: -0.6 + sway * 0.35, armR: -0.6 - sway * 0.35 });
     // Left puppet (jester hat)
     ctx.save();
     ctx.translate(sx - 68, 235 + sway * 10);
@@ -1931,11 +1958,11 @@
     },
     drawMom: (ctx, x, y, s, opts) => {
       const o = opts || {};
-      drawPeaMom(ctx, x, y, s, { facing: o.dir || 1, walk: o.walk || 0, armL: o.armL, armR: o.armR });
+      drawPeaMom(ctx, x, y, s, { facing: o.dir || 1, walk: o.walk || 0, armL: o.armL, armR: o.armR, apron: o.apron, headscarf: o.headscarf });
     },
     drawTeacher: (ctx, x, y, s, opts) => {
       const o = opts || {};
-      drawTeacher(ctx, x, y, s, { color: o.color, facing: o.dir || 1, walk: o.walk || 0, armL: o.armL, armR: o.armR });
+      drawTeacher(ctx, x, y, s, { color: o.color, facing: o.dir || 1, walk: o.walk || 0, armL: o.armL, armR: o.armR, ribbon: o.ribbon });
     }
   };
   const _FAITHFUL_SCENES = {};
@@ -2377,7 +2404,7 @@
     ctx.beginPath(); ctx.arc(948, 311, 2.2, 0, Math.PI * 2); ctx.arc(956, 315, 2.2, 0, Math.PI * 2); ctx.arc(961, 309, 2, 0, Math.PI * 2); ctx.fill();
 
     // Teacher sitting on yellow stage reading an open picture book!
-    D.drawTeacher(ctx, 818, 268, 0.88, { color: "#b6cc5a", dir: -1, armL: 0.3, armR: 0.3 });
+    D.drawTeacher(ctx, 818, 268, 0.88, { color: "#b6cc5a", dir: -1, ribbon: true, armL: 0.3, armR: 0.3 });
     // Open book in teacher's hands
     ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.moveTo(740, 286); ctx.lineTo(776, 276); ctx.lineTo(806, 288); ctx.lineTo(772, 304); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -2514,7 +2541,7 @@
     D.drawPea(ctx, 704, 608, 16, { color: "#b6d864", armR: 0.2 });
     ctx.strokeStyle = "#5aaef0"; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.moveTo(724, 610); ctx.lineTo(778, 628); ctx.stroke();
-    D.drawMom(ctx, 932, 628, 0.92, { dir: -1, armL: 0.5 });
+    D.drawTeacher(ctx, 932, 628, 0.92, { color: "#88c440", dir: -1, armL: 0.5 });
     D.drawPea(ctx, 868, 650, 14, { color: "#a4d454", armR: -0.4 });
     ctx.restore();
 
@@ -2951,7 +2978,7 @@
     ctx.beginPath(); ctx.moveTo(645, 215); ctx.lineTo(645 + Math.sin(t * 2) * 8, 204); ctx.stroke();
     drawEllipse(ctx, 695, 278, 36, 12, 0, '#ffffff', INK_BLUE, 1.8);
     drawBabyPea(ctx, 695, 266 + Math.sin(t * 3) * 2, 13, {});
-    drawPeaMom(ctx, 795, 260, 1.0, { facing: -1, armL: 0.2 });
+    drawPeaMom(ctx, 795, 260, 1.0, { facing: -1, headscarf: false, apron: true, armL: 0.2 });
 
     // Flower showerhead & little pea showering!
     strokeStyle(ctx, INK_BLUE, 2.2);
@@ -3094,7 +3121,7 @@
     // Peas on blue crown chairs along right & Mom on left chatting warmly
     drawPea(ctx, 595, 360 + Math.sin(t * 3.2 + 2) * 3, 23, { facing: -1, noLegs: true });
     drawPea(ctx, 550, 468 + Math.sin(t * 3.2 + 3) * 3, 23, { facing: -1, noLegs: true });
-    drawPeaMom(ctx, 160, 465, 1.0, { facing: 1, armR: -0.2 + Math.sin(t * 3) * 0.15 });
+    drawPeaMom(ctx, 160, 465, 1.0, { facing: 1, headscarf: false, armR: -0.2 + Math.sin(t * 3) * 0.15 });
 
     // Side table with cupcakes on lower right!
     drawRoundRect(ctx, 685, 420, 180, 145, 10, '#ffffff', INK_BLUE, 2);
@@ -3158,7 +3185,7 @@
     drawRoundRect(ctx, 520, 355, 48, 95, 18, '#856eb3', INK_BLUE, 2);
     drawRoundRect(ctx, 868, 355, 48, 95, 18, '#856eb3', INK_BLUE, 2);
     drawRoundRect(ctx, 558, 385, 318, 66, 16, '#b09bd8', INK_BLUE, 2);
-    drawPeaMom(ctx, 735, 365 + Math.sin(t * 2) * 2, 1.05, { facing: -1, holdBaby: true, babySleep: true, armL: 0.3 });
+    drawPeaMom(ctx, 735, 365 + Math.sin(t * 2) * 2, 1.05, { facing: -1, headscarf: false, holdBaby: true, babySleep: true, armL: 0.3 });
 
     // Other 4 little peas playing & swaying to the music on the carpet!
     [[485, 535], [595, 548], [715, 538], [825, 545]].forEach(([px, py], i) => {
@@ -3216,7 +3243,7 @@
 
     // Pea Mom (carrying baby pea) & Pea Dad (holding a little pea's hand) walking gently toward bedroom!
     const step = Math.sin(t * 1.1) * 32;
-    drawPeaMom(ctx, 490 + step, 425 + Math.abs(Math.sin(t * 3.4)) * -4, 1.25, { facing: 1, holdBaby: true, babySleep: true, walk: t * 3.4 });
+    drawPeaMom(ctx, 490 + step, 425 + Math.abs(Math.sin(t * 3.4)) * -4, 1.25, { facing: 1, headscarf: false, holdBaby: true, babySleep: true, walk: t * 3.4 });
     drawPeaDad(ctx, 640 + step, 415 + Math.abs(Math.sin(t * 3.4 + 0.5)) * -4, 1.22, { facing: 1, walk: t * 3.4 + 0.5, armR: 0.55 });
     drawPea(ctx, 735 + step, 460 - Math.abs(Math.sin(t * 3.4 + 1)) * 5, 21, { walk: t * 3.4 + 1 });
   };

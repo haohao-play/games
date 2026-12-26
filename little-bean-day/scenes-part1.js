@@ -179,7 +179,7 @@
     // Bean Mom walking cheerfully from left toward center with woven basket
     const mx = 160 + p * 170;
     const my = 515 + Math.abs(Math.sin(t * 5.2)) * -7;
-    D.drawMom(ctx, mx, my, 1.25, { dir: 1, walk: t * 5.2, armL: 0.7, armR: -0.9 + Math.sin(t * 4) * 0.25 });
+    D.drawMom(ctx, mx, my, 1.25, { dir: 1, walk: t * 5.2, apron: true, headscarf: true, armL: 0.7, armR: -0.9 + Math.sin(t * 4) * 0.25 });
 
     // Woven basket on Mom's arm
     ctx.save();
@@ -406,7 +406,7 @@
 
     // Dad pushing baby stroller
     const sx = 460 + Math.sin(t * 1.4) * 38;
-    D.drawDad(ctx, sx + 78, 255, 0.9, { dir: -1, walk: t * 3.5, armL: 0.2 });
+    D.drawDad(ctx, sx + 78, 255, 0.9, { dir: -1, trackPants: true, walk: t * 3.5, armL: 0.2 });
     // Stroller
     ctx.save();
     ctx.translate(sx, 282);
@@ -863,7 +863,7 @@
     D.roundRect(ctx, 285, 375, 430, 95, 8); ctx.fill(); ctx.stroke();
 
     // Teacher peeking happily behind stage performing puppet show!
-    D.drawTeacher(ctx, 500, 330 + Math.sin(t * 3) * 4, 0.95, { armL: -0.9, armR: -0.9 });
+    D.drawTeacher(ctx, 500, 330 + Math.sin(t * 3) * 4, 0.95, { ribbon: true, armL: -0.9, armR: -0.9 });
     // Two cute animated hand puppets bouncing!
     const pup1Y = 305 - Math.abs(Math.sin(t * 6)) * 18;
     const pup2Y = 305 - Math.abs(Math.cos(t * 6)) * 18;
