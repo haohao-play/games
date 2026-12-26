@@ -1,4 +1,4 @@
-import { charSVG, setState } from "./characters.js";
+import { charSVG, setState } from "./characters.js?v=spr2";
 import { unlockAudio, playVoice, replayVoice, stopVoice, sfx, startMusic, stopMusic, setMuted, isMuted } from "./audio.js";
 
 const $ = (id) => document.getElementById(id);
@@ -357,8 +357,8 @@ function addSmudge(kind) {
   pip.querySelectorAll(".xsmudge").forEach((e) => e.remove());
   const svg = pip.querySelector("svg");
   let extra = "";
-  if (kind === "sticky") extra = '<g class="xsmudge" stroke="none"><circle cx="70" cy="108" r="4" fill="#e0302a"/><circle cx="90" cy="110" r="3.5" fill="#ffffff" stroke="#e0302a" stroke-width="1"/><circle cx="80" cy="116" r="3" fill="#e0302a"/></g>';
-  if (kind === "choc") extra = '<g class="xsmudge" stroke="none"><ellipse cx="80" cy="101" rx="6" ry="4" fill="#5a3218"/><circle cx="72" cy="110" r="3" fill="#5a3218"/><circle cx="90" cy="112" r="3.5" fill="#5a3218"/><circle cx="60" cy="112" r="2.5" fill="#5a3218"/></g>';
+  if (kind === "sticky") extra = '<g class="xsmudge" stroke="none"><circle cx="74" cy="90" r="2.6" fill="#e0302a"/><circle cx="88" cy="91" r="2.3" fill="#ffffff" stroke="#e0302a" stroke-width="1"/><circle cx="81" cy="95" r="2.1" fill="#e0302a"/></g>';
+  if (kind === "choc") extra = '<g class="xsmudge" stroke="none"><ellipse cx="82" cy="90" rx="4.2" ry="2.8" fill="#5a3218"/><circle cx="75" cy="94" r="2.1" fill="#5a3218"/><circle cx="89" cy="94" r="2.3" fill="#5a3218"/><circle cx="69" cy="92" r="1.7" fill="#5a3218"/></g>';
   if (extra) svg.insertAdjacentHTML("beforeend", extra);
 }
 

@@ -133,24 +133,29 @@ button { font-family: inherit; cursor: pointer; }
 .char.peek { left: -3%; bottom: 21%; z-index: 9; clip-path: inset(0 0 30% 0); width: min(28%, 28vh); }
 .char.peek.found { clip-path: none; bottom: 3%; z-index: 9; transition: bottom .6s; }
 
-/* character states */
-.m, .e { display: none; }
-.happy .m-happy, .happy .e-open { display: inline; }
-.munching .m-munch, .munching .e-happy { display: inline; }
-.smudge .m-happy, .smudge .e-happy { display: inline; }
-.sparkly .m-oh, .sparkly .e-sparkle { display: inline; }
-.tummy .m-sad, .tummy .e-sad { display: inline; }
-.sorry .m-sad, .sorry .e-sad { display: inline; }
-.dancing .m-happy, .dancing .e-happy { display: inline; }
-.surprised .m-oh, .surprised .e-wide { display: inline; }
-.sneaky .m-happy, .sneaky .e-open { display: inline; }
-.crumb { opacity: 0; transition: opacity .3s; }
-.smudge .crumb, .tummy .crumb, .sorry .crumb, .munching .crumb { opacity: 1; }
-.arm-rub { display: none; }
-.tummy .arm-rub { display: inline; }
-.tummy .arm-normal { display: none; }
-.blush { opacity: 0; }
-.caught .blush, .smudge .blush { opacity: .8; }
+/* character states: picture-book sprite layers */
+.spr { display: none; }
+.pip .happy .spr-happy,
+.pip .smudge .spr-happy,
+.pip .dancing .spr-happy,
+.pip .sneaky .spr-happy,
+.pip .surprised .spr-happy { display: inline; }
+.pip .munching .spr-munch { display: inline; }
+.pip .tummy .spr-tummy,
+.pip .sorry .spr-tummy { display: inline; }
+.pip .sparkly .spr-sparkly { display: inline; }
+.posy .spr-happy { display: inline; }
+.posy .surprised .spr-surprised { display: inline; }
+.posy .surprised .spr-happy { display: none; }
+.crumb { opacity: 0; transition: opacity .3s; pointer-events: none; }
+.smudge .crumb-happy,
+.munching .crumb-munch,
+.tummy .crumb-sad,
+.sorry .crumb-sad { opacity: 1; }
+.blush { opacity: 0; transition: opacity .3s; pointer-events: none; }
+.caught .blush, .smudge .blush { opacity: .55; }
+.stars { opacity: 0; transition: opacity .35s; pointer-events: none; }
+.sparkly .stars { opacity: 1; }
 
 /* lying on sofa */
 .char.lying { left: 50%; bottom: -1%; width: min(46%, 40vh); transform: translateX(-50%) rotate(-90deg); z-index: 7; transform-origin: 50% 50%; }
