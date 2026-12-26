@@ -461,86 +461,523 @@
     D.drawCaption(ctx, text, W);
   };
 
-  // p05: 早饭香，要吃好，
+  // p05: 早饭香，要吃好， (faithful to frame_06.jpg — brimming full breakfast table!)
   SCENES.p05 = function (ctx, t, p, W, H, text) {
-    D.fillPaper(ctx, W, H, "#e8eef7", "#f2f6fb");
+    D.fillPaper(ctx, W, H, "#e4eef9", "#f4f8fd");
 
-    // Ornate standing clock on top-left (faithful to book!)
+    // Soft sky-blue upper wall wash (faithful to book)
     ctx.save();
-    ctx.translate(145, 225);
-    ctx.fillStyle = "#f2f6fc"; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(-28, 65); ctx.lineTo(28, 65); ctx.lineTo(14, 15); ctx.lineTo(-14, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
-    D.drawClock(ctx, 0, -18, 32, -Math.PI * 0.65, -Math.PI / 2 + t * 0.6);
+    ctx.fillStyle = "rgba(182, 210, 238, 0.45)";
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 188);
+    ctx.quadraticCurveTo(W * 0.55, 162, 250, 198);
+    ctx.quadraticCurveTo(185, 222, 160, 128);
+    ctx.quadraticCurveTo(95, 118, 0, 175);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
 
-    // Round white breakfast table
+    // Ornate scalloped pedestal clock on top-left (7:30)
     ctx.save();
-    ctx.fillStyle = "#ffffff";
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.6;
+    ctx.translate(128, 225);
+    ctx.fillStyle = "#f2f7fd"; ctx.strokeStyle = INK; ctx.lineWidth = 2.1;
+    // Curly-footed pedestal base
     ctx.beginPath();
-    ctx.ellipse(510, 485, 255, 132, 0, 0, Math.PI * 2);
+    ctx.moveTo(-42, 42);
+    ctx.quadraticCurveTo(-50, 56, -34, 58);
+    ctx.quadraticCurveTo(-18, 58, -14, 42);
+    ctx.quadraticCurveTo(0, 56, 14, 42);
+    ctx.quadraticCurveTo(18, 58, 34, 58);
+    ctx.quadraticCurveTo(50, 56, 42, 42);
+    ctx.quadraticCurveTo(22, 22, 14, 2);
+    ctx.lineTo(-14, 2);
+    ctx.quadraticCurveTo(-22, 22, -42, 42);
+    ctx.closePath();
     ctx.fill(); ctx.stroke();
-    // Tablecloth hem
+    // Round stand shelf
+    ctx.beginPath(); ctx.ellipse(0, -4, 42, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Neck
+    ctx.beginPath(); ctx.rect(-10, -34, 20, 26); ctx.fill(); ctx.stroke();
+    // Scalloped floral clock bezel
     ctx.beginPath();
-    ctx.moveTo(255, 485); ctx.lineTo(255, 565); ctx.ellipse(510, 565, 255, 110, 0, Math.PI, 0, true); ctx.lineTo(765, 485);
+    const petals = 14;
+    for (let i = 0; i < petals; i++) {
+      const a = (i / petals) * Math.PI * 2;
+      const px = Math.cos(a) * 38;
+      const py = -72 + Math.sin(a) * 40;
+      ctx.moveTo(px + 9, py);
+      ctx.arc(px, py, 9, 0, Math.PI * 2);
+    }
+    ctx.fill(); ctx.stroke();
+    D.drawClock(ctx, 0, -72, 30, Math.PI * 0.72, -Math.PI / 2 + t * 0.5);
+    ctx.restore();
+
+    // Cute blue vintage tabletop radio with curly antenna
+    ctx.save();
+    ctx.translate(318, 198);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    // Curly antenna
+    ctx.beginPath();
+    ctx.moveTo(22, -26);
+    ctx.bezierCurveTo(38, -36, 16, -46, 30, -56);
+    ctx.bezierCurveTo(42, -64, 22, -74, 38, -82);
+    ctx.stroke();
+    // Radio shadow/base
+    ctx.fillStyle = "#b8d0e8";
+    ctx.beginPath(); ctx.ellipse(0, 6, 42, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Radio dome body
+    ctx.fillStyle = "#7aaad6";
+    ctx.beginPath();
+    ctx.moveTo(-36, 4);
+    ctx.quadraticCurveTo(-36, -28, 0, -28);
+    ctx.quadraticCurveTo(36, -28, 36, 4);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Speaker grille & dial
+    ctx.fillStyle = "#d9eaf8";
+    ctx.beginPath(); ctx.arc(14, -10, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-24, -14); ctx.lineTo(-8, -14);
+    ctx.moveTo(-24, -8); ctx.lineTo(-8, -8);
+    ctx.moveTo(-24, -2); ctx.lineTo(-8, -2);
     ctx.stroke();
     ctx.restore();
 
-    // 5 little peas around the back & sides of the table eating happily
-    const seats = [
-      [335, 388], [435, 355], [555, 355], [275, 480], [745, 488]
-    ];
-    for (let i = 0; i < 5; i++) {
-      const chew = Math.sin(t * 5 + i * 1.1) * 3;
-      // Wire-back chair
-      ctx.strokeStyle = INK; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(seats[i][0], seats[i][1] - 18, 22, 30, 0, Math.PI, 0); ctx.stroke();
-      D.drawPea(ctx, seats[i][0], seats[i][1] + chew, 23, {
-        noLegs: true,
-        openMouth: Math.sin(t * 4 + i) > 0.3,
-        armL: 0.4, armR: 0.4
-      });
-    }
-
-    // Bean Dad with glasses on right side of table
-    D.drawDad(ctx, 685, 405 + Math.sin(t * 3) * 3, 1.05, { noLegs: true, dir: -1, armL: 0.3, armR: 0.5 });
-
-    // Baby pea in highchair bottom-left
+    // Floating musical/morning circles trailing across upper wall
     ctx.save();
-    ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(325, 560); ctx.lineTo(315, 650); ctx.moveTo(365, 560); ctx.lineTo(375, 650); ctx.stroke();
-    ctx.fillStyle = "#ffffff";
-    D.roundRect(ctx, 318, 540, 54, 18, 5); ctx.fill(); ctx.stroke();
-    D.drawBaby(ctx, 345, 526 + Math.sin(t * 4) * 2, 1.0, {});
+    ctx.strokeStyle = "rgba(55, 75, 95, 0.55)"; ctx.lineWidth = 1.6;
+    const circles = [
+      [212, 232, 6], [260, 212, 9], [435, 198, 15], [528, 200, 17],
+      [624, 198, 19], [716, 198, 21], [804, 198, 22], [872, 198, 23], [932, 198, 24]
+    ];
+    for (let i = 0; i < circles.length; i++) {
+      const [cx, cy, cr] = circles[i];
+      const bob = Math.sin(t * 2.2 + i * 0.7) * 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy + bob, cr, 0, Math.PI * 2); ctx.stroke();
+    }
     ctx.restore();
 
-    // Breakfast dishes: fruit bowl, toast, fried eggs, cups, steaming milk!
+    // Helper: draw curly spiral-back wire chair (faithful to book)
+    function drawSpiralChair(cx, cy, lean) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(lean || 0);
+      ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      // Wire back arch with inner spiral curl
+      ctx.fillStyle = "rgba(244, 249, 255, 0.75)";
+      ctx.beginPath();
+      ctx.moveTo(-34, 12);
+      ctx.bezierCurveTo(-48, -42, -32, -84, 0, -84);
+      ctx.bezierCurveTo(32, -84, 48, -42, 34, 12);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Decorative spiral inside chair back
+      ctx.beginPath();
+      ctx.moveTo(-18, -8);
+      ctx.bezierCurveTo(-24, -46, -8, -68, 8, -60);
+      ctx.bezierCurveTo(22, -52, 16, -28, 0, -30);
+      ctx.bezierCurveTo(-10, -32, -8, -46, 2, -45);
+      ctx.stroke();
+      // Green round seat cushion
+      ctx.fillStyle = "#6db43a";
+      ctx.beginPath(); ctx.ellipse(0, 18, 32, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Back & side chairs + seated characters (drawn behind table)
+    // Back-left pea, back-mid-left pea, back-mid-right pea, Dad on upper-right, side-left, side-right
+    drawSpiralChair(212, 412, -0.32);
+    drawSpiralChair(378, 354, -0.06);
+    drawSpiralChair(582, 350, 0.06);
+    drawSpiralChair(802, 424, 0.34);
+    drawSpiralChair(122, 535, -0.42);
+    drawSpiralChair(890, 545, 0.38);
+
+    // 5 little peas + Bean Dad seated around the back/sides
+    const chew0 = Math.sin(t * 5.0) * 2.5;
+    const chew1 = Math.sin(t * 5.0 + 1.1) * 2.5;
+    const chew2 = Math.sin(t * 5.0 + 2.2) * 2.5;
+    const chew3 = Math.sin(t * 5.0 + 3.3) * 2.5;
+    const chew4 = Math.sin(t * 5.0 + 4.4) * 2.5;
+
+    // Upper-left pea
+    D.drawPea(ctx, 232, 412 + chew0, 27, { noLegs: true, openMouth: Math.sin(t * 4) > 0.25, armL: 0.45, armR: 0.35 });
+    // Back-left pea
+    D.drawPea(ctx, 382, 358 + chew1, 27, { noLegs: true, openMouth: Math.sin(t * 4 + 1) > 0.25, armL: 0.4, armR: 0.4 });
+    // Back-right pea
+    D.drawPea(ctx, 578, 356 + chew2, 27, { noLegs: true, openMouth: Math.sin(t * 4 + 2) > 0.25, armL: 0.4, armR: 0.4 });
+    // Bean Dad on upper-right holding white teacup!
+    D.drawDad(ctx, 760, 414 + Math.sin(t * 3) * 2.5, 1.08, { noLegs: true, dir: -1, armL: 0.15, armR: 0.4 });
+    // Dad's white teacup
+    ctx.save();
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
+    D.roundRect(ctx, 702, 412, 22, 18, 5); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(713, 412, 11, 4, 0, 0, Math.PI * 2); ctx.fillStyle = "#e7f1fa"; ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Lower-left pea
+    D.drawPea(ctx, 138, 526 + chew3, 27, { noLegs: true, openMouth: Math.sin(t * 4 + 3) > 0.25, armL: 0.5, armR: 0.35 });
+    // Lower-right pea
+    D.drawPea(ctx, 868, 540 + chew4, 27, { noLegs: true, dir: -1, openMouth: Math.sin(t * 4 + 4) > 0.25, armL: 0.35, armR: 0.5 });
+
+    // Big arch-top white-cloth dining table (faithful to frame_06.jpg!)
+    ctx.save();
+    // 4 curved table legs
+    ctx.fillStyle = "#e8f0f9"; ctx.strokeStyle = INK; ctx.lineWidth = 2.3;
+    const drawLeg = (lx, ly, dir) => {
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.quadraticCurveTo(lx + dir * 16, ly + 36, lx + dir * 8, ly + 66);
+      ctx.lineTo(lx - dir * 8, ly + 66);
+      ctx.quadraticCurveTo(lx, ly + 36, lx - dir * 12, ly);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(lx, ly + 68, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    };
+    drawLeg(156, 616, -1);
+    drawLeg(802, 622, 1);
+
+    // Tablecloth top (curved rounded back, wide straight front)
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(116, 612);
+    ctx.lineTo(175, 488);
+    ctx.bezierCurveTo(235, 362, 735, 362, 818, 488);
+    ctx.lineTo(862, 624);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Front edge lip
+    ctx.fillStyle = "#dce8f6";
+    ctx.beginPath();
+    ctx.moveTo(116, 612); ctx.lineTo(862, 624);
+    ctx.lineTo(856, 634); ctx.lineTo(122, 622);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // === BRIMMING-FULL BREAKFAST SPREAD ON THE TABLE (faithful to frame_06.jpg!) ===
+    ctx.save();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+
+    // Helper: draw a shaped slice of toast (arched top, golden-brown crust)
+    function drawToastSlice(tx, ty, scale, rot) {
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.rotate(rot || 0);
+      ctx.scale(scale || 1, scale || 1);
+      // Crust outline
+      ctx.fillStyle = "#c98b3e";
+      ctx.beginPath();
+      ctx.moveTo(-14, 10);
+      ctx.lineTo(-13, -4);
+      ctx.bezierCurveTo(-18, -13, -6, -17, 0, -14);
+      ctx.bezierCurveTo(6, -17, 18, -13, 13, -4);
+      ctx.lineTo(14, 10);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Cream bread crumb inside
+      ctx.fillStyle = "#fff7df";
+      ctx.beginPath();
+      ctx.moveTo(-11, 7);
+      ctx.lineTo(-10, -3);
+      ctx.bezierCurveTo(-13, -9, -4, -12, 0, -10);
+      ctx.bezierCurveTo(4, -12, 13, -9, 10, -3);
+      ctx.lineTo(11, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Helper: tall glass of milk/water
+    function drawMilkGlass(gx, gy) {
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.fillStyle = "#eef6fd";
+      ctx.beginPath();
+      ctx.moveTo(-9, -15); ctx.lineTo(9, -15);
+      ctx.lineTo(7, 12); ctx.lineTo(-7, 12);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Milk level inside
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(-7.5, -5); ctx.lineTo(7.5, -5);
+      ctx.lineTo(6.5, 11); ctx.lineTo(-6.5, 11);
+      ctx.closePath();
+      ctx.fill();
+      // Rim ellipse
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.ellipse(0, -15, 9, 3.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Helper: full individual place setting (big plate + toast + tall milk glass + small side saucer)
+    function drawPlaceSetting(px, py, toastRot, glassDx, glassDy, saucerDx, saucerDy) {
+      // Big round plate
+      ctx.fillStyle = "#f4f8fd";
+      ctx.beginPath(); ctx.ellipse(px, py, 36, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(42,58,74,0.28)"; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.ellipse(px, py, 27, 14, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+      // Toast slice on plate
+      drawToastSlice(px, py - 1, 0.92, toastRot);
+      // Tall milk glass beside plate
+      if (glassDx !== null) drawMilkGlass(px + glassDx, py + glassDy);
+      // Small round side saucer
+      if (saucerDx !== null) {
+        ctx.fillStyle = "#f4f8fd";
+        ctx.beginPath(); ctx.ellipse(px + saucerDx, py + saucerDy, 16, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
+
+    // 6 individual place settings around the table!
+    // Back-left pea
+    drawPlaceSetting(396, 405, -0.15, -56, 2, 46, 30);
+    // Back-right pea
+    drawPlaceSetting(544, 405, 0.12, 62, 4, 48, 36);
+    // Upper-left pea
+    drawPlaceSetting(292, 456, -0.25, 62, -4, 48, 36);
+    // Lower-left pea
+    drawPlaceSetting(232, 524, -0.2, 4, -44, 52, -26);
+    // Dad (upper-right)
+    drawPlaceSetting(692, 468, 0.2, -16, -34, 62, 46);
+    // Lower-right pea
+    drawPlaceSetting(780, 568, 0.15, -18, -36, -68, -28);
+
+    // Baby's place setting (front-left) — plate with 2 cute little round buns/muffins
+    ctx.fillStyle = "#f4f8fd";
+    ctx.beginPath(); ctx.ellipse(294, 588, 32, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e6b868";
+    ctx.beginPath(); ctx.arc(283, 586, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(306, 589, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Mom's empty plate at front-right
+    ctx.fillStyle = "#f4f8fd";
+    ctx.beginPath(); ctx.ellipse(672, 600, 38, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(42,58,74,0.28)"; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.ellipse(672, 600, 28, 14, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+
+    // === CENTERPIECE #1: Scalloped white bread & pastry platter (center-left) ===
+    ctx.save();
+    ctx.translate(425, 492);
+    // Ruffled scalloped platter rim
+    ctx.fillStyle = "#f7fbff";
+    ctx.beginPath();
+    const sc = 12;
+    for (let i = 0; i < sc; i++) {
+      const a = (i / sc) * Math.PI * 2;
+      const sx = Math.cos(a) * 52;
+      const sy = Math.sin(a) * 24;
+      ctx.moveTo(sx + 13, sy);
+      ctx.arc(sx, sy, 13, 0, Math.PI * 2);
+    }
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0, 50, 23, 0, 0, Math.PI * 2); ctx.fill();
+    // 4 upright stacked toast slices in a neat row!
+    for (let i = 3; i >= 0; i--) {
+      drawToastSlice(22 - i * 11, -12 + i * 2, 1.0, -0.08);
+    }
+    // 2 swirled cinnamon rolls / pastries in front!
+    const drawRoll = (rx, ry) => {
+      ctx.fillStyle = "#f3d18a";
+      ctx.beginPath(); ctx.ellipse(rx, ry, 13, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(rx, ry, 5, 0, Math.PI * 1.6); ctx.stroke();
+    };
+    drawRoll(12, 8);
+    drawRoll(34, 11);
+    ctx.restore();
+
+    // === CENTERPIECE #2: Pedestal fruit bowl / compote stand (center) ===
+    ctx.save();
+    ctx.translate(518, 466);
+    // Pedestal foot & stem
+    ctx.fillStyle = "#eef5fc";
+    ctx.beginPath(); ctx.ellipse(0, 24, 24, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.rect(-7, 6, 14, 18); ctx.fill(); ctx.stroke();
+    // Bowl cup
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 34, 15, 0, 0, Math.PI);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0, 34, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Yellow pear on left
+    ctx.fillStyle = "#f4dc4d";
+    ctx.beginPath();
+    ctx.moveTo(-18, -2);
+    ctx.bezierCurveTo(-28, -2, -24, -18, -16, -24);
+    ctx.bezierCurveTo(-12, -30, -6, -30, -4, -22);
+    ctx.bezierCurveTo(2, -14, 0, -2, -10, -1);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-11, -29); ctx.lineTo(-13, -36); ctx.stroke();
+    // Rosy-brown apple/peach in middle-back
+    ctx.fillStyle = "#c9854a";
+    ctx.beginPath(); ctx.arc(6, -15, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Cluster of green grapes cascading on right!
+    ctx.fillStyle = "#76ba42";
+    const grapes = [[14, -4], [22, -6], [28, -2], [18, 3], [26, 4], [22, 9], [12, 3]];
+    for (const [gx, gy] of grapes) {
+      ctx.beginPath(); ctx.arc(gx, gy, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+
+    // === CENTERPIECE #3: Butter dish with square pat of yellow butter (center-right) ===
+    ctx.save();
+    ctx.translate(604, 496);
+    ctx.fillStyle = "#f4f8fd";
+    ctx.beginPath(); ctx.ellipse(0, 0, 22, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f8dc56";
+    ctx.beginPath(); ctx.rect(-8, -7, 16, 10); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // === CENTERPIECE #4: Sugar / jam bowl with spoon (front-left of Mom) ===
+    ctx.save();
+    ctx.translate(352, 548);
+    // Saucer under bowl
+    ctx.fillStyle = "#f4f8fd";
+    ctx.beginPath(); ctx.ellipse(0, 8, 28, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Two handles
+    ctx.beginPath(); ctx.arc(-20, -2, 6, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(20, -2, 6, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
+    // Bowl body
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.ellipse(0, 0, 20, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#d9ecfa";
+    ctx.beginPath(); ctx.ellipse(0, -4, 15, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Little spoon sticking out!
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-2, -4); ctx.lineTo(-14, -22); ctx.lineTo(-20, -20); ctx.stroke();
+    ctx.restore();
+
+    // === CENTERPIECE #5: Large round bread cutting board with half-loaf, slice & bread knife (front-right) ===
+    ctx.save();
+    ctx.translate(658, 542);
+    // Thick wooden/ceramic round cutting board
+    ctx.fillStyle = "#dce8f5";
+    ctx.beginPath(); ctx.ellipse(0, 6, 62, 31, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f7fbff";
+    ctx.beginPath(); ctx.ellipse(0, 0, 62, 30, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Half-loaf of golden-crust bread on right side of board
+    ctx.fillStyle = "#c98b3e";
+    ctx.beginPath();
+    ctx.moveTo(6, -12);
+    ctx.bezierCurveTo(10, -34, 48, -32, 54, -12);
+    ctx.lineTo(52, 6);
+    ctx.lineTo(14, 12);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Cut face of loaf
+    ctx.fillStyle = "#fff6dc";
+    ctx.beginPath();
+    ctx.moveTo(6, -12);
+    ctx.bezierCurveTo(4, -26, 22, -26, 24, -12);
+    ctx.lineTo(24, 12);
+    ctx.lineTo(6, 8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Freshly cut slice lying flat on left side of board
+    drawToastSlice(-34, -4, 1.0, -0.1);
+    // Serrated bread knife lying across the board!
+    ctx.fillStyle = "#dfe9f4";
+    ctx.beginPath();
+    ctx.moveTo(-14, -10); ctx.lineTo(10, 18); ctx.lineTo(4, 22); ctx.lineTo(-18, -6);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#8a684a";
+    ctx.beginPath(); ctx.ellipse(12, 24, 9, 4.5, 0.75, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // === Mom's teacup & saucer receiving the pour! ===
+    ctx.save();
+    ctx.translate(458, 574);
+    ctx.fillStyle = "#f4f8fd";
+    ctx.beginPath(); ctx.ellipse(0, 8, 22, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    D.roundRect(ctx, -12, -8, 24, 17, 6); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(13, 0, 5, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
+    ctx.fillStyle = "#f5d79b";
+    ctx.beginPath(); ctx.ellipse(0, -6, 10, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Rising steam wisps from warm breakfast & tea
+    D.drawSteam(ctx, 458, 558, t, 2);
+    D.drawSteam(ctx, 518, 434, t + 0.8, 2);
+    ctx.restore();
+
+    // === FOREGROUND CHARACTERS & CHAIRS ===
+    // Baby Pea in tall wire high-chair (front-left)
     ctx.save();
     ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    // Fruit bowl center
-    ctx.fillStyle = "#f9d648";
-    ctx.beginPath(); ctx.arc(500, 465, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#e65c4f";
-    ctx.beginPath(); ctx.arc(522, 462, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#89cc44";
-    ctx.beginPath(); ctx.arc(482, 468, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(504, 472, 34, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-    // Plates & eggs
-    const plates = [[385, 430], [455, 405], [565, 405], [620, 455], [405, 520]];
-    for (const [px, py] of plates) {
-      ctx.fillStyle = "#f7f9fc";
-      ctx.beginPath(); ctx.ellipse(px, py, 26, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#f6c945";
-      ctx.beginPath(); ctx.arc(px + 4, py, 6, 0, Math.PI * 2); ctx.fill();
-    }
-    D.drawSteam(ctx, 510, 430, t, 3);
+    // Wire high-chair legs
+    ctx.beginPath();
+    ctx.moveTo(234, 620); ctx.lineTo(212, 688);
+    ctx.moveTo(278, 620); ctx.lineTo(298, 688);
+    ctx.moveTo(246, 626); ctx.lineTo(238, 686);
+    ctx.moveTo(266, 626); ctx.lineTo(274, 686);
+    ctx.moveTo(222, 658); ctx.lineTo(288, 658);
+    ctx.stroke();
+    // Green cushion seat
+    ctx.fillStyle = "#6db43a";
+    ctx.beginPath(); ctx.ellipse(256, 616, 26, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    D.drawBaby(ctx, 256, 598 + Math.sin(t * 4) * 2, 1.0, {});
+    // High-chair wire arm loops
+    ctx.beginPath();
+    ctx.arc(232, 600, 14, Math.PI * 0.4, Math.PI * 1.6);
+    ctx.stroke();
     ctx.restore();
 
-    // Bean Mom pouring milk/tea in foreground
-    D.drawMom(ctx, 578, 590 + Math.sin(t * 2.4) * 3, 1.15, { dir: -1, armL: -0.4 + Math.sin(t * 3) * 0.15 });
+    // Empty spiral-back chair in front-center-left (Mom's chair)
+    ctx.save();
+    ctx.translate(384, 668);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-26, 18); ctx.lineTo(-30, 56);
+    ctx.moveTo(26, 18); ctx.lineTo(30, 56);
+    ctx.stroke();
+    drawSpiralChair(0, 0, 0);
+    ctx.restore();
+
+    // Bean Mom standing front-center pouring from white teapot into teacup!
+    const pourTilt = Math.sin(t * 2.5) * 0.12;
+    D.drawMom(ctx, 538, 628 + Math.sin(t * 2.4) * 2, 1.18, {
+      dir: -1,
+      headscarf: true,
+      apron: false,
+      armL: -0.55 + pourTilt,
+      armR: -0.35
+    });
+
+    // White teapot held by Mom + warm pouring stream into teacup
+    ctx.save();
+    ctx.translate(508, 540);
+    ctx.rotate(-0.28 + pourTilt * 0.6);
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    // Handle
+    ctx.beginPath(); ctx.arc(20, -2, 11, -Math.PI * 0.55, Math.PI * 0.55); ctx.stroke();
+    // Spout
+    ctx.beginPath();
+    ctx.moveTo(-16, -2); ctx.quadraticCurveTo(-30, -10, -34, -18);
+    ctx.lineTo(-27, -19); ctx.quadraticCurveTo(-22, -10, -14, -8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Teapot body
+    ctx.beginPath(); ctx.ellipse(0, 0, 21, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Lid & knob
+    ctx.beginPath(); ctx.ellipse(0, -16, 11, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -22, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Pouring stream from teapot spout to teacup
+    ctx.save();
+    ctx.strokeStyle = "#e8be6c"; ctx.lineWidth = 2.6;
+    ctx.setLineDash([5, 3]);
+    ctx.lineDashOffset = -t * 28;
+    ctx.beginPath();
+    ctx.moveTo(476, 535);
+    ctx.quadraticCurveTo(462, 548, 458, 567);
+    ctx.stroke();
+    ctx.restore();
 
     D.drawCaption(ctx, text, W);
   };
