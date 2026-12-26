@@ -210,15 +210,15 @@ const hitTree = (x, y) => inRect(tree, x, y, 10) || inRect(scene, x, y, 0) && y 
 
 /* ---------- game flow ---------- */
 const ROUNDS = {
-  1: { n: 5, kind: "biscuit", label: "Biscuit", left: 4, intro: ["Posy brings five yummy biscuits! Put them on the Christmas tree!", "r1_intro"],
+  1: { n: 5, kind: "biscuit", label: "Biscuit", left: 4, choices: [2, 3, 4, 5], intro: ["Posy brings five yummy biscuits! Put them on the Christmas tree!", "r1_intro"],
        all: ["Five! Five yummy biscuits!", "five_all"], go: ["Posy goes to get candy canes!", "r1_go"],
        back: ["Oh! There were 5 biscuits! Now how many are left? Let's count!", "r1_back"],
        result: ["There were 5 biscuits, now there are only 4! Who ate one?!", "r1_result"], who: ["Tap who ate the biscuit!", "r1_who"], smudge: "crumbs" },
-  2: { n: 4, kind: "cane", label: "Candy cane", left: 3, intro: ["Now let's hang 4 candy canes on the tree!", "r2_intro"],
+  2: { n: 4, kind: "cane", label: "Candy cane", left: 3, choices: [1, 2, 3, 4], intro: ["Now let's hang 4 candy canes on the tree!", "r2_intro"],
        all: ["Four! Four candy canes!", "four_all"], go: ["Posy goes to get chocolate bells!", "r2_go"],
        back: ["Wait! There were 4 candy canes! Let's count!", "r2_back"],
        result: ["Only 3 left! Who ate a candy cane?", "r2_result"], who: ["Tap who ate the candy cane!", "r2_who"], smudge: "sticky" },
-  3: { n: 3, kind: "bell", label: "Chocolate bell", left: 0, intro: ["Now let's hang 3 chocolate bells on the tree!", "r3_intro"],
+  3: { n: 3, kind: "bell", label: "Chocolate bell", left: 0, choices: [0, 1, 2, 3], intro: ["Now let's hang 3 chocolate bells on the tree!", "r3_intro"],
        all: ["Three! Three chocolate bells!", "three_all"], go: ["Posy goes to get the star!", "r3_go"],
        back: ["Oh no! Zero treats left! The tree is empty! Where is Pip?", "r3_back"], smudge: "choc" },
 };
@@ -343,9 +343,9 @@ async function leave(r) {
   sfx.gasp();
   if (r === 3) {
     posy.insertAdjacentHTML("beforeend", '<div class="held-star" style="position:absolute;right:-6%;top:34%;width:38%">' + ART.gold + "</div>");
-    say(R.back[0], R.back[1]);
-    await wait(600);
-    askFindPip();
+    tree.style.opacity = "0.55";
+    say("Oh no! Look at the tree! How many treats are left?", "r3_how_many");
+    startZeroChoice();
   } else {
     say(R.back[0], R.back[1]);
     startCount(r);
@@ -362,23 +362,95 @@ function addSmudge(kind) {
   if (extra) svg.insertAdjacentHTML("beforeend", extra);
 }
 
+function showNumberChoices(choices, answer, onCorrect, onWrong, readyNow = false) {
+  clearTray();
+  const wrap = document.createElement("div");
+  wrap.className = "num-choices";
+  let locked = false;
+  choices.forEach((num) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "num-choice" + (readyNow ? " ready" : "");
+    b.dataset.num = String(num);
+    b.setAttribute("aria-label", "Number " + num);
+    b.textContent = String(num);
+    b.addEventListener("click", () => {
+      if (locked) return;
+      if (num === answer) {
+        locked = true;
+        wrap.querySelectorAll(".num-choice").forEach((other) => {
+          other.classList.remove("ready", "wrong");
+          if (other === b) other.classList.add("correct");
+          else other.classList.add("dim");
+        });
+        onCorrect(b);
+      } else {
+        b.classList.remove("wrong");
+        void b.offsetWidth;
+        b.classList.add("wrong");
+        onWrong(num, b);
+      }
+    });
+    wrap.appendChild(b);
+  });
+  tray.appendChild(wrap);
+  return wrap;
+}
+
 function startCount(r) {
+  const my = runId;
   const R = ROUNDS[r];
   document.body.dataset.phase = "r" + r + "-count";
   let counted = 0;
+  let solved = false;
   const remaining = slots.filter((s) => s.classList.contains("filled"));
   remaining.forEach((s) => s.classList.add("countable"));
+
+  const wrap = showNumberChoices(
+    R.choices,
+    R.left,
+    () => {
+      solved = true;
+      slotsEl.removeEventListener("click", handler);
+      remaining.forEach((s) => {
+        if (!s.classList.contains("counted")) {
+          s.classList.remove("countable");
+          s.classList.add("counted");
+          counted++;
+          s.insertAdjacentHTML("beforeend", '<span class="num">' + counted + "</span>");
+        }
+      });
+      sfx.chime();
+      say(R.result[0], R.result[1]);
+      setTimeout(() => {
+        if (my === runId && document.body.dataset.phase === "r" + r + "-count") {
+          clearTray();
+          askWho(r);
+        }
+      }, 2600);
+    },
+    () => {
+      sfx.oops();
+      say("Not quite! Let's count how many are left!", "try_again_count");
+    },
+    false
+  );
+
   const onTap = (s) => {
-    if (s.classList.contains("counted")) return;
+    if (solved || s.classList.contains("counted")) return;
     s.classList.remove("countable"); s.classList.add("counted");
     counted++;
     s.insertAdjacentHTML("beforeend", '<span class="num">' + counted + "</span>");
     sfx.count();
-    if (counted < remaining.length) say(NUMWORD[counted], "n" + counted);
-    else {
+    say(NUMWORD[counted], "n" + counted);
+    if (counted === remaining.length) {
       slotsEl.removeEventListener("click", handler);
-      say(R.result[0], R.result[1]);
-      setTimeout(() => { if (document.body.dataset.phase === "r" + r + "-count") askWho(r); }, 2600);
+      setTimeout(() => {
+        if (!solved && my === runId && document.body.dataset.phase === "r" + r + "-count") {
+          wrap.querySelectorAll(".num-choice").forEach((b) => b.classList.add("ready"));
+          say("How many are left? Tap the number!", "pick_num");
+        }
+      }, 750);
     }
   };
   const handler = (e) => {
@@ -386,6 +458,31 @@ function startCount(r) {
     if (s && s.classList.contains("filled")) onTap(s);
   };
   slotsEl.addEventListener("click", handler);
+}
+
+function startZeroChoice() {
+  const my = runId;
+  const R = ROUNDS[3];
+  document.body.dataset.phase = "r3-count";
+  showNumberChoices(
+    R.choices,
+    0,
+    () => {
+      sfx.chime();
+      say(R.back[0], R.back[1]);
+      setTimeout(() => {
+        if (my === runId && document.body.dataset.phase === "r3-count") {
+          clearTray();
+          askFindPip();
+        }
+      }, 1800);
+    },
+    () => {
+      sfx.oops();
+      say("Not quite! Look at the tree! How many treats are left?", "try_again_zero");
+    },
+    true
+  );
 }
 
 function askWho(r) {

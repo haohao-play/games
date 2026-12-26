@@ -1,5 +1,5 @@
 // Narration + Web Audio SFX + festive music
-const VERSION = "opt1";
+const VERSION = "opt2";
 let audioCtx = null;
 let currentVoice = null;
 let lastVoiceKey = null;

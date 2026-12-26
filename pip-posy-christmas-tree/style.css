@@ -249,3 +249,42 @@ button { font-family: inherit; cursor: pointer; }
   .tray { min-height: 100px; }
   .tray-item { height: 80px; }
 }
+
+
+/* number choice buttons for "how many are left?" */
+.num-choices {
+  display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 420px; padding: 0 4px;
+}
+.num-choice {
+  flex: 1 1 0; max-width: 92px; min-width: 60px; height: 74px; border-radius: 20px;
+  border: 4px solid #e2a84b; background: linear-gradient(180deg, #fffdf6, #ffe8a8);
+  color: #5c3317; font-size: clamp(32px, 8.5vw, 42px); font-weight: 900; line-height: 1;
+  box-shadow: 0 6px 0 #c98a32, 0 8px 14px rgba(120,70,20,.18);
+  display: flex; align-items: center; justify-content: center; padding: 0;
+  transition: transform .15s, background .2s, opacity .2s, border-color .2s;
+}
+.num-choice:active { transform: translateY(4px); box-shadow: 0 2px 0 #c98a32; }
+.num-choice.ready { animation: numBounce 1.1s ease-in-out infinite; }
+.num-choice.ready:nth-child(2) { animation-delay: .12s; }
+.num-choice.ready:nth-child(3) { animation-delay: .24s; }
+.num-choice.ready:nth-child(4) { animation-delay: .36s; }
+@keyframes numBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.num-choice.correct {
+  animation: popIn .35s cubic-bezier(.2,1.6,.5,1);
+  background: linear-gradient(180deg, #7be07e, #3fa34d); border-color: #266b30; color: #fff;
+  box-shadow: 0 6px 0 #266b30, 0 0 18px rgba(80, 200, 90, .65);
+}
+.num-choice.wrong {
+  animation: numShake .42s ease;
+  background: linear-gradient(180deg, #ffd6cc, #ffad99); border-color: #d64a3a; color: #8c2318;
+  box-shadow: 0 6px 0 #b0382a;
+}
+.num-choice.dim { opacity: .35; pointer-events: none; animation: none; }
+@keyframes numShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+@media (max-height: 680px) {
+  .num-choice { height: 64px; }
+}
