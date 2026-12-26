@@ -592,23 +592,52 @@
     D.fillPaper(ctx, W, H, "#e4ecf6", "#edf3fa");
 
     // Diagonal bean-town street & sidewalks (faithful to book)
+    const roadAngle = -0.12;
     ctx.save();
     ctx.fillStyle = "#c8d4e3";
     ctx.beginPath(); ctx.moveTo(0, 260); ctx.lineTo(1000, 140); ctx.lineTo(1000, 560); ctx.lineTo(0, 680); ctx.closePath(); ctx.fill();
-    // Crosswalk stripes
-    ctx.fillStyle = "#ffffff";
-    for (let i = 0; i < 7; i++) {
+    // Crisp road curb lines
+    ctx.strokeStyle = "rgba(42,58,74,0.32)";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(0, 260); ctx.lineTo(1000, 140); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 680); ctx.lineTo(1000, 560); ctx.stroke();
+
+    // Crosswalk (斑马线) spanning cleanly across the road from bottom curb to top curb
+    const cwStartX = 365, cwStartY = 610;
+    const cwEndX = 535, cwEndY = 208;
+    const cwPoint = (s) => ({
+      x: cwStartX + (cwEndX - cwStartX) * s,
+      y: cwStartY + (cwEndY - cwStartY) * s
+    });
+
+    // Subtle stop lines on both sides of the zebra crossing
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(355, 405); ctx.lineTo(430, 225);
+    ctx.moveTo(470, 595); ctx.lineTo(545, 415);
+    ctx.stroke();
+
+    // 9 crisp white zebra stripes parallel to the road along the crosswalk centerline
+    for (let i = 0; i < 9; i++) {
+      const s = 0.05 + (i / 8) * 0.90;
+      const pt = cwPoint(s);
       ctx.save();
-      ctx.translate(310 + i * 18, 290 + i * 44);
-      ctx.rotate(-0.12);
-      ctx.fillRect(-52, -10, 104, 20);
+      ctx.translate(pt.x, pt.y);
+      ctx.rotate(roadAngle);
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "rgba(42,58,74,0.18)";
+      ctx.lineWidth = 1.2;
+      D.roundRect(ctx, -70, -11, 140, 22, 4);
+      ctx.fill();
+      ctx.stroke();
       ctx.restore();
     }
     ctx.restore();
 
     // Sparkling town fountain at bottom-left
     ctx.save();
-    ctx.translate(150, 610);
+    ctx.translate(140, 615);
     ctx.fillStyle = "#88b6d9"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(0, 15, 68, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#a8d2f0";
@@ -616,7 +645,6 @@
     // Animated water arcs
     ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5;
     for (let i = -2; i <= 2; i++) {
-      const sp = (t * 2 + Math.abs(i) * 0.2) % 1;
       ctx.beginPath();
       ctx.moveTo(0, -45);
       ctx.quadraticCurveTo(i * 22, -75 - Math.sin(t * 5 + i) * 6, i * 38, 10);
@@ -626,33 +654,48 @@
 
     // Tall green bean traffic officer tower on right
     ctx.save();
-    ctx.translate(775, 315);
+    ctx.translate(805, 305);
     ctx.fillStyle = "#7ec43c"; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
     D.roundRect(ctx, -28, -95, 56, 125, 20); ctx.fill(); ctx.stroke();
-    // Traffic light eyes
-    ctx.fillStyle = Math.sin(t * 2) > 0 ? "#89cc44" : "#f6c945";
+    // Traffic light eyes (green for pedestrians crossing!)
+    ctx.fillStyle = "#89cc44";
     ctx.beginPath(); ctx.arc(-11, -72, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#e65c4f";
+    ctx.fillStyle = Math.sin(t * 3) > 0 ? "#e65c4f" : "#9c4e48";
     ctx.beginPath(); ctx.arc(11, -72, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Officer waving arm
+    // Officer waving arm to guide the peas safely across
     ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(-28, -25); ctx.lineTo(-60, -42 + Math.sin(t * 5) * 14); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-28, -25); ctx.lineTo(-60, -42 + Math.sin(t * 5) * 12); ctx.stroke();
     ctx.restore();
 
-    // Pea-pod cars rolling smoothly along the street
-    const car1X = ((t * 115 + 120) % 1220) - 110;
-    const car2X = 1120 - ((t * 95 + 300) % 1240);
-    drawPeaCar(ctx, car1X, 240 - car1X * 0.1, 1.0, 1);
-    drawPeaCar(ctx, car2X, 550 - car2X * 0.1, 1.05, -1);
+    // Pea-pod cars politely pulling up and waiting behind the stop lines!
+    const easeStop = 1 - Math.pow(1 - Math.min(1, p * 2.2), 3);
+    const car1X = 120 + easeStop * 105; // stops cleanly left of crosswalk around x=225
+    const car2X = 870 - easeStop * 135; // stops cleanly right of crosswalk around x=735
+    const idle1 = Math.sin(t * 10) * 1.1;
+    const idle2 = Math.sin(t * 10 + 1.5) * 1.1;
+    drawPeaCar(ctx, car1X, 305 - car1X * 0.12 + idle1, 0.98, 1);
+    drawPeaCar(ctx, car2X, 575 - car2X * 0.12 + idle2, 1.02, -1);
 
-    // Bean Mom leading 5 little peas in a neat line across the crosswalk!
-    const lineX = 270 + p * 190;
-    const lineY = 475 - p * 95;
-    D.drawMom(ctx, lineX + 115, lineY - 30, 0.92, { dir: 1, walk: t * 5 });
+    // Bean Mom leading 5 little peas in a neat line RIGHT ON the zebra crossing!
+    // Drawn back-to-front (highest y last) for natural 2.5D depth
+    const momS = 0.56 + p * 0.36; // moves along crosswalk centerline from s=0.56 to s=0.92
+    const stepSpacing = 0.108;
+
+    const momPt = cwPoint(momS);
+    D.drawMom(ctx, momPt.x, momPt.y - 50, 0.88, {
+      dir: 1,
+      walk: t * 5.2,
+      armL: 0.3 + Math.sin(t * 5.2) * 0.2,
+      armR: -0.6 - Math.sin(t * 5.2) * 0.15
+    });
+
     for (let i = 0; i < 5; i++) {
-      const bounce = Math.abs(Math.sin(t * 6 + i * 0.7)) * 7;
-      D.drawPea(ctx, lineX + 68 - i * 38, lineY + i * 16 - bounce, 16, {
+      const peaS = momS - (i + 1) * stepSpacing;
+      const pt = cwPoint(peaS);
+      const bounce = Math.abs(Math.sin(t * 6 + i * 0.7)) * 5.5;
+      D.drawPea(ctx, pt.x, pt.y - 24 - bounce, 16, {
         cap: true,
+        dir: 1,
         legL: Math.sin(t * 6 + i) * 0.5,
         legR: -Math.sin(t * 6 + i) * 0.5
       });

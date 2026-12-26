@@ -1469,6 +1469,7 @@
     fillPaperBg(ctx, '#e2eef8', '#d5e4f3');
 
     // Busy diagonal intersection & zebra crossing
+    const roadAngle = 0.27;
     ctx.beginPath();
     ctx.moveTo(0, 200); ctx.lineTo(W, 470);
     ctx.lineTo(W, 640); ctx.lineTo(0, 400);
@@ -1476,12 +1477,21 @@
     ctx.fillStyle = '#c5d4e5'; ctx.fill();
     strokeStyle(ctx, INK_BLUE, 2); ctx.stroke();
 
-    // Zebra stripes
-    for (let i = 0; i < 6; i++) {
+    // Zebra crossing spanning cleanly across the road toward the kindergarten gate
+    const cwStartX = 275, cwStartY = 474;
+    const cwEndX = 465, cwEndY = 324;
+    const cwPt = (s) => ({
+      x: cwStartX + (cwEndX - cwStartX) * s,
+      y: cwStartY + (cwEndY - cwStartY) * s
+    });
+
+    for (let i = 0; i < 7; i++) {
+      const s = 0.06 + (i / 6) * 0.88;
+      const pt = cwPt(s);
       ctx.save();
-      ctx.translate(300 + i * 28, 395 + i * 16);
-      ctx.rotate(0.28);
-      drawRoundRect(ctx, -18, -6, 36, 12, 3, '#ffffff', 'rgba(43,56,71,0.35)', 1.2);
+      ctx.translate(pt.x, pt.y);
+      ctx.rotate(roadAngle);
+      drawRoundRect(ctx, -56, -8, 112, 16, 3, '#ffffff', 'rgba(43,56,71,0.32)', 1.2);
       ctx.restore();
     }
 
@@ -1496,22 +1506,19 @@
     drawPea(ctx, 855, 195, 19, { color: '#8ac84b', armL: -1.0 });
 
     // Blinking Pea-Pod Traffic Light!
-    const lightIdx = Math.floor(t * 0.9) % 3; // 0 green, 1 yellow, 2 red
+    const lightIdx = Math.floor(t * 0.9) % 3;
     strokeStyle(ctx, '#589c32', 5);
-    ctx.beginPath(); ctx.moveTo(430, 380); ctx.lineTo(430, 210); ctx.quadraticCurveTo(430, 190, 455, 196); ctx.stroke();
-    drawEllipse(ctx, 488, 206, 42, 18, 0.12, '#8ac84b', INK, 2.2);
-    drawCircle(ctx, 464, 203, 7, lightIdx === 0 ? '#5ce668' : '#587854', INK, 1.4);
-    drawCircle(ctx, 488, 206, 7, lightIdx === 1 ? '#ffe44d' : '#7a7248', INK, 1.4);
-    drawCircle(ctx, 512, 209, 7, lightIdx === 2 ? '#ff6961' : '#7a4b48', INK, 1.4);
+    ctx.beginPath(); ctx.moveTo(525, 340); ctx.lineTo(525, 195); ctx.quadraticCurveTo(525, 175, 550, 181); ctx.stroke();
+    drawEllipse(ctx, 583, 191, 42, 18, 0.12, '#8ac84b', INK, 2.2);
+    drawCircle(ctx, 559, 188, 7, lightIdx === 0 ? '#5ce668' : '#587854', INK, 1.4);
+    drawCircle(ctx, 583, 191, 7, lightIdx === 1 ? '#ffe44d' : '#7a7248', INK, 1.4);
+    drawCircle(ctx, 607, 194, 7, lightIdx === 2 ? '#ff6961' : '#7a4b48', INK, 1.4);
 
-    // Long Pea-Pod Car + Cabbage Bus + Green Scooter gliding smoothly!
-    const m = (t * 0.15) % 1;
-    // Cabbage bus
-    const busX = lerp(980, -140, m);
-    const busY = lerp(555, 290, m);
+    // Cabbage Bus & Pea-Pod Car waiting politely on either side of the zebra crossing
+    const idle = Math.sin(t * 9) * 1.2;
     ctx.save();
-    ctx.translate(busX, busY);
-    ctx.rotate(0.28);
+    ctx.translate(650, 488 + idle);
+    ctx.rotate(roadAngle);
     drawEllipse(ctx, 0, 0, 56, 36, 0, '#d8f0c8', INK, 2.2);
     drawEllipse(ctx, -18, -6, 18, 24, -0.3, '#b2de96', INK, 1.5);
     drawEllipse(ctx, 18, -6, 18, 24, 0.3, '#b2de96', INK, 1.5);
@@ -1519,24 +1526,24 @@
     drawCircle(ctx, 28, 30, 12, '#eef5fc', INK_BLUE, 2);
     ctx.restore();
 
-    // Long pea-pod car
-    const pcX = lerp(-120, 1020, (m + 0.45) % 1);
-    const pcY = lerp(310, 580, (m + 0.45) % 1);
     ctx.save();
-    ctx.translate(pcX, pcY);
-    ctx.rotate(0.26);
+    ctx.translate(155, 322 - idle);
+    ctx.rotate(roadAngle);
     ctx.beginPath();
-    ctx.moveTo(-80, 10); ctx.quadraticCurveTo(0, -34, 80, 6); ctx.quadraticCurveTo(0, 26, -80, 10);
+    ctx.moveTo(-76, 10); ctx.quadraticCurveTo(0, -32, 76, 6); ctx.quadraticCurveTo(0, 26, -76, 10);
     ctx.fillStyle = '#8ac84b'; ctx.fill(); strokeStyle(ctx, INK, 2.2); ctx.stroke();
-    drawCircle(ctx, -40, 20, 11, '#eef5fc', INK_BLUE, 2);
-    drawCircle(ctx, 40, 20, 11, '#eef5fc', INK_BLUE, 2);
+    drawCircle(ctx, -38, 20, 11, '#eef5fc', INK_BLUE, 2);
+    drawCircle(ctx, 38, 20, 11, '#eef5fc', INK_BLUE, 2);
     ctx.restore();
 
-    // 5 little peas crossing the zebra stripes happily toward the kindergarten gate!
+    // 5 little peas walking in neat single file RIGHT ON the zebra stripes toward the gate!
+    const cycle = (t * 0.14) % 1;
+    const leadS = 0.62 + cycle * 0.34;
     for (let i = 0; i < 5; i++) {
-      const px = 190 + i * 56 + Math.sin(t * 1.4) * 18;
-      const py = 465 - i * 32 - Math.abs(Math.sin(t * 6 + i * 0.6)) * 9;
-      drawPea(ctx, px, py, 20, { hat: true, satchel: true, walk: t * 6 + i * 0.6 });
+      const s = leadS - i * 0.145;
+      const pt = cwPt(s);
+      const bounce = Math.abs(Math.sin(t * 6 + i * 0.6)) * 6;
+      drawPea(ctx, pt.x, pt.y - 26 - bounce, 20, { hat: true, satchel: true, walk: t * 6 + i * 0.6 });
     }
   };
 
