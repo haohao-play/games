@@ -622,49 +622,6 @@
     ctx.arc(fx + 1.5, -24, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
 
-    // Signature white triangular headscarf draped snugly over crown & back of head
-    if (showScarf) {
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.moveTo(4, -46.5);
-      ctx.bezierCurveTo(-11, -48, -21, -35, -25, -20);
-      ctx.quadraticCurveTo(-28, -14, -32.5, -11);
-      ctx.quadraticCurveTo(-14, -6.5, 9.5, -11);
-      ctx.bezierCurveTo(1, -14.5, -1.5, -25, -0.8, -35);
-      ctx.quadraticCurveTo(0.2, -42, 4, -46.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Subtle fabric fold line
-      ctx.strokeStyle = "rgba(43,58,74,0.22)";
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(-12, -37);
-      ctx.quadraticCurveTo(-17, -25, -22, -15);
-      ctx.stroke();
-
-      // Delicate green dotted trim along the bottom border of the headscarf
-      ctx.fillStyle = "#6cae46";
-      const dots = [
-        [-25.5, -11.4], [-20.5, -10.5], [-15.5, -9.9], [-10.5, -9.7],
-        [-5.5, -9.8], [-0.5, -10.2], [4.5, -10.9]
-      ];
-      for (const [dx, dy] of dots) {
-        ctx.beginPath();
-        ctx.arc(dx, dy, 1.35, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    ctx.restore(); // end mirrored block
-
-    // Front arm (in front of dress/apron)
-    const frontSide = f;
-    drawArm(frontSide, frontSide < 0 ? armL : armR);
-
     ctx.restore();
   }
 
