@@ -2595,214 +2595,435 @@
 
   // p14: 傍晚到了，该放学啦。 (faithful to frame_13.jpg)
   SCENES.p14 = function (ctx, t, p, W, H, text) {
-    D.fillPaper(ctx, W, H, "#eaf0fa", "#f4f6fc");
+    D.fillPaper(ctx, W, H, "#e2e7f4", "#edf0f9");
 
-    // 1. TOP-LEFT: Trailing vine swings from p13 + buzzing bee + large cream-orange butterfly!
+    // 1. TOP-LEFT: Swinging vines with motion arcs + brown & white beans + chunky bee + detailed cream-orange butterfly!
     ctx.save();
     const sw = Math.sin(t * 2.8) * 14;
-    drawCurlyVine(ctx, -10, 210, 146 + sw, 232, 7, 4.5, "#486ea8");
-    drawCurlyVine(ctx, -10, 245, 72 + sw * 0.7, 276, 5, 4, "#486ea8");
-    D.drawPea(ctx, 166 + sw, 236, 17, { color: "#a8784c", rot: 0.35, noShadow: true, armL: -0.6, armR: -0.6 });
-    D.drawPea(ctx, 64 + sw * 0.7, 278, 15, { color: "#e8edf5", rot: 0.25, noShadow: true });
-    drawBee(ctx, 142 + Math.sin(t * 3) * 14, 156 + Math.cos(t * 4.5) * 8, t, 0.95);
+    // Motion swoosh arcs behind swings
+    ctx.strokeStyle = "rgba(86, 108, 146, 0.55)";
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.arc(36 + i * 24, 178, 34 + i * 6, 0.35, 1.35);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(146 + sw, 232, 42, -0.35, 1.45);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(154 + sw, 236, 52, -0.2, 1.25);
+    ctx.stroke();
 
-    // Large cream-and-orange veined butterfly fluttering!
-    const bx = 358 + Math.sin(t * 1.5) * 32;
-    const by = 186 + Math.cos(t * 2.2) * 14;
-    const flap = 0.65 + Math.abs(Math.sin(t * 7.5)) * 0.4;
+    drawCurlyVine(ctx, -10, 198, 132 + sw, 224, 7, 4.5, "#486ea8");
+    drawCurlyVine(ctx, -10, 238, 54 + sw * 0.7, 268, 5, 4, "#486ea8");
+    // Brown bean swinging joyfully on upper vine (oval kidney tilt, kicking legs)
+    ctx.save();
+    ctx.translate(158 + sw, 230);
+    ctx.rotate(0.42);
+    D.drawPea(ctx, 0, 0, 17, { color: "#a87444", noShadow: true, armL: -0.7, armR: -0.9, legL: 0.7, legR: 1.1 });
+    ctx.restore();
+    // White bean holding lower vine
+    ctx.save();
+    ctx.translate(60 + sw * 0.7, 270);
+    ctx.rotate(0.28);
+    D.drawPea(ctx, 0, 0, 15, { color: "#edf2f8", noShadow: true, armL: -0.8, armR: -0.6, legL: 0.5, legR: 0.9 });
+    ctx.restore();
+
+    // Buzzing bumblebee with motion lines
+    const beeX = 142 + Math.sin(t * 3) * 12;
+    const beeY = 136 + Math.cos(t * 4.5) * 7;
+    ctx.strokeStyle = "rgba(86, 108, 146, 0.55)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(beeX + 18, beeY + 12, 30, -1.2, 0.35); ctx.stroke();
+    ctx.beginPath(); ctx.arc(beeX + 26, beeY + 16, 40, -1.1, 0.3); ctx.stroke();
+    drawBee(ctx, beeX, beeY, t, 1.05);
+
+    // Large detailed cream-and-orange veined butterfly facing down-left (faithful to frame_13.jpg!)
+    const bx = 344 + Math.sin(t * 1.5) * 24;
+    const by = 172 + Math.cos(t * 2.2) * 12;
+    const flap = 0.72 + Math.abs(Math.sin(t * 7.2)) * 0.32;
     ctx.save();
     ctx.translate(bx, by);
-    ctx.rotate(-0.18);
-    // Wings
-    ctx.fillStyle = "#fdf4df"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.ellipse(22 * flap, -18, 34 * flap, 20, -0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(18 * flap, 12, 26 * flap, 16, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Orange wing markings
-    ctx.fillStyle = "rgba(235, 164, 92, 0.55)";
-    ctx.beginPath(); ctx.ellipse(26 * flap, -18, 20 * flap, 10, -0.45, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(20 * flap, 12, 15 * flap, 8, 0.35, 0, Math.PI * 2); ctx.fill();
-    // Body & antennae
-    ctx.fillStyle = "#8a684c";
-    ctx.beginPath(); ctx.ellipse(-4, 0, 7, 20, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(-6, -18); ctx.quadraticCurveTo(-24, -36, -42, -32); ctx.moveTo(-2, -18); ctx.quadraticCurveTo(-8, -42, 4, -48); ctx.stroke();
+    ctx.rotate(-0.22);
+    // Upper & lower cream wings extending right-up
+    ctx.fillStyle = "#fbf5e4"; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
+    // Upper forewing
+    ctx.beginPath();
+    ctx.moveTo(0, -12);
+    ctx.bezierCurveTo(22 * flap, -58, 72 * flap, -56, 78 * flap, -22);
+    ctx.bezierCurveTo(78 * flap, 0, 32 * flap, 10, 2, 2);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Lower hindwing
+    ctx.beginPath();
+    ctx.moveTo(2, 0);
+    ctx.bezierCurveTo(38 * flap, 0, 62 * flap, 22, 48 * flap, 42);
+    ctx.bezierCurveTo(32 * flap, 56, 6 * flap, 36, -2, 14);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Warm orange veins & border spots on wings
+    ctx.strokeStyle = "rgba(224, 134, 58, 0.78)"; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(6, -10); ctx.lineTo(62 * flap, -36);
+    ctx.moveTo(8, -6); ctx.lineTo(68 * flap, -20);
+    ctx.moveTo(8, -2); ctx.lineTo(54 * flap, -4);
+    ctx.moveTo(6, 6); ctx.lineTo(46 * flap, 22);
+    ctx.moveTo(4, 10); ctx.lineTo(34 * flap, 36);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(232, 142, 62, 0.72)";
+    for (const [wx, wy, wr] of [[58 * flap, -36, 5], [66 * flap, -22, 5.5], [58 * flap, -8, 4.5], [44 * flap, 22, 5], [34 * flap, 35, 4.5]]) {
+      ctx.beginPath(); ctx.arc(wx, wy, wr, 0, Math.PI * 2); ctx.fill();
+    }
+    // Cute fuzzy segmented body
+    ctx.fillStyle = "#e8d6b8"; ctx.strokeStyle = INK; ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.ellipse(-4, 6, 8, 22, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#8a684c"; ctx.lineWidth = 1.4;
+    for (let s = -4; s <= 16; s += 6) {
+      ctx.beginPath(); ctx.moveTo(-10, s); ctx.lineTo(2, s + 2); ctx.stroke();
+    }
+    // Tiny legs underneath
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+    for (let lg = 0; lg < 3; lg++) {
+      ctx.beginPath();
+      ctx.moveTo(-10, 4 + lg * 6); ctx.lineTo(-20, 10 + lg * 6); ctx.lineTo(-16, 16 + lg * 6);
+      ctx.stroke();
+    }
+    // Cute round head with big eyes & long curved antennae
+    ctx.fillStyle = "#f2e2c8"; ctx.strokeStyle = INK; ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.arc(-10, -14, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(-14, -15, 4, 0, Math.PI * 2); ctx.arc(-7, -15, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-15, -15, 1.8, 0, Math.PI * 2); ctx.arc(-8, -15, 1.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-14, -23); ctx.quadraticCurveTo(-34, -44, -56, -34);
+    ctx.moveTo(-8, -24); ctx.quadraticCurveTo(-18, -50, -34, -56);
+    ctx.stroke();
     ctx.restore();
     ctx.restore();
 
-    // 2. TOP-RIGHT: Giant red-and-yellow spotted mushroom pavilion with CLOCK + caterpillar + teacher reading book!
+    // 2. TOP-RIGHT: Giant red-and-yellow spotted mushroom pavilion with CLOCK + caterpillar + ladybug + teacher reading story book!
     ctx.save();
-    // Round warm-yellow wooden stage
-    ctx.fillStyle = "#e6d884"; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.ellipse(904, 304, 110, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // White mushroom stem
-    ctx.fillStyle = "#f2f4f8";
-    ctx.beginPath(); ctx.moveTo(896, 198); ctx.lineTo(932, 198); ctx.lineTo(944, 294); ctx.lineTo(884, 294); ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Giant red mushroom cap with wavy rim
-    ctx.fillStyle = "#d85c48";
+    // Round warm-yellow wooden stage with 3D rim
+    ctx.fillStyle = "#cbb962"; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(910, 304, 114, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e8da84";
+    ctx.beginPath(); ctx.ellipse(910, 296, 114, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // White mushroom stem with subtle shading
+    ctx.fillStyle = "#f4f6fa";
     ctx.beginPath();
-    ctx.moveTo(796, 184);
-    ctx.bezierCurveTo(796, 116, 874, 102, 914, 104);
-    ctx.bezierCurveTo(962, 104, 1018, 134, 1012, 186);
-    ctx.bezierCurveTo(980, 212, 830, 212, 796, 184);
+    ctx.moveTo(896, 194); ctx.lineTo(936, 194); ctx.lineTo(948, 290);
+    ctx.quadraticCurveTo(916, 298, 884, 290); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(154, 174, 208, 0.25)";
+    ctx.beginPath(); ctx.moveTo(896, 196); ctx.lineTo(910, 196); ctx.lineTo(906, 292); ctx.lineTo(886, 289); ctx.closePath(); ctx.fill();
+
+    // Giant ruffled red-orange mushroom cap (wavy organic silhouette like frame_13.jpg)
+    ctx.fillStyle = "#c84c38"; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(792, 182);
+    ctx.bezierCurveTo(794, 134, 846, 136, 872, 116);
+    ctx.bezierCurveTo(896, 96, 944, 96, 968, 120);
+    ctx.bezierCurveTo(990, 140, 1022, 146, 1018, 184);
+    ctx.bezierCurveTo(990, 210, 826, 210, 792, 182);
     ctx.closePath(); ctx.fill(); ctx.stroke();
     // Yellow polka dots on cap
-    ctx.fillStyle = "#f6dc68";
-    for (const [sx, sy, sr] of [[834, 162, 14], [954, 162, 16], [872, 134, 11], [988, 144, 10]]) {
-      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f6dc66";
+    for (const [sx, sy, rx, ry] of [[830, 166, 15, 11], [958, 166, 17, 13], [866, 142, 10, 8], [992, 148, 10, 8], [898, 180, 12, 8]]) {
+      ctx.beginPath(); ctx.ellipse(sx, sy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
     }
-    // Round clock built into the mushroom cap (showing ~4:50 evening time!)
-    D.drawClock(ctx, 908, 140, 20, Math.PI * 0.82, Math.PI * 1.65, { bg: "#f8e27a" });
-    // Tiny green caterpillar on cap rim
-    ctx.fillStyle = "#86c84a"; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
-    for (let i = 0; i < 4; i++) {
-      ctx.beginPath(); ctx.arc(858 + i * 10, 182 - i * 2, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Round yellow clock built into the top of the mushroom cap (showing ~5:00 evening time!)
+    D.drawClock(ctx, 914, 134, 21, Math.PI * 0.34, -Math.PI * 0.5, { face: "#f8e276", bg: "#f8e276", lw: 1.8 });
+    // Cute green caterpillar crawling on cap front rim
+    ctx.fillStyle = "#88c848"; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath(); ctx.arc(854 + i * 9, 182 - i * 2.5 + Math.sin(t * 4 + i) * 1.2, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
-    // Cute red ladybug on stage edge
-    ctx.fillStyle = "#d94b42";
-    ctx.beginPath(); ctx.ellipse(954, 314, 15, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(852, 181, 1.3, 0, Math.PI * 2); ctx.fill();
+    // Cute red ladybug with black spots on right edge of stage
+    ctx.fillStyle = "#d94a40"; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(964, 306, 15, 11, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(950, 306); ctx.lineTo(978, 308); ctx.stroke();
     ctx.fillStyle = INK;
-    ctx.beginPath(); ctx.arc(948, 311, 2.2, 0, Math.PI * 2); ctx.arc(956, 315, 2.2, 0, Math.PI * 2); ctx.arc(961, 309, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(952, 304, 3.8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(960, 302, 2, 0, Math.PI * 2); ctx.arc(969, 304, 2, 0, Math.PI * 2); ctx.arc(964, 311, 2, 0, Math.PI * 2); ctx.fill();
 
-    // Teacher sitting on yellow stage reading an open picture book!
-    D.drawTeacher(ctx, 818, 268, 0.88, { color: "#b6cc5a", dir: -1, ribbon: true, armL: 0.3, armR: 0.3 });
-    // Open book in teacher's hands
+    // Teacher sitting on yellow stage edge reading an open picture book to the little beans!
+    D.drawTeacher(ctx, 824, 260, 0.86, { color: "#b6ce5c", dir: -1, ribbon: true, armL: 0.45, armR: 0.35 });
+    // Real open picture book in teacher's hands (two curved cream pages + spine)
+    ctx.save();
+    ctx.translate(772, 286);
     ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(740, 286); ctx.lineTo(776, 276); ctx.lineTo(806, 288); ctx.lineTo(772, 304); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(776, 276); ctx.lineTo(772, 304); ctx.stroke();
+    // Left page
+    ctx.beginPath();
+    ctx.moveTo(0, -8); ctx.quadraticCurveTo(-20, -14, -34, -2); ctx.lineTo(-22, 18); ctx.quadraticCurveTo(-8, 10, 4, 14); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Right page
+    ctx.beginPath();
+    ctx.moveTo(0, -8); ctx.quadraticCurveTo(18, -12, 32, -2); ctx.lineTo(24, 16); ctx.quadraticCurveTo(12, 10, 4, 14); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Tiny illustration scribbles inside book
+    ctx.strokeStyle = "#8aa0bc"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(-8, -2); ctx.moveTo(-18, 6); ctx.lineTo(-6, 4); ctx.moveTo(8, 0); ctx.lineTo(22, 2); ctx.stroke();
+    ctx.restore();
 
-    // Big cozy semicircle of 10 diverse little beans listening to the story!
+    // Cozy semicircle of 12 diverse little beans sitting neatly on the ground listening to the story!
     const listeners = [
-      [626, 274, "#a6d458"], [676, 268, "#6cb848"], [718, 278, "#89cc44"],
-      [576, 326, "#7ac044"], [640, 326, "#d4c8b4"], [678, 308, "#e6ecf4"], [708, 332, "#a2464c"],
-      [664, 372, "#f2d852"], [724, 384, "#dce6f2"], [784, 386, "#a8784c"], [832, 374, "#68b848"]
+      [626, 274, "#a6d458"], [676, 266, "#6cb848"], [718, 278, "#89cc44"],
+      [574, 326, "#7ac044"], [636, 324, "#d4c8b4"], [678, 306, "#e6ecf4"], [708, 330, "#9e4848"],
+      [662, 368, "#f2d852"], [724, 382, "#dce6f2"], [782, 384, "#a8784c"], [834, 372, "#5cb444"],
+      [742, 354, "#c8d6e4"]
     ];
     for (let i = 0; i < listeners.length; i++) {
       const [lx, ly, col] = listeners[i];
-      D.drawPea(ctx, lx, ly + Math.sin(t * 3 + i) * 1.5, 16, { color: col, noLegs: true, noShadow: true });
+      const bob = Math.sin(t * 2.8 + i * 0.7) * 1.2;
+      // Small sitting feet tucked neatly in front toward teacher
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(lx + 8, ly + 12 + bob); ctx.lineTo(lx + 18, ly + 14 + bob);
+      ctx.moveTo(lx + 4, ly + 15 + bob); ctx.lineTo(lx + 14, ly + 18 + bob);
+      ctx.stroke();
+      D.drawPea(ctx, lx, ly + bob, 16, { color: col, dir: 1, noArms: true, noLegs: true, noShadow: true });
     }
+    // Extra green bean walking in from far right edge waving
+    D.drawPea(ctx, 984, 370, 16, { color: "#68b848", dir: -1, armL: -0.9, armR: -0.5 });
     ctx.restore();
 
-    // 3. MIDDLE-LEFT: Grass-blade sword play, straw-hat water carrier & teacher!
+    // 3. MIDDLE-LEFT: Grass-blade sword play, straw-hat water carrier, JUMP-ROPE teacher & yellow bean!
     ctx.save();
-    // Brown bean with headband & grass sword
-    D.drawPea(ctx, 84, 392, 16, { color: "#a8784c", armL: -0.6, armR: -0.4 });
-    ctx.strokeStyle = "#5c9e38"; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(106, 392); ctx.quadraticCurveTo(132, 380, 146, 358); ctx.stroke();
-    // Green bean with leaf sprout holding two grass swords!
-    D.drawPea(ctx, 256, 398 - Math.abs(Math.sin(t * 5)) * 5, 18, { color: "#a4d454", armL: -0.4, armR: -0.4 });
+    // Far-left brown bean with headband + fluttering tails & curved grass sword
+    D.drawPea(ctx, 84, 392, 16, { color: "#a87444", armL: -0.6, armR: -0.4 });
+    ctx.strokeStyle = "#483a32"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(70, 384); ctx.quadraticCurveTo(84, 378, 98, 384); ctx.stroke();
+    ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.moveTo(70, 384); ctx.quadraticCurveTo(54, 382, 46, 376); ctx.moveTo(70, 386); ctx.quadraticCurveTo(54, 392, 44, 394); ctx.stroke();
+    ctx.strokeStyle = "#5c9e38"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(106, 392); ctx.quadraticCurveTo(132, 378, 146, 354); ctx.stroke();
+
+    // Center-left light-green bean with little LEAF SPROUT on head, dual-wielding TWO curved grass swords!
+    const swY = 398 - Math.abs(Math.sin(t * 5)) * 5;
+    D.drawPea(ctx, 256, swY, 18, { color: "#a8d658", armL: -0.35, armR: -0.35 });
+    // Little leaf sprout on top of head
+    ctx.fillStyle = "#88c848"; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(256, swY - 18); ctx.quadraticCurveTo(258, swY - 32, 274, swY - 30); ctx.quadraticCurveTo(268, swY - 20, 256, swY - 18); ctx.fill(); ctx.stroke();
+    // Dual curved grass-blade swords
     ctx.strokeStyle = "#5c9e38"; ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.moveTo(222, 404); ctx.quadraticCurveTo(186, 402, 164, 380);
-    ctx.moveTo(290, 402); ctx.quadraticCurveTo(318, 390, 326, 366);
+    ctx.moveTo(222, swY + 4); ctx.quadraticCurveTo(186, swY + 2, 162, swY - 22);
+    ctx.moveTo(290, swY + 2); ctx.quadraticCurveTo(318, swY - 10, 326, swY - 34);
     ctx.stroke();
-    // Another green bean below
-    D.drawPea(ctx, 134, 466, 17, { color: "#89cc44", armR: -0.8 });
-    // Beige bean in wide straw hat splashing water from a tiny bucket!
-    const shX = 432, shY = 452;
-    D.drawPea(ctx, shX, shY, 17, { color: "#d8bc84", armL: -0.4, armR: 0.3 });
+
+    // Green bean below holding grass blade up
+    D.drawPea(ctx, 134, 466, 17, { color: "#89cc44", armR: -0.9 });
+    ctx.strokeStyle = "#5c9e38"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(154, 456); ctx.quadraticCurveTo(164, 436, 144, 424); ctx.stroke();
+
+    // Beige bean in wide tilted straw sunhat with white bucket & water squirt tube!
+    const shX = 432, shY = 456;
+    D.drawPea(ctx, shX, shY, 17, { color: "#d8bc84", dir: -1, armL: -0.3, armR: 0.35 });
+    // Wide straw sunhat tilted back
     ctx.fillStyle = "#e6be7a"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.ellipse(shX + 6, shY - 16, 28, 8, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(shX + 2, shY - 22, 11, Math.PI, 0); ctx.fill(); ctx.stroke();
-    // Tiny bucket
-    ctx.fillStyle = "#f2ede4";
-    D.roundRect(ctx, shX - 44, shY + 4, 16, 18, 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#6cb4ee";
-    for (let d = 0; d < 3; d++) {
-      ctx.beginPath(); ctx.arc(shX - 50 - d * 12, shY - 12 - d * 8 + Math.sin(t * 6 + d) * 3, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(shX + 10, shY - 14, 30, 9, 0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(shX + 6, shY - 20, 12, Math.PI, 0); ctx.fill(); ctx.stroke();
+    // White bucket with handle
+    ctx.fillStyle = "#f4efe6"; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+    D.roundRect(ctx, shX - 46, shY + 6, 16, 18, 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(shX - 38, shY + 6, 7, Math.PI, 0); ctx.stroke();
+    // Water squirt droplets arcing up-left
+    ctx.fillStyle = "#7ec4f4"; ctx.strokeStyle = "#4884b8"; ctx.lineWidth = 1.2;
+    for (let d = 0; d < 4; d++) {
+      const dx = shX - 44 - d * 12;
+      const dy = shY - 10 - d * 7 + Math.sin(t * 6 + d) * 3;
+      ctx.beginPath(); ctx.ellipse(dx, dy, 4.2, 2.6, -0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
-    // Teacher & yellow bean with lollipop/rattle on lower left
-    D.drawTeacher(ctx, 146, 548, 0.92, { color: "#a8c658", armL: -0.5 });
-    D.drawPea(ctx, 316, 526 - Math.abs(Math.sin(t * 4.2)) * 5, 17, { color: "#f4dc52", armR: -0.3 });
+
+    // Lower-left Bean Teacher holding a LONG JUMP ROPE + yellow bean running with rattle!
+    // Long jump rope stretching from far-left edge through teacher's hand toward yellow bean
+    ctx.strokeStyle = "#5c6878"; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(0, 496);
+    ctx.quadraticCurveTo(78, 514 + Math.sin(t * 3.5) * 4, 158, 514);
+    ctx.quadraticCurveTo(234, 512 + Math.sin(t * 3.5) * 5, 304, 502);
+    ctx.stroke();
+    D.drawTeacher(ctx, 146, 548, 0.92, { color: "#a8c658", armL: -0.5, armR: -0.25 });
+    // Yellow bean hopping happily holding little white round rattle/paddle
+    const ybY = 526 - Math.abs(Math.sin(t * 4.4)) * 6;
+    D.drawPea(ctx, 316, ybY, 17, { color: "#f4dc52", dir: -1, armL: -0.8, armR: -0.2 });
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(340, ybY + 2); ctx.lineTo(354, ybY - 8); ctx.stroke();
+    ctx.beginPath(); ctx.arc(360, ybY - 12, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.restore();
 
-    // 4. MIDDLE-RIGHT: Bright yellow round sandpit / play mat with 5 diverse beans playing house!
+    // 4. MIDDLE-RIGHT: Bright yellow round play mat with tea-party toys, 6 diverse beans & brown bean waving green hat!
     ctx.save();
-    ctx.fillStyle = "#f4e658"; ctx.strokeStyle = "#8a8a38"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(860, 506, 178, 66, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Tiny cups, bowls, leaf plates on the mat
+    ctx.fillStyle = "#f2e44c"; ctx.strokeStyle = "#8a8a38"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(866, 512, 184, 72, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Play-house tea-party cups, bowls, leaf plate, berries & tiny music notes
     ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
-    for (const [dx, dy] of [[820, 498], [852, 504], [886, 506], [912, 496]]) {
-      ctx.beginPath(); ctx.ellipse(dx, dy, 9, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    for (const [dx, dy] of [[820, 498], [852, 508], [888, 512], [916, 498]]) {
+      ctx.beginPath(); ctx.ellipse(dx, dy, 9, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
     ctx.fillStyle = "#86c84a";
-    ctx.beginPath(); ctx.ellipse(868, 492, 12, 6, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // 5 colorful beans playing on the yellow mat
-    D.drawPea(ctx, 756, 464, 17, { color: "#e6eef6", armL: -0.4, armR: 0.3 });
-    D.drawPea(ctx, 744, 514, 17, { color: "#dfc08c", armL: 0.4, armR: -0.3 });
-    D.drawPea(ctx, 876, 434 - Math.abs(Math.sin(t * 5)) * 6, 18, { color: "#32363a", armL: -1.0, armR: -0.8 });
-    D.drawPea(ctx, 832, 534, 17, { color: "#dce4f0", noLegs: true });
-    drawSpeckledBean(ctx, 938, 534, 18, { armL: -0.3, armR: 0.3 });
-    D.drawPea(ctx, 956, 486, 16, { color: "#98d44e", noLegs: true });
-    // Brown bean waving green hat walking toward the mat
-    D.drawPea(ctx, 616, 496, 18, { color: "#9c6e44", armL: -0.9, armR: -0.7 });
+    ctx.beginPath(); ctx.ellipse(868, 492, 13, 6.5, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#c484c8";
+    ctx.beginPath(); ctx.arc(840, 512, 3.2, 0, Math.PI * 2); ctx.arc(898, 504, 3.2, 0, Math.PI * 2); ctx.fill();
+    // Tiny musical note floating near singing black bean
+    ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(840, 482, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(843, 482); ctx.lineTo(843, 468); ctx.lineTo(852, 471); ctx.stroke();
+
+    // 6 diverse beans playing on the yellow mat
+    D.drawPea(ctx, 756, 466, 17, { color: "#e6eef6", armL: -0.4, armR: 0.3 });
+    D.drawPea(ctx, 746, 516, 17, { color: "#dfc08c", armL: 0.4, armR: -0.3 });
+    // Singing black bean at top-back with arms raised high
+    D.drawPea(ctx, 880, 434 - Math.abs(Math.sin(t * 5)) * 6, 18, { color: "#32363a", armL: -1.1, armR: -0.9 });
+    // Pale blue-white sitting bean in front
+    D.drawPea(ctx, 834, 536, 17, { color: "#dce4f0", noLegs: true, armL: -0.3, armR: 0.2 });
+    // Speckled pinto bean on right front
+    drawSpeckledBean(ctx, 942, 536, 18, { armL: -0.3, armR: 0.3 });
+    // Green bean sitting on right edge
+    D.drawPea(ctx, 966, 488, 16, { color: "#98d44e", noLegs: true });
+
+    // Brown bean just left of the mat waving a green leafy cap high!
+    D.drawPea(ctx, 612, 496, 18, { color: "#9c6e44", armL: -0.95, armR: -0.75 });
     ctx.fillStyle = "#7ec43c"; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(592, 474, 15, Math.PI * 0.9, Math.PI * 2.1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(584, 468, 16, Math.PI * 0.85, Math.PI * 2.15); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore();
 
-    // 5. BOTTOM: Curved pale-blue wading pool (圆弧形浅蓝戏水池) with splashing, fishing, daisy waterfall & sailboat!
+    // 5. BOTTOM: Curved pale-blue tiled wading pool with splashing, dual fishing, tiered daisy waterfall, sailboat, squirt gun & teacher comforting CRYING bean!
     ctx.save();
-    // Pool rim & water
+    // Pool rim with subtle radial tile seams
     ctx.fillStyle = "#dce8f8"; ctx.strokeStyle = "#5278a8"; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.ellipse(420, 742, 460, 154, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#8cbce8";
-    ctx.beginPath(); ctx.ellipse(420, 748, 436, 134, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Gentle ripples
-    ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 2;
-    for (let i = 0; i < 3; i++) {
-      const rp = (t * 0.55 + i * 0.33) % 1;
+    ctx.beginPath(); ctx.ellipse(420, 744, 462, 156, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(82, 120, 168, 0.38)"; ctx.lineWidth = 1.3;
+    for (let a = Math.PI + 0.12; a < Math.PI * 2 - 0.12; a += 0.18) {
+      ctx.beginPath();
+      ctx.moveTo(420 + Math.cos(a) * 438, 748 + Math.sin(a) * 134);
+      ctx.lineTo(420 + Math.cos(a) * 462, 744 + Math.sin(a) * 156);
+      ctx.stroke();
+    }
+    // Sky-blue pool water
+    ctx.fillStyle = "#85b7e6"; ctx.strokeStyle = "#5278a8"; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(420, 748, 438, 134, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Gentle animated water ripples
+    ctx.strokeStyle = "rgba(255,255,255,0.78)"; ctx.lineWidth = 1.9;
+    for (let i = 0; i < 4; i++) {
+      const rp = (t * 0.52 + i * 0.25) % 1;
       ctx.globalAlpha = 1 - rp;
-      ctx.beginPath(); ctx.ellipse(350 + i * 95, 678 + (i % 2) * 14, 18 + rp * 48, 6 + rp * 16, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(310 + i * 90, 678 + (i % 2) * 16, 16 + rp * 44, 5 + rp * 14, 0, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.globalAlpha = 1;
 
-    // Far-left green bean splashing in water with white splash arcs!
-    D.drawPea(ctx, 96, 666 - Math.abs(Math.sin(t * 6)) * 7, 18, { color: "#89cc44", noLegs: true, armL: -1.1, armR: -1.1 });
-    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.4;
-    for (let i = -2; i <= 2; i++) {
-      ctx.beginPath(); ctx.arc(138 + i * 16, 688, 12 + Math.abs(Math.sin(t * 6 + i)) * 6, Math.PI, Math.PI * 1.9); ctx.stroke();
-    }
+    // Far-left lily pad + green bean splashing wildly with big white frothy splash!
+    ctx.fillStyle = "#88c848"; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(10, 674, 30, 14, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    D.drawPea(ctx, 96, 668 - Math.abs(Math.sin(t * 6)) * 7, 18, { color: "#89cc44", noLegs: true, armL: -1.15, armR: -1.15 });
+    // Expressive frothy white splash plumes
+    ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.strokeStyle = "#6a98c8"; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(74, 704);
+    ctx.quadraticCurveTo(96, 682, 118, 694);
+    ctx.quadraticCurveTo(138, 656, 168, 672);
+    ctx.quadraticCurveTo(188, 650, 198, 688);
+    ctx.quadraticCurveTo(176, 698, 152, 704);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    // Center: Red bean & green bean fishing with rods on pool rim!
-    D.drawPea(ctx, 344, 596, 17, { color: "#a2464c", armL: -0.3 });
-    D.drawPea(ctx, 404, 598, 17, { color: "#68b848", armL: -0.2 });
-    // Fishing rods & lines
+    // Dual fishing beans on pool rim: red-brown bean catches pink toy fish; green bean dips line into white toy boat/bowl!
+    D.drawPea(ctx, 342, 594, 17, { color: "#9e4648", dir: -1, armL: -0.35 });
+    D.drawPea(ctx, 402, 596, 17, { color: "#68b848", dir: -1, armL: -0.25 });
     ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(324, 594); ctx.lineTo(254, 568); ctx.quadraticCurveTo(268, 632, 296, 666); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(388, 598); ctx.lineTo(366, 634); ctx.lineTo(378, 664); ctx.stroke();
-    // Cute little red toy fish on line
-    ctx.fillStyle = "#f29486"; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(308, 672, 13, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(321, 672); ctx.lineTo(332, 664); ctx.lineTo(332, 680); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Rod 1 & wavy line to pink toy fish
+    ctx.beginPath(); ctx.moveTo(324, 592); ctx.lineTo(254, 566); ctx.stroke();
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(254, 566); ctx.bezierCurveTo(258, 608, 278, 636, 294, 668); ctx.stroke();
+    ctx.fillStyle = "#f29688"; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(306, 674, 14, 8.5, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(319, 674); ctx.lineTo(331, 666); ctx.lineTo(331, 682); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(298, 672, 1.6, 0, Math.PI * 2); ctx.fill();
+    // Rod 2 & line to floating white bowl with red bobber
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(384, 596); ctx.bezierCurveTo(366, 622, 392, 646, 380, 674); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(380, 676, 14, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e05a4f";
+    ctx.beginPath(); ctx.arc(380, 673, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    // White bean pouring water from green watering can down a little daisy-flower waterfall!
-    ctx.fillStyle = "#c8dcf2"; ctx.strokeStyle = "#5278a8"; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.ellipse(548, 616, 46, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    D.drawPea(ctx, 574, 578, 16, { color: "#e6eef6", armL: -0.4 });
+    // Tiered Daisy Waterfall + white bean pouring water from green leaf pitcher!
+    // 3-tier stone/shell waterfall steps
+    ctx.fillStyle = "#d2e4f8"; ctx.strokeStyle = "#5278a8"; ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.ellipse(560, 608, 36, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(534, 626, 40, 11, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(504, 648, 34, 11, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Flowing water ribbons cascading down the tiers
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(526, 594); ctx.quadraticCurveTo(514, 616, 492, 658);
+    ctx.moveTo(532, 598); ctx.quadraticCurveTo(520, 622, 500, 666);
+    ctx.stroke();
+    // White bean standing on top tier tipping green watering pitcher
+    D.drawPea(ctx, 574, 578, 16, { color: "#edf2f8", dir: -1, armL: -0.3 });
     ctx.fillStyle = "#7ec43c"; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
-    D.roundRect(ctx, 526, 580, 18, 12, 3); ctx.fill(); ctx.stroke();
-    // Little white daisy on the waterfall
-    ctx.fillStyle = "#ffffff";
-    for (let a = 0; a < 6; a++) {
-      const ang = (a / 6) * Math.PI * 2;
-      ctx.beginPath(); ctx.arc(514 + Math.cos(ang) * 8, 632 + Math.sin(ang) * 8, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(538, 590, 14, 8, -0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Pretty white daisy with yellow center & green stem tucked on the waterfall!
+    ctx.strokeStyle = "#5c9e38"; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(506, 636); ctx.lineTo(488, 662); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.2;
+    for (let a = 0; a < 7; a++) {
+      const ang = (a / 7) * Math.PI * 2;
+      ctx.beginPath(); ctx.ellipse(508 + Math.cos(ang) * 10, 632 + Math.sin(ang) * 10, 6, 3.6, ang, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
-    ctx.fillStyle = "#f6d854"; ctx.beginPath(); ctx.arc(514, 632, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f6d854"; ctx.beginPath(); ctx.arc(508, 632, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    // Tiny colorful sailboat bobbing on the pool!
-    const boatX = 568 + Math.sin(t * 1.4) * 14, boatY = 694 + Math.sin(t * 3.5) * 3;
+    // Cute sailboat bobbing in the pool (green hull, white & orange-red sails)
+    const boatX = 568 + Math.sin(t * 1.4) * 14, boatY = 696 + Math.sin(t * 3.5) * 3;
     ctx.fillStyle = "#88cc44"; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(boatX - 22, boatY); ctx.lineTo(boatX + 22, boatY); ctx.lineTo(boatX + 14, boatY + 11); ctx.lineTo(boatX - 14, boatY + 11); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#f4c852";
-    ctx.beginPath(); ctx.moveTo(boatX, boatY); ctx.lineTo(boatX, boatY - 32); ctx.lineTo(boatX - 18, boatY - 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(boatX - 24, boatY); ctx.lineTo(boatX + 24, boatY); ctx.lineTo(boatX + 15, boatY + 11); ctx.lineTo(boatX - 15, boatY + 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.moveTo(boatX, boatY); ctx.lineTo(boatX, boatY - 34); ctx.lineTo(boatX - 19, boatY - 3); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#e0644c";
-    ctx.beginPath(); ctx.moveTo(boatX + 2, boatY); ctx.lineTo(boatX + 2, boatY - 28); ctx.lineTo(boatX + 18, boatY - 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(boatX + 2, boatY); ctx.lineTo(boatX + 2, boatY - 30); ctx.lineTo(boatX + 18, boatY - 3); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    // Far bottom-right: Kind bean mom/teacher comforting a little green bean + water-hose bean!
-    D.drawPea(ctx, 704, 608, 16, { color: "#b6d864", armR: 0.2 });
-    ctx.strokeStyle = "#5aaef0"; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(724, 610); ctx.lineTo(778, 628); ctx.stroke();
-    D.drawTeacher(ctx, 932, 628, 0.92, { color: "#88c440", dir: -1, armL: 0.5 });
-    D.drawPea(ctx, 868, 650, 14, { color: "#a4d454", armR: -0.4 });
+    // Water-squirting yellow-green bean running right with bamboo squirt tube & animated droplets!
+    D.drawPea(ctx, 704, 608, 16, { color: "#bedc64", dir: 1, armR: 0.15 });
+    ctx.fillStyle = "#d8c484"; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(722, 608); ctx.lineTo(746, 616); ctx.lineTo(744, 621); ctx.lineTo(720, 613); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#7ec4f4"; ctx.strokeStyle = "#4884b8"; ctx.lineWidth = 1.2;
+    for (let d = 0; d < 4; d++) {
+      const prog = ((t * 2.2 + d * 0.25) % 1);
+      const dx = 750 + prog * 46;
+      const dy = 618 + prog * 18 + Math.sin(d * 2.1) * 4;
+      ctx.beginPath(); ctx.ellipse(dx, dy, 4.5, 2.3, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // BOTTOM-RIGHT CORNER: Kind Bean Teacher bending gently to comfort a tiny CRYING green bean (with tears!)
+    D.drawTeacher(ctx, 932, 628, 0.92, { color: "#88c440", dir: -1, armL: 0.55, armR: 0.35 });
+    // Tiny crying green bean (drawn custom so it has sad crying expression & teardrops!)
+    ctx.save();
+    ctx.translate(866, 650);
+    // Legs
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-4, 12); ctx.lineTo(-5, 21); ctx.lineTo(-2, 21);
+    ctx.moveTo(4, 12); ctx.lineTo(5, 21); ctx.lineTo(8, 21);
+    // Arms reaching out to teacher
+    ctx.moveTo(-12, 1); ctx.lineTo(-20, -4);
+    ctx.moveTo(12, 1); ctx.lineTo(24, -4);
+    ctx.stroke();
+    // Body
+    ctx.fillStyle = "#a8d854";
+    ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Crying face: squeezed eyes + sad open mouth + blue teardrops!
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-6, -3); ctx.lineTo(-2, -1); ctx.lineTo(-6, 1);
+    ctx.moveTo(6, -3); ctx.lineTo(2, -1); ctx.lineTo(6, 1);
+    ctx.stroke();
+    ctx.fillStyle = "#e06c64";
+    ctx.beginPath(); ctx.arc(0, 6, 3.2, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Sparkling teardrops
+    ctx.fillStyle = "#68b8f8";
+    ctx.beginPath(); ctx.ellipse(-7, 4 + Math.sin(t * 6) * 1.5, 2.2, 3.5, 0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(7, 4 + Math.cos(t * 6) * 1.5, 2.2, 3.5, -0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
     ctx.restore();
 
     D.drawCaption(ctx, text, W);
