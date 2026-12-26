@@ -493,6 +493,9 @@
     }
   }
 
+  let isDraggingProgress = false;
+  let activeDragPointerId = null;
+
   function tick(ts) {
     if (!lastFrameTs) lastFrameTs = ts;
     const dt = Math.min(0.08, Math.max(0, (ts - lastFrameTs) / 1000));
@@ -500,7 +503,7 @@
 
     if (mode === "cover") {
       coverIdleTime += dt;
-    } else if (mode === "playing") {
+    } else if (mode === "playing" && !isDraggingProgress) {
       movieTime += dt;
       if (movieTime >= totalDuration) {
         movieTime = totalDuration;
@@ -549,10 +552,72 @@
     updateUI();
   });
 
-  progressTrack.addEventListener("click", (e) => {
+  function clientXToTime(clientX) {
     const rect = progressTrack.getBoundingClientRect();
-    const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    seekToTime(frac * totalDuration);
+    if (!rect.width) return movieTime;
+    const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    return Math.max(0, Math.min(totalDuration - 0.01, frac * totalDuration));
+  }
+
+  function scrubToClientX(clientX) {
+    movieTime = clientXToTime(clientX);
+    if (mode === "cover" || mode === "ended") {
+      mode = "paused";
+    }
+    const s = getSceneAt(movieTime);
+    lastAudioSceneIdx = s.index;
+    updateUI();
+    renderFrame();
+  }
+
+  function finishProgressDrag(clientX) {
+    if (!isDraggingProgress) return;
+    isDraggingProgress = false;
+    activeDragPointerId = null;
+    progressTrack.classList.remove("dragging");
+    const target = typeof clientX === "number" ? clientXToTime(clientX) : movieTime;
+    lastFrameTs = performance.now();
+    seekToTime(target);
+    renderFrame();
+    resetDimTimer();
+  }
+
+  progressTrack.addEventListener("pointerdown", (e) => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+    e.preventDefault();
+    ensureAudioCtx();
+    isDraggingProgress = true;
+    activeDragPointerId = e.pointerId;
+    progressTrack.classList.add("dragging");
+    if (progressTrack.setPointerCapture) {
+      try { progressTrack.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    stopNarration();
+    scrubToClientX(e.clientX);
+    resetDimTimer();
+  });
+
+  progressTrack.addEventListener("pointermove", (e) => {
+    if (!isDraggingProgress) return;
+    if (activeDragPointerId !== null && e.pointerId !== activeDragPointerId) return;
+    e.preventDefault();
+    scrubToClientX(e.clientX);
+    resetDimTimer();
+  });
+
+  progressTrack.addEventListener("pointerup", (e) => {
+    if (activeDragPointerId !== null && e.pointerId !== activeDragPointerId) return;
+    finishProgressDrag(e.clientX);
+  });
+
+  progressTrack.addEventListener("pointercancel", (e) => {
+    if (activeDragPointerId !== null && e.pointerId !== activeDragPointerId) return;
+    finishProgressDrag();
+  });
+
+  // Fallback for environments where pointer events are not dispatched on drag
+  progressTrack.addEventListener("lostpointercapture", () => {
+    if (isDraggingProgress) finishProgressDrag();
   });
 
   document.addEventListener("mousemove", resetDimTimer, { passive: true });
