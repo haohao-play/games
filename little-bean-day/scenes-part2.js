@@ -481,6 +481,10 @@
     // Tiny bucket
     ctx.fillStyle = "#f2ede4";
     D.roundRect(ctx, shX - 44, shY + 4, 16, 18, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#6cb4ee";
+    for (let d = 0; d < 3; d++) {
+      ctx.beginPath(); ctx.arc(shX - 50 - d * 12, shY - 12 - d * 8 + Math.sin(t * 6 + d) * 3, 3.2, 0, Math.PI * 2); ctx.fill();
+    }
     // Teacher & yellow bean with lollipop/rattle on lower left
     D.drawTeacher(ctx, 146, 548, 0.92, { color: "#a8c658", armL: -0.5 });
     D.drawPea(ctx, 316, 526 - Math.abs(Math.sin(t * 4.2)) * 5, 17, { color: "#f4dc52", armR: -0.3 });
@@ -507,7 +511,7 @@
     // Brown bean waving green hat walking toward the mat
     D.drawPea(ctx, 616, 496, 18, { color: "#9c6e44", armL: -0.9, armR: -0.7 });
     ctx.fillStyle = "#7ec43c"; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(578, 466, 16, Math.PI * 0.9, Math.PI * 2.1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(592, 474, 15, Math.PI * 0.9, Math.PI * 2.1); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore();
 
     // 5. BOTTOM: Curved pale-blue wading pool (圆弧形浅蓝戏水池) with splashing, fishing, daisy waterfall & sailboat!
@@ -610,13 +614,30 @@
     ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.moveTo(230, 134); ctx.lineTo(278, 134); ctx.moveTo(254, 134); ctx.lineTo(254, 156); ctx.stroke();
 
-    // Radish shopkeeper on far left + Cucumber lady & Purple eggplant shopper
-    ctx.fillStyle = "#f8f9f4"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.ellipse(106, 268, 18, 28, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Golden perfume/trinket bottles on counter
+    ctx.fillStyle = "#f4dc64"; ctx.strokeStyle = "#7a7c38"; ctx.lineWidth = 1.4;
+    for (const [bx, by] of [[318, 272], [344, 266], [392, 268], [422, 274]]) {
+      ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillRect(bx - 3, by - 14, 6, 8); ctx.strokeRect(bx - 3, by - 14, 6, 8);
+    }
+    // Radish shopkeeper on far left with leafy top & smile
+    ctx.fillStyle = "#88cc44"; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(102, 232, 16, 9, -0.4, 0, Math.PI * 2); ctx.ellipse(116, 232, 14, 8, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f8f9f4"; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.ellipse(108, 266, 17, 26, 0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(104, 260, 1.8, 0, Math.PI * 2); ctx.arc(114, 260, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(109, 265, 4, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+    // Cucumber lady with umbrella, face & legs
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(224, 360); ctx.lineTo(220, 386); ctx.moveTo(238, 360); ctx.lineTo(242, 386); ctx.stroke();
     ctx.fillStyle = "#6cb848";
-    ctx.beginPath(); ctx.ellipse(230, 322, 16, 42, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(230, 320, 15, 42, 0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(227, 304, 1.8, 0, Math.PI * 2); ctx.arc(236, 304, 1.8, 0, Math.PI * 2); ctx.fill();
+    // Purple eggplant shopper with face & legs
+    ctx.beginPath(); ctx.moveTo(494, 342); ctx.lineTo(490, 364); ctx.moveTo(508, 342); ctx.lineTo(514, 364); ctx.stroke();
     ctx.fillStyle = "#8a689c";
-    ctx.beginPath(); ctx.ellipse(502, 312, 20, 32, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(502, 312, 19, 31, 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(496, 306, 1.8, 0, Math.PI * 2); ctx.arc(506, 306, 1.8, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
     // 2. TOP-RIGHT: Pink-and-cream Pastry & Bakery Shop with Smiling Bun Chef holding polka-dot bags!
@@ -761,22 +782,37 @@
     ctx.fillStyle = "#7c8e9e";
     D.roundRect(ctx, fmX - 48, fmY - 16, 10, 26, 2); ctx.fill(); ctx.stroke();
 
-    // Rows of blue-striped fish, little crabs, clams, and green onions on display
+    // Rows of blue-striped fish with tails/fins, little crabs with legs, and green onions on display
     for (let i = 0; i < 3; i++) {
-      const fx = 66 + i * 24, fy = 222 - i * 32;
+      const fx = 72 + i * 26, fy = 224 - i * 34;
       ctx.fillStyle = "#b8d2ea"; ctx.strokeStyle = "#48688c"; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.ellipse(fx, fy, 26, 12, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(fx, fy, 26, 11, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Fish tail
+      ctx.beginPath(); ctx.moveTo(fx - 24, fy + 4); ctx.lineTo(fx - 36, fy - 4); ctx.lineTo(fx - 35, fy + 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Stripes & eye
+      ctx.beginPath(); ctx.moveTo(fx - 6, fy - 9); ctx.lineTo(fx - 2, fy + 9); ctx.moveTo(fx + 6, fy - 10); ctx.lineTo(fx + 10, fy + 8); ctx.stroke();
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(fx + 16, fy - 3, 1.8, 0, Math.PI * 2); ctx.fill();
     }
-    for (const [cx, cy] of [[156, 224], [186, 188], [228, 146]]) {
+    for (const [cx, cy] of [[164, 224], [194, 188], [228, 150]]) {
       ctx.fillStyle = "#d88a68"; ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx, cy, 11, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 10, cy); ctx.lineTo(cx - 17, cy - 6); ctx.moveTo(cx + 10, cy); ctx.lineTo(cx + 17, cy - 6);
+      ctx.moveTo(cx - 9, cy + 5); ctx.lineTo(cx - 15, cy + 11); ctx.moveTo(cx + 9, cy + 5); ctx.lineTo(cx + 15, cy + 11); ctx.stroke();
     }
-    // Tall green apple/pear lady in white dress shopping at fish counter
+    // Tall green apple/pear lady in white dress with collar leaf, handbag & smile shopping at fish counter
     ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.moveTo(298, 228); ctx.quadraticCurveTo(284, 286, 262, 318); ctx.lineTo(342, 318); ctx.quadraticCurveTo(324, 284, 314, 228); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Leafy cape collar
+    ctx.fillStyle = "#88cc44";
+    ctx.beginPath(); ctx.moveTo(284, 232); ctx.lineTo(306, 218); ctx.lineTo(332, 234); ctx.lineTo(308, 244); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Handbag
+    ctx.fillStyle = "#dce6f4"; D.roundRect(ctx, 326, 268, 16, 20, 4); ctx.fill(); ctx.stroke();
+    // Head + stem
     ctx.fillStyle = "#a4cc58";
-    ctx.beginPath(); ctx.arc(306, 200, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(314, 196, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(306, 198, 23, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(306, 175); ctx.lineTo(308, 162); ctx.stroke();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(314, 194, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(313, 201, 4, 0.1 * Math.PI, 0.85 * Math.PI); ctx.stroke();
     ctx.restore();
 
     // 2. TOP-RIGHT: Warm golden Basket & Pottery Stall with Corn-Cob Shopkeeper & Banana Ladies!
@@ -799,12 +835,20 @@
     ctx.beginPath(); ctx.ellipse(coX, coY - 4, 16, 36, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(coX - 5, coY - 8, 1.8, 0, Math.PI * 2); ctx.arc(coX + 5, coY - 8, 1.8, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(coX, coY - 2, 4, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-    // Two Banana Ladies shopping!
-    for (const [baX, baY] of [[578, 314], [678, 322]]) {
-      ctx.fillStyle = "#f8e468"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.ellipse(baX, baY - 26, 20, 14, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#f4d8d8";
-      D.roundRect(ctx, baX - 10, baY - 12, 20, 44, 6); ctx.fill(); ctx.stroke();
+    // Corn cob legs & smiling arms
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(coX - 8, coY + 34); ctx.lineTo(coX - 14, coY + 62); ctx.moveTo(coX + 8, coY + 34); ctx.lineTo(coX + 14, coY + 62); ctx.stroke();
+    // Two Banana Ladies shopping with faces, legs & bags!
+    for (const [baX, baY, dress] of [[578, 314, "#f4d8e4"], [678, 322, "#f6f0d8"]]) {
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(baX - 5, baY + 32); ctx.lineTo(baX - 10, baY + 56); ctx.moveTo(baX + 6, baY + 32); ctx.lineTo(baX + 12, baY + 56); ctx.stroke();
+      ctx.fillStyle = dress;
+      D.roundRect(ctx, baX - 11, baY - 12, 22, 44, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#f8e468";
+      ctx.beginPath(); ctx.ellipse(baX, baY - 26, 21, 13, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(baX + 6, baY - 26, 1.8, 0, Math.PI * 2); ctx.fill();
+      // Little shopping bag
+      ctx.fillStyle = "#f6e898"; D.roundRect(ctx, baX - 24, baY + 12, 16, 18, 3); ctx.fill(); ctx.stroke();
     }
     ctx.restore();
 
@@ -829,16 +873,30 @@
       ctx.beginPath(); ctx.arc(ceX + 96 + i * 11, ceY + 34 - Math.sin(t * 6 + i) * 2, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
 
-    // Onion-head shopper with small veggie basket
-    ctx.fillStyle = "#f6f0dc"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.ellipse(732, 412, 18, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(726, 410, 1.8, 0, Math.PI * 2); ctx.arc(736, 410, 1.8, 0, Math.PI * 2); ctx.fill();
+    // Celery lady legs & arms
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(ceX - 8, ceY + 62); ctx.lineTo(ceX - 12, ceY + 80); ctx.moveTo(ceX + 8, ceY + 62); ctx.lineTo(ceX + 12, ceY + 80); ctx.stroke();
 
-    // White Radish Lady holding a GREEN-AND-WHITE STRIPED PARASOL!
+    // Onion-head shopper with stem, legs & small veggie basket
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(726, 434); ctx.lineTo(722, 462); ctx.moveTo(738, 434); ctx.lineTo(742, 462); ctx.stroke();
+    ctx.fillStyle = "#f6f0dc";
+    ctx.beginPath(); ctx.ellipse(732, 412, 18, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(732, 390); ctx.lineTo(728, 376); ctx.moveTo(732, 390); ctx.lineTo(740, 378); ctx.stroke();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(726, 410, 1.8, 0, Math.PI * 2); ctx.arc(736, 410, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#d8c494"; D.roundRect(ctx, 698, 432, 18, 16, 3); ctx.fill(); ctx.stroke();
+
+    // White Radish Lady holding a GREEN-AND-WHITE STRIPED PARASOL + handbag & legs!
     const raX = 858, raY = 474;
-    ctx.fillStyle = "#f8f9fc"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(raX - 8, raY + 34); ctx.lineTo(raX - 14, raY + 56); ctx.moveTo(raX + 8, raY + 34); ctx.lineTo(raX + 16, raY + 56); ctx.stroke();
+    ctx.fillStyle = "#f8f9fc";
     ctx.beginPath(); ctx.ellipse(raX, raY, 22, 36, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#88cc44";
+    ctx.beginPath(); ctx.ellipse(raX + 6, raY - 38, 12, 6, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(raX - 6, raY - 8, 2, 0, Math.PI * 2); ctx.arc(raX + 4, raY - 8, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(raX - 1, raY - 2, 4, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+    ctx.fillStyle = "#88cc44"; ctx.beginPath(); ctx.arc(raX - 14, raY + 24, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     // Parasol handle & green-white striped canopy
     ctx.strokeStyle = INK; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(raX - 38, raY - 6); ctx.lineTo(raX - 32, raY - 76); ctx.stroke();
