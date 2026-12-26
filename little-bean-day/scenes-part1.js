@@ -676,21 +676,22 @@
     drawPeaCar(ctx, car1X, 305 - car1X * 0.12 + idle1, 0.98, 1);
     drawPeaCar(ctx, car2X, 575 - car2X * 0.12 + idle2, 1.02, -1);
 
-    // Bean Mom leading 5 little peas in a neat line RIGHT ON the zebra crossing!
+    // Bean Dad (carrying briefcase, continuing directly from p06!) leading 5 little peas RIGHT ON the zebra crossing!
     // Drawn back-to-front (highest y last) for natural 2.5D depth
-    const momS = 0.56 + p * 0.36; // moves along crosswalk centerline from s=0.56 to s=0.92
+    const dadS = 0.56 + p * 0.36; // moves along crosswalk centerline from s=0.56 to s=0.92
     const stepSpacing = 0.108;
 
-    const momPt = cwPoint(momS);
-    D.drawMom(ctx, momPt.x, momPt.y - 50, 0.88, {
+    const dadPt = cwPoint(dadS);
+    D.drawDad(ctx, dadPt.x, dadPt.y - 50, 0.88, {
       dir: 1,
       walk: t * 5.2,
-      armL: 0.3 + Math.sin(t * 5.2) * 0.2,
-      armR: -0.6 - Math.sin(t * 5.2) * 0.15
+      briefcase: true,
+      armL: -0.55 + Math.sin(t * 4.5) * 0.15,
+      armR: 0.75 + Math.sin(t * 5.2) * 0.1
     });
 
     for (let i = 0; i < 5; i++) {
-      const peaS = momS - (i + 1) * stepSpacing;
+      const peaS = dadS - (i + 1) * stepSpacing;
       const pt = cwPoint(peaS);
       const bounce = Math.abs(Math.sin(t * 6 + i * 0.7)) * 5.5;
       D.drawPea(ctx, pt.x, pt.y - 24 - bounce, 16, {
