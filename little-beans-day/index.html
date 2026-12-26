@@ -1777,223 +1777,249 @@
   RENDERERS.p13 = (ctx, t) => {
     fillPaperBg(ctx, '#eef5fc', '#f7fafd');
 
-    // Buzzing bee & floating leafy kite overhead
-    const beeX = 650 + Math.sin(t * 2.5) * 35;
-    const beeY = 128 + Math.cos(t * 4) * 14;
-    drawEllipse(ctx, beeX, beeY, 13, 9, 0, '#f4d35e', INK, 1.8);
-    drawEllipse(ctx, beeX - 4, beeY - 10, 6, 9, -0.4 + Math.sin(t * 25) * 0.25, 'rgba(255,255,255,0.85)', INK, 1.2);
-    drawEllipse(ctx, beeX + 4, beeY - 10, 6, 9, 0.4 - Math.sin(t * 25) * 0.25, 'rgba(255,255,255,0.85)', INK, 1.2);
-
-    // Floating kite
-    const kx = 740 + Math.sin(t * 1.4) * 30;
-    const ky = 275 + Math.cos(t * 1.8) * 14;
-    strokeStyle(ctx, INK_BLUE, 1.4);
-    ctx.beginPath(); ctx.moveTo(kx, ky + 15); ctx.quadraticCurveTo(kx - 45, ky + 65, 585, 385); ctx.stroke();
-    drawEllipse(ctx, kx, ky, 26, 18, -0.3, '#8ac84b', INK, 2);
-
-    // GIANT CURVED PEA-POD SWING on upper left!
-    strokeStyle(ctx, INK_BLUE, 2.4);
+    // 1. Blue curly-top vine swing frame (top-left) + small swing + giant pea-pod boat swing
+    strokeStyle(ctx, '#48689c', 2.8);
     ctx.beginPath();
-    ctx.moveTo(110, 325); ctx.lineTo(185, 135); ctx.lineTo(420, 135); ctx.lineTo(495, 325);
+    ctx.moveTo(75, 315); ctx.lineTo(132, 138); ctx.lineTo(190, 315);
+    ctx.moveTo(312, 315); ctx.lineTo(368, 138); ctx.lineTo(426, 315);
+    ctx.moveTo(132, 138); ctx.lineTo(368, 138);
     ctx.stroke();
-    const swAng = Math.sin(t * 2.4) * 0.26;
+    drawCircle(ctx, 132, 138, 5, '#d9534f', INK, 1.5);
+    drawCircle(ctx, 368, 138, 5, '#d9534f', INK, 1.5);
+
+    const swAng = Math.sin(t * 2.5) * 0.28;
     ctx.save();
-    ctx.translate(302, 135);
+    ctx.translate(275, 138);
     ctx.rotate(swAng);
-    strokeStyle(ctx, INK_BLUE, 1.8);
+    strokeStyle(ctx, '#48689c', 1.8);
+    ctx.beginPath(); ctx.moveTo(-58, 0); ctx.lineTo(-64, 145); ctx.moveTo(58, 0); ctx.lineTo(64, 145); ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(-62, 0); ctx.lineTo(-68, 155);
-    ctx.moveTo(62, 0); ctx.lineTo(68, 155);
-    ctx.stroke();
-    // Giant pea-pod seat
-    ctx.beginPath();
-    ctx.moveTo(-98, 145); ctx.quadraticCurveTo(0, 210, 98, 132);
-    ctx.quadraticCurveTo(0, 175, -98, 145);
+    ctx.moveTo(-88, 140); ctx.quadraticCurveTo(0, 198, 92, 128); ctx.quadraticCurveTo(0, 166, -88, 140);
     ctx.fillStyle = '#8ac84b'; ctx.fill(); strokeStyle(ctx, INK, 2.2); ctx.stroke();
-    drawPea(ctx, -38, 144, 17, { color: '#8ac84b', noLegs: true, armL: -0.9, armR: -0.7 });
-    drawPea(ctx, 18, 146, 17, { color: '#a34852', noLegs: true, armL: -0.7, armR: -0.9 });
+    drawPea(ctx, -30, 140, 16, { color: '#a34852', noLegs: true, armL: -0.9, armR: -0.7 });
+    drawPea(ctx, 32, 134, 15, { color: '#d8b478', noLegs: true, armL: -0.7, armR: -0.9 });
+    ctx.restore();
+    drawPea(ctx, 432 + Math.sin(t * 2.5) * 8, 285, 16, { color: '#f2f0e8', armL: -0.8, armR: -0.6 });
+
+    // 2. Spinning vine-pole carousel (top-right) + buzzing bee
+    const poleX = 885;
+    drawRoundRect(ctx, poleX - 9, 125, 18, 175, 7, '#e4ebf5', '#48689c', 2);
+    const sp = Math.sin(t * 2.7);
+    const rx1 = poleX - 135 + sp * 24, ry1 = 205 + Math.cos(t * 2.7) * 16;
+    const rx2 = poleX - 72 - sp * 18, ry2 = 262 + Math.sin(t * 2.7) * 14;
+    strokeStyle(ctx, '#48689c', 1.7);
+    ctx.beginPath(); ctx.moveTo(poleX, 142); ctx.quadraticCurveTo(poleX - 65, 185, rx1 + 12, ry1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(poleX, 152); ctx.quadraticCurveTo(poleX - 35, 225, rx2 + 10, ry2); ctx.stroke();
+    drawPea(ctx, rx1, ry1, 15, { color: '#b6a6cc', noLegs: true, armL: -1.1, armR: -0.3 });
+    drawPea(ctx, rx2, ry2, 15, { color: '#8ac84b', noLegs: true, armL: -1.0, armR: -0.4 });
+    const beeX = 665 + Math.sin(t * 3) * 28, beeY = 132 + Math.cos(t * 4) * 10;
+    drawEllipse(ctx, beeX, beeY, 12, 8, 0, '#f4d35e', INK, 1.6);
+
+    // 3. Teacher leading a marching line of beans holding a rope (bottom-left)
+    const tx = 75 + ((t * 26) % 140);
+    strokeStyle(ctx, INK, 1.8);
+    ctx.beginPath(); ctx.moveTo(tx - 15, 488); ctx.lineTo(tx + 185, 478); ctx.stroke();
+    for (let i = 0; i < 5; i++) {
+      drawPea(ctx, tx + i * 35, 488 - Math.abs(Math.sin(t * 5.5 + i * 0.6)) * 8, 15, { color: DIVERSE_BEANS[i % DIVERSE_BEANS.length], walk: t * 5.5 + i });
+    }
+    drawTeacher(ctx, tx + 195, 470, 0.85, { color: '#cad86a', walk: t * 5.5 });
+
+    // 4. PEA-POD WATER SLIDE ("玩滑水") with watering can pouring + pair sliding into splash pool!
+    drawEllipse(ctx, 735, 592, 195, 52, 0, '#8bc2f0', '#48689c', 2.4);
+    ctx.beginPath();
+    ctx.moveTo(495, 572);
+    ctx.bezierCurveTo(570, 565, 612, 382, 680, 382);
+    ctx.bezierCurveTo(748, 382, 785, 520, 862, 582);
+    ctx.lineTo(806, 586);
+    ctx.bezierCurveTo(745, 532, 718, 438, 680, 436);
+    ctx.bezierCurveTo(645, 438, 600, 548, 538, 576);
+    ctx.closePath();
+    ctx.fillStyle = '#8ac84b'; ctx.fill(); strokeStyle(ctx, INK, 2.4); ctx.stroke();
+
+    // Flowing water stream down slide
+    ctx.save();
+    ctx.strokeStyle = 'rgba(110,195,255,0.85)'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(695, 400); ctx.quadraticCurveTo(762, 468, 828, 576); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.6; ctx.setLineDash([10, 12]); ctx.lineDashOffset = -t * 90;
+    ctx.beginPath(); ctx.moveTo(695, 400); ctx.quadraticCurveTo(762, 468, 828, 576); ctx.stroke();
     ctx.restore();
 
-    // TALL CURVED GREEN SLIDE on lower right!
-    ctx.beginPath();
-    ctx.moveTo(680, 560);
-    ctx.bezierCurveTo(750, 535, 760, 410, 815, 410);
-    ctx.bezierCurveTo(865, 410, 865, 535, 920, 560);
-    ctx.lineTo(860, 560);
-    ctx.bezierCurveTo(835, 485, 835, 455, 815, 455);
-    ctx.bezierCurveTo(795, 455, 785, 535, 735, 560);
-    ctx.closePath();
-    ctx.fillStyle = '#8ac84b'; ctx.fill(); strokeStyle(ctx, INK, 2.2); ctx.stroke();
+    // Yellow bean climbing up + speckled bean pouring from red watering can
+    const cl = (t * 0.25) % 1;
+    drawPea(ctx, 545 + cl * 80, 530 - cl * 100, 14, { color: '#f6d24c', armL: -0.9, armR: -0.9 });
+    drawPea(ctx, 668, 362, 15, { color: '#f2f0e8', noLegs: true, armR: -0.2 });
+    drawRoundRect(ctx, 682, 354, 16, 12, 3, '#e0564c', INK, 1.6);
 
-    // Little bean sliding joyfully down the slide!
-    const sl = (t * 0.55) % 1;
-    const slX = lerp(810, 695, sl);
-    const slY = lerp(420, 548, sl * sl);
-    drawPea(ctx, slX, slY, 18, { color: '#8ac84b', armL: -1.1, armR: -1.1, tilt: -0.35 });
-    drawPea(ctx, 845, 465, 17, { color: '#f2f0e8', noLegs: true });
-
-    // Teacher leading a marching line of beans on lower left!
-    const marchX = (t * 38) % 240;
-    drawTeacher(ctx, 290 + Math.sin(t * 1.4) * 30, 465, 0.95, { color: '#cad86a', walk: t * 5 });
-    for (let i = 0; i < 5; i++) {
-      const mx = 225 - i * 44 + Math.sin(t * 1.4) * 30;
-      const my = 478 - Math.abs(Math.sin(t * 5 + i * 0.6)) * 8;
-      drawPea(ctx, mx, my, 17, { color: DIVERSE_BEANS[i % DIVERSE_BEANS.length], walk: t * 5 + i });
+    // Pair of beans sliding down together into splash pool!
+    const s1 = (t * 0.52) % 1;
+    const s2 = (s1 - 0.16 + 1) % 1;
+    [{ u: s1, col: '#8ac84b', r: 16 }, { u: s2, col: '#b87c44', r: 14 }].forEach(({ u, col, r }) => {
+      const bx = (1 - u) * (1 - u) * 700 + 2 * (1 - u) * u * 768 + u * u * 832;
+      const by = (1 - u) * (1 - u) * 395 + 2 * (1 - u) * u * 468 + u * u * 576;
+      drawPea(ctx, bx, by, r, { color: col, armL: -1.1, armR: -1.1, noLegs: true });
+    });
+    if (s1 > 0.72) {
+      const spP = (s1 - 0.72) / 0.28;
+      for (let k = -2; k <= 2; k++) {
+        drawCircle(ctx, 832 + k * (12 + spP * 18), 576 - Math.sin(spP * Math.PI) * (28 - Math.abs(k) * 5), 5, '#ffffff', '#48689c', 1.4);
+      }
     }
   };
 
   RENDERERS.p14 = (ctx, t) => {
-    fillPaperBg(ctx, '#e6eef8', '#f2efe6');
+    fillPaperBg(ctx, '#f5ead4', '#f8dfc0');
 
-    // Fluttering butterfly on upper left
-    const bx = 260 + Math.sin(t * 1.8) * 55;
-    const by = 185 + Math.cos(t * 3.2) * 18;
-    const flap = Math.abs(Math.sin(t * 12));
-    drawEllipse(ctx, bx - 12, by - 4, 16 * flap + 4, 12, -0.3, '#f7e4b2', INK, 1.5);
-    drawEllipse(ctx, bx + 12, by - 4, 16 * flap + 4, 12, 0.3, '#f7e4b2', INK, 1.5);
+    // Warm sunset sun
+    drawCircle(ctx, 845, 108, 30, '#ffbe55', '#d97a36', 2);
 
-    // Red-spotted mushroom umbrella on upper right!
-    strokeStyle(ctx, '#d4c49c', 12);
-    ctx.beginPath(); ctx.moveTo(815, 345); ctx.lineTo(815, 225); ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(815, 230, 74, Math.PI, 0);
-    ctx.closePath();
+    // Butterfly
+    const bx = 240 + Math.sin(t * 1.8) * 50, by = 155 + Math.cos(t * 3) * 16;
+    const flap = Math.abs(Math.sin(t * 11));
+    drawEllipse(ctx, bx - 11, by - 3, 14 * flap + 4, 11, -0.3, '#fae08c', INK, 1.5);
+    drawEllipse(ctx, bx + 11, by - 3, 14 * flap + 4, 11, 0.3, '#fae08c', INK, 1.5);
+
+    // Red-and-yellow spotted mushroom gazebo WITH 5:00 CLOCK!
+    strokeStyle(ctx, '#e4dcc8', 24);
+    ctx.beginPath(); ctx.moveTo(745, 310); ctx.lineTo(745, 198); ctx.stroke();
+    ctx.beginPath(); ctx.arc(745, 200, 82, Math.PI, 0); ctx.closePath();
     ctx.fillStyle = '#d9534f'; ctx.fill(); strokeStyle(ctx, INK, 2.2); ctx.stroke();
-    [[780, 200], [815, 182], [852, 202], [800, 214], [835, 215]].forEach(([sx, sy]) => {
-      drawCircle(ctx, sx, sy, 8, '#fff7df', null);
-    });
-    drawEllipse(ctx, 815, 348, 86, 22, 0, '#96c959', INK, 1.8);
-    drawTeacher(ctx, 760, 315, 0.86, { color: '#cad86a', armL: -0.5 });
+    [[698, 174], [792, 174], [716, 146], [774, 146]].forEach(([sx, sy]) => drawCircle(ctx, sx, sy, 11, '#f5d968', null));
+    drawClock(ctx, 745, 152, 20, 5, 0, 0);
+    drawEllipse(ctx, 745, 314, 82, 19, 0, '#e8d66b', INK, 1.8);
 
-    // Yellow sandbox where diverse beans build sandcastles!
-    drawEllipse(ctx, 725, 470, 145, 62, 0, '#f3e16b', INK, 2);
-    // Cute sandcastle
-    drawRoundRect(ctx, 705, 442, 40, 28, 4, '#e6c95a', INK, 1.6);
-    drawRoundRect(ctx, 718, 426, 14, 18, 2, '#e6c95a', INK, 1.6);
-    [[645, 462, '#a8744c'], [775, 455, '#3a2f2a'], [742, 495, '#f2f0e8'], [678, 498, '#8ac84b']].forEach(([px, py, col], i) => {
-      drawPea(ctx, px, py + Math.sin(t * 4 + i) * 3, 17, { color: col, noLegs: true, armL: 0.2 + Math.sin(t * 5 + i) * 0.25 });
+    // Yellow sandbox
+    drawEllipse(ctx, 445, 355, 88, 36, 0, '#f3e16b', INK, 1.8);
+    [[402, 348, '#3a2f2a'], [448, 345, '#f2f0e8'], [490, 358, '#a8744c']].forEach(([px, py, col], i) => {
+      drawPea(ctx, px, py + Math.sin(t * 4 + i) * 3, 13, { color: col, noLegs: true, armR: -0.7 });
     });
 
-    // Round blue wading pool on lower left with rippling water & splashing beans!
-    drawEllipse(ctx, 275, 575, 240, 88, 0, '#9ac6f0', INK_BLUE, 2.4);
-    // Ripples
-    for (let i = 0; i < 3; i++) {
-      const rr = ((t * 28 + i * 32) % 95);
-      ctx.beginPath();
-      ctx.ellipse(275, 570, 35 + rr, 12 + rr * 0.34, 0, 0, Math.PI * 2);
-      strokeStyle(ctx, `rgba(255,255,255,${0.7 - rr / 135})`, 1.8);
-      ctx.stroke();
+    // Blue wading pool with sailboat & fishing beans
+    drawEllipse(ctx, 220, 558, 200, 70, 0, '#94c4ee', INK_BLUE, 2.4);
+    drawPea(ctx, 138, 492, 15, { color: '#a34852', armR: -0.4 });
+    drawPea(ctx, 192, 488, 15, { color: '#8ac84b', armL: -0.4 });
+    strokeStyle(ctx, INK, 1.6);
+    ctx.beginPath(); ctx.moveTo(154, 486); ctx.lineTo(208, 452); ctx.lineTo(216, 548); ctx.stroke();
+
+    // CLEAR "放学啦！" Kindergarten Gate + Teacher waving + 5 little beans in blue caps walking out to Dad!
+    drawRoundRect(ctx, 535, 395, 20, 140, 5, '#fff8e8', '#48689c', 2.2);
+    drawRoundRect(ctx, 698, 395, 20, 140, 5, '#fff8e8', '#48689c', 2.2);
+    ctx.beginPath(); ctx.arc(626, 402, 86, Math.PI, 0);
+    strokeStyle(ctx, '#8ac84b', 7); ctx.stroke();
+    drawRoundRect(ctx, 586, 366, 80, 26, 7, '#fff9e6', INK, 1.8);
+    ctx.fillStyle = INK; ctx.font = 'bold 15px "PingFang SC","Microsoft YaHei",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('幼儿园', 626, 384);
+
+    drawTeacher(ctx, 572, 482, 0.85, { color: '#cad86a', armR: -1.1 + Math.sin(t * 7) * 0.3 });
+    const exitShift = ((t * 18) % 58);
+    for (let i = 0; i < 5; i++) {
+      drawPea(ctx, 610 + i * 35 + exitShift * 0.7, 526 - Math.abs(Math.sin(t * 6 + i * 0.7)) * 8, 16, { hat: true, walk: t * 6 + i });
     }
-    [[165, 545, '#8ac84b'], [255, 535, '#a34852'], [345, 550, '#8ac84b'], [430, 520, '#f2f0e8']].forEach(([px, py, col], i) => {
-      drawPea(ctx, px, py - Math.abs(Math.sin(t * 5 + i * 1.1)) * 10, 18, {
-        color: col,
-        noLegs: true,
-        armL: -0.6 + Math.sin(t * 7 + i) * 0.4,
-        armR: -0.6 - Math.sin(t * 7 + i) * 0.4
-      });
-    });
+    drawPeaDad(ctx, 875 - exitShift * 0.3, 505, 1.0, { facing: -1, walk: t * 3.5, armL: -0.6 + Math.sin(t * 5) * 0.2, armR: 0.3 });
   };
 
   RENDERERS.p15 = (ctx, t) => {
     fillPaperBg(ctx, '#f9f3e6', '#edf2fa');
 
-    // Pastel bakery display in upper background
-    drawRoundRect(ctx, 50, 95, 860, 235, 20, '#fffdf7', INK_BLUE, 2);
-    // Cupcake shelves
-    for (let row = 0; row < 2; row++) {
-      const ry = 170 + row * 58;
-      strokeStyle(ctx, '#d4b88c', 3);
-      ctx.beginPath(); ctx.moveTo(95, ry); ctx.lineTo(865, ry); ctx.stroke();
-      for (let i = 0; i < 8; i++) {
-        const cx = 135 + i * 95;
-        if (Math.abs(cx - 670) < 60) continue;
-        drawRoundRect(ctx, cx - 14, ry - 18, 28, 16, 4, '#f4cf7a', INK, 1.5);
-        drawCircle(ctx, cx, ry - 20, 12, i % 2 === 0 ? '#f6b3b8' : '#f8e6a0', INK, 1.5);
-      }
+    // Left glowing garlic/onion stall
+    ctx.beginPath(); ctx.arc(255, 220, 68, Math.PI, 0); ctx.closePath();
+    ctx.fillStyle = '#fff4a8'; ctx.fill(); strokeStyle(ctx, '#b89c38', 1.8); ctx.stroke();
+    drawEllipse(ctx, 255, 245, 82, 28, 0, '#fffdf2', INK, 1.8);
+    drawCircle(ctx, 255, 200, 20, '#fff8dc', INK, 1.8);
+
+    // Top-right pink-scalloped bakery counter + Smiling Baker Chef holding pink polka-dot bags
+    drawRoundRect(ctx, 455, 95, 455, 210, 16, '#fff5f7', '#c8869a', 2);
+    for (let i = 0; i < 5; i++) {
+      const cx = 492 + i * 44;
+      drawRoundRect(ctx, cx - 11, 222, 22, 15, 3, '#e8b478', INK, 1.5);
+      drawCircle(ctx, cx, 218, 11, i % 2 === 0 ? '#f6b0be' : '#f8dc74', INK, 1.5);
+    }
+    const chefX = 735, chefY = 180;
+    drawRoundRect(ctx, chefX - 18, chefY - 46, 36, 22, 9, '#ffffff', INK_BLUE, 1.8);
+    drawCircle(ctx, chefX, chefY - 6, 22, '#e3be92', INK, 2);
+    [-16, 18].forEach((dx, idx) => {
+      drawRoundRect(ctx, chefX + dx - 12, chefY + 18 + Math.sin(t * 4 + idx) * 3, 24, 30, 3, '#fff0f4', INK, 1.6);
+    });
+
+    // Bottom blue-white striped music shop awning
+    for (let i = 0; i < 13; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#7aa4dc' : '#ffffff';
+      ctx.fillRect(110 + i * 56, 565, 56, 55);
     }
 
-    // Smiling Onion Chef in chef hat holding pastry bags!
-    const chefX = 670, chefY = 205;
-    drawCircle(ctx, chefX, chefY, 28, '#e3be92', INK, 2);
-    // Chef hat
-    drawRoundRect(ctx, chefX - 22, chefY - 46, 44, 24, 10, '#ffffff', INK_BLUE, 1.8);
-    drawCircle(ctx, chefX - 10, chefY - 50, 12, '#ffffff', INK_BLUE, 1.6);
-    drawCircle(ctx, chefX + 10, chefY - 50, 12, '#ffffff', INK_BLUE, 1.6);
-    drawCircle(ctx, chefX - 7, chefY - 4, 2.2, INK, null);
-    drawCircle(ctx, chefX + 7, chefY - 4, 2.2, INK, null);
-    strokeStyle(ctx, INK, 1.8);
-    ctx.beginPath(); ctx.arc(chefX, chefY + 5, 6, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-    // Pastry bag in chef's hand
-    drawRoundRect(ctx, chefX - 54, chefY + 6 + Math.sin(t * 3) * 3, 24, 30, 3, '#f2d9a0', INK, 1.6);
-
-    // Market sidewalk
-    ctx.fillStyle = '#e7eef8';
-    ctx.fillRect(0, 395, W, H - 395);
-
-    // Pea Dad (glasses) walking hand-in-hand with 5 little peas in blue hats!
-    // One little pea proudly carries Dad's black briefcase!
+    // Dad Bean walking hand-in-hand with 5 little beans in blue caps (one carries black briefcase!)
     const shift = Math.sin(t * 1.1) * 35;
-    const baseY = 485;
-    // Left 2 peas
-    drawPea(ctx, 185 + shift, baseY - Math.abs(Math.sin(t * 5.5)) * 8, 22, { hat: true, walk: t * 5.5 });
-    drawPea(ctx, 295 + shift, baseY - Math.abs(Math.sin(t * 5.5 + 0.6)) * 8, 22, { hat: true, walk: t * 5.5 + 0.6 });
-    // Pea Dad in center
-    drawPeaDad(ctx, 430 + shift, baseY - 22, 1.15, { facing: 1, walk: t * 5.5, armL: 0.45, armR: 0.45 });
-    // Little pea proudly carrying Dad's black briefcase!
-    const bcX = 550 + shift;
-    drawPea(ctx, bcX, baseY - Math.abs(Math.sin(t * 5.5 + 1.2)) * 8, 22, { hat: true, walk: t * 5.5 + 1.2 });
-    drawRoundRect(ctx, bcX - 15, baseY + 6, 30, 22, 3, '#2d353b', INK, 2);
-    drawRoundRect(ctx, bcX - 3, baseY + 13, 6, 4, 1, '#f3d46b', INK, 1.2);
-    // Right 2 peas
-    drawPea(ctx, 665 + shift, baseY - Math.abs(Math.sin(t * 5.5 + 1.8)) * 8, 22, { hat: true, walk: t * 5.5 + 1.8 });
-    drawPea(ctx, 775 + shift, baseY - Math.abs(Math.sin(t * 5.5 + 2.4)) * 8, 22, { hat: true, walk: t * 5.5 + 2.4 });
+    const baseY = 465;
+    drawPea(ctx, 185 + shift, baseY - Math.abs(Math.sin(t * 5.5)) * 8, 21, { hat: true, walk: t * 5.5 });
+    drawPea(ctx, 290 + shift, baseY - Math.abs(Math.sin(t * 5.5 + 0.6)) * 8, 21, { hat: true, walk: t * 5.5 + 0.6 });
+    drawPeaDad(ctx, 425 + shift, baseY - 22, 1.12, { facing: 1, walk: t * 5.5, armL: 0.45, armR: 0.45 });
+    const bcX = 542 + shift;
+    drawPea(ctx, bcX, baseY - Math.abs(Math.sin(t * 5.5 + 1.2)) * 8, 21, { hat: true, walk: t * 5.5 + 1.2 });
+    drawRoundRect(ctx, bcX - 14, baseY + 6, 28, 20, 3, '#2d353b', INK, 2);
+    drawPea(ctx, 650 + shift, baseY - Math.abs(Math.sin(t * 5.5 + 1.8)) * 8, 21, { hat: true, walk: t * 5.5 + 1.8 });
+    drawPea(ctx, 755 + shift, baseY - Math.abs(Math.sin(t * 5.5 + 2.4)) * 8, 21, { hat: true, walk: t * 5.5 + 2.4 });
   };
 
   RENDERERS.p16 = (ctx, t) => {
     fillPaperBg(ctx, '#f8f2e4', '#e8eef8');
 
-    // Bakery shop awnings & displays across top
-    for (let i = 0; i < 6; i++) {
-      drawRoundRect(ctx, 45 + i * 150, 90, 130, 95, 14, i % 2 === 0 ? '#fff9e6' : '#eef5fc', INK_BLUE, 1.8);
-      drawEllipse(ctx, 110 + i * 150, 148, 36, 16, 0, '#e8be76', INK, 1.5);
+    // Top breakfast bakery counter with assorted breads + smiling baker handing out bags!
+    drawRoundRect(ctx, 48, 86, 615, 205, 14, '#fff9e8', '#8a7052', 2.2);
+    for (let c = 0; c < 6; c++) {
+      const bx = 98 + c * 70;
+      if (c % 2 === 0) drawEllipse(ctx, bx, 158, 22, 12, -0.15, '#e6a64c', INK, 1.6);
+      else drawRoundRect(ctx, bx - 16, 144, 32, 24, 6, '#d99242', INK, 1.6);
+    }
+    // Baker behind counter
+    drawRoundRect(ctx, 558, 150, 34, 20, 8, '#ffffff', INK, 1.6);
+    drawCircle(ctx, 575, 184, 19, '#98c852', INK, 1.8);
+    drawRoundRect(ctx, 68, 232, 575, 48, 8, '#f2dfb8', '#8a7052', 2);
+
+    // Bottom-left "豆子银行" dome booth
+    ctx.beginPath(); ctx.arc(98, 525, 84, Math.PI, 0); ctx.lineTo(182, 625); ctx.lineTo(14, 625); ctx.closePath();
+    ctx.fillStyle = '#eef5fc'; ctx.fill(); strokeStyle(ctx, '#48689c', 2.2); ctx.stroke();
+    ctx.fillStyle = '#2c4674'; ctx.font = 'bold 16px "PingFang SC","Microsoft YaHei",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('豆子银行', 98, 518);
+
+    // Right veggie shoppers (corn & radish with umbrella)
+    const ss = Math.sin(t * 1.2) * 16;
+    drawEllipse(ctx, 790 + ss, 225, 15, 30, 0, '#f3d858', INK, 1.8);
+    drawEllipse(ctx, 845 - ss * 0.5, 365, 14, 24, 0, '#f8f9f4', INK, 1.8);
+    ctx.beginPath(); ctx.arc(845 - ss * 0.5, 320, 28, Math.PI, 0); ctx.closePath();
+    ctx.fillStyle = '#8ac84b'; ctx.fill(); strokeStyle(ctx, INK, 1.6); ctx.stroke();
+
+    // Animated BUYING BREAKFAST cycle: handover from counter -> Dad & 5 little beans happily holding bags & boxes!
+    const cyc = (t * 0.22) % 1;
+    const buying = cyc < 0.45;
+    const bp = buying ? cyc / 0.45 : 1;
+    const wp = buying ? 0 : (cyc - 0.45) / 0.55;
+
+    if (buying) {
+      drawRoundRect(ctx, 560 - bp * 38, 224 + bp * 95, 22, 28, 3, '#fff0f4', INK, 1.6);
     }
 
-    // Corn, Banana, and Radish shoppers strolling by!
-    const shopShift = Math.sin(t * 1.1) * 40;
-    // Corn shopper
-    drawEllipse(ctx, 695 + shopShift, 285, 18, 34, 0, '#f3d858', INK, 2);
-    drawCircle(ctx, 690 + shopShift, 274, 2, INK, null);
-    drawCircle(ctx, 700 + shopShift, 274, 2, INK, null);
-    // Banana shopper
-    drawEllipse(ctx, 560 - shopShift * 0.7, 295, 14, 30, 0.25, '#fae46b', INK, 2);
-    // Radish shopper with green umbrella
-    drawEllipse(ctx, 815 - shopShift * 0.5, 345, 16, 26, 0, '#f8f9f4', INK, 2);
-    ctx.beginPath(); ctx.arc(815 - shopShift * 0.5, 295, 32, Math.PI, 0); ctx.closePath();
-    ctx.fillStyle = '#8ac84b'; ctx.fill(); strokeStyle(ctx, INK, 1.8); ctx.stroke();
-
-    // Pea Dad & 5 little peas walking happily home carrying paper bakery bags & cake boxes!
-    const walkX = Math.sin(t * 1.2) * 32;
-    drawPeaDad(ctx, 470 + walkX, 490, 1.15, { facing: -1, walk: t * 5.2, armL: 0.4, armR: 0.4 });
-    // Dad's paper bakery bag
-    drawRoundRect(ctx, 412 + walkX, 492, 26, 32, 3, '#f3d89c', INK, 1.8);
+    const dadX = 505 + wp * 95, dadY = 408 + wp * 55;
+    drawPeaDad(ctx, dadX, dadY, 1.1, { facing: buying ? -1 : 1, walk: buying ? 0 : t * 5, armL: buying ? -0.8 : 0.4, armR: 0.4 });
+    drawRoundRect(ctx, dadX - 48, dadY + 12, 24, 30, 3, '#f7eed8', INK, 1.8);
 
     const kids = [
-      { x: 215, y: 470, bag: 'box' },
-      { x: 325, y: 495, bag: 'bag' },
-      { x: 595, y: 495, bag: 'box' },
-      { x: 695, y: 470, bag: 'bag' },
-      { x: 790, y: 520, bag: 'box' }
+      { ox: -165, oy: 4, kind: 'pink' },
+      { ox: -102, oy: 22, kind: 'yellow' },
+      { ox: -42, oy: 82, kind: 'box' },
+      { ox: 82, oy: 36, kind: 'yellow' },
+      { ox: 146, oy: 78, kind: 'pink' }
     ];
     kids.forEach((k, i) => {
-      const kx = k.x + walkX;
-      const ky = k.y - Math.abs(Math.sin(t * 5.2 + i * 0.7)) * 8;
-      drawPea(ctx, kx, ky, 21, { hat: true, facing: -1, walk: t * 5.2 + i * 0.7 });
-      if (k.bag === 'box') {
-        drawRoundRect(ctx, kx - 34, ky + 4, 24, 18, 3, '#fff7e0', INK, 1.7);
-        strokeStyle(ctx, '#d96b6b', 1.6);
-        ctx.beginPath(); ctx.moveTo(kx - 22, ky + 4); ctx.lineTo(kx - 22, ky + 22); ctx.stroke();
-      } else {
-        drawRoundRect(ctx, kx - 30, ky + 2, 18, 24, 3, '#eed296', INK, 1.7);
+      const kx = dadX + k.ox;
+      const ky = dadY + k.oy - Math.abs(Math.sin(t * 5.2 + i * 0.7)) * (buying ? 4 : 8);
+      drawPea(ctx, kx, ky, 19, { hat: true, walk: buying ? 0 : t * 5.2 + i * 0.7, armL: -0.7, armR: -0.7 });
+      if (!buying || bp > 0.35 + i * 0.1) {
+        if (k.kind === 'box') {
+          drawRoundRect(ctx, kx + 14, ky - 14, 24, 19, 3, '#ffffff', INK, 1.6);
+          strokeStyle(ctx, '#e0564c', 1.8);
+          ctx.beginPath(); ctx.moveTo(kx + 26, ky - 14); ctx.lineTo(kx + 26, ky + 5); ctx.stroke();
+        } else {
+          drawRoundRect(ctx, kx + 14, ky - 18, 22, 26, 3, k.kind === 'pink' ? '#fff0f4' : '#fff4a8', INK, 1.6);
+        }
       }
     });
   };
