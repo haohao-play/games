@@ -1055,7 +1055,7 @@
     D.drawCaption(ctx, text, W);
   };
 
-  // p18: 洗干净，吃晚饭——
+  // p18: 洗干净，吃晚饭—— (Faithful to book: set dinner table with plates/cutlery/glasses/covered dish, blue crown chairs, Mom carrying steaming soup tureen!)
   SCENES.p18 = function (ctx, t, p, W, H, text) {
     D.fillPaper(ctx, W, H, "#f4f4ec", "#f8f6ea");
 
@@ -1067,24 +1067,34 @@
       ctx.beginPath(); ctx.arc(x, 158, 4.5, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Long dining table on right
+    // Long richly set dining table on right
     ctx.save();
     ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
     ctx.beginPath();
     ctx.moveTo(560, 290); ctx.lineTo(960, 290); ctx.lineTo(920, 640); ctx.lineTo(480, 640);
     ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Plates & glasses neatly set
-    for (let i = 0; i < 4; i++) {
-      ctx.fillStyle = "#f2f6fc";
-      ctx.beginPath(); ctx.ellipse(620 + i * 20, 355 + i * 68, 28, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Full dinner place settings: plates, cutlery, glasses, covered serving dish!
+    const settings = [[635, 358], [615, 438], [595, 518], [765, 358], [860, 358]];
+    for (const [sx, sy] of settings) {
+      ctx.fillStyle = "#f4f8fc"; ctx.strokeStyle = INK; ctx.lineWidth = 1.7;
+      ctx.beginPath(); ctx.ellipse(sx, sy, 28, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(sx, sy, 18, 9, 0, 0, Math.PI * 2); ctx.stroke();
+      // Cutlery & glass
+      ctx.beginPath(); ctx.moveTo(sx - 34, sy - 8); ctx.lineTo(sx - 34, sy + 10); ctx.moveTo(sx + 34, sy - 8); ctx.lineTo(sx + 34, sy + 10); ctx.stroke();
+      ctx.fillStyle = "#e4f0fc";
+      ctx.beginPath(); ctx.arc(sx + 26, sy - 18, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
+    // Covered serving tureen in center-right of table
+    ctx.fillStyle = "#eef6fd"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(790, 495, 48, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(790, 488, 36, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(790, 449, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.restore();
 
-    // Clean little peas sitting in iconic blue-backed chairs cheering with hands raised!
+    // Clean little peas sitting in iconic blue crown-backed chairs cheering!
     const chairPos = [[535, 365], [515, 455], [495, 545], [755, 295], [860, 295]];
     for (let i = 0; i < chairPos.length; i++) {
       const [cx, cy] = chairPos[i];
-      // Iconic blue crown-shaped chair back
       ctx.fillStyle = "#4874b8"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(cx - 24, cy + 16); ctx.lineTo(cx - 28, cy - 32); ctx.lineTo(cx, cy - 16); ctx.lineTo(cx + 28, cy - 32); ctx.lineTo(cx + 24, cy + 16);
@@ -1101,7 +1111,6 @@
     // Bean Mom walking toward table carrying steaming soup pot!
     const mx = 165 + p * 175;
     D.drawMom(ctx, mx, 520, 1.25, { dir: 1, walk: t * 4.8, armR: -0.2 });
-    // Steaming soup pot
     ctx.save();
     ctx.translate(mx + 62, 525);
     ctx.fillStyle = "#f2a452"; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
@@ -1114,111 +1123,218 @@
     D.drawCaption(ctx, text, W);
   };
 
-  // p19: 晚饭真好吃，饭后聊聊天，
+  // p19: 晚饭真好吃，饭后聊聊天， (Faithful to original book: richly laden dinner table with individual food plates, central platter, gravy boat, flower vase, retro TV, and dessert side table with 3 pastry platters!)
   SCENES.p19 = function (ctx, t, p, W, H, text) {
     D.fillPaper(ctx, W, H, "#f3f4ee", "#f8f6eb");
 
-    // Yellow dotted dining wall + retro TV/radio on right (faithful to book!)
+    // Yellow dotted dining wall + retro TV on top-right showing 7:30 & dancing sprouts!
     ctx.fillStyle = "#f4df58";
     ctx.fillRect(0, 96, W, 118);
     ctx.fillStyle = "#d99638";
     for (let x = 25; x < W; x += 44) {
       ctx.beginPath(); ctx.arc(x, 155, 4.5, 0, Math.PI * 2); ctx.fill();
     }
-    // Retro TV on right
     ctx.save();
     ctx.fillStyle = "#dce6f2"; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
-    D.roundRect(ctx, 815, 165, 120, 115, 22); ctx.fill(); ctx.stroke();
+    D.roundRect(ctx, 815, 145, 128, 138, 32); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#b8e096";
-    D.roundRect(ctx, 832, 182, 86, 64, 14); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(879, 200, 44, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    const sp = Math.sin(t * 5) * 5;
+    ctx.strokeStyle = "#488628"; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(862, 220); ctx.lineTo(862 + sp, 192); ctx.moveTo(896, 220); ctx.lineTo(896 - sp, 192); ctx.stroke();
+    ctx.fillStyle = "#28362c"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("7:30", 879, 228);
     ctx.restore();
 
-    // Long festive dinner table
+    // Blue crown chairs behind Dad & back peas
+    function drawCrown(cx, cy) {
+      ctx.fillStyle = "#4874b8"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 24, cy + 16); ctx.lineTo(cx - 28, cy - 32); ctx.lineTo(cx, cy - 16); ctx.lineTo(cx + 28, cy - 32); ctx.lineTo(cx + 24, cy + 16);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    drawCrown(275, 268);
+    drawCrown(468, 268);
+    drawCrown(620, 272);
+
+    // Bean Dad & back peas
+    D.drawDad(ctx, 275, 272 + Math.sin(t * 3) * 3, 1.0, { noLegs: true, dir: 1 });
+    D.drawPea(ctx, 468, 272 + Math.sin(t * 4) * 3, 22, { noLegs: true, openMouth: Math.sin(t * 6) > 0.1, armL: 0.3, armR: -0.3 });
+    D.drawPea(ctx, 620, 276 + Math.sin(t * 4 + 1) * 3, 22, { noLegs: true, openMouth: Math.sin(t * 6 + 1) > 0.1, armL: 0.3, armR: -0.3 });
+
+    // Long festive white-cloth dinner table
     ctx.save();
     ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
-    D.roundRect(ctx, 180, 290, 560, 325, 14); ctx.fill(); ctx.stroke();
-    // Festive platter dishes in center
-    ctx.fillStyle = "#fff8dc";
-    ctx.beginPath(); ctx.ellipse(460, 445, 92, 46, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    const garnish = ["#e65c4f", "#f6c945", "#89cc44", "#e68a44", "#f6c945", "#89cc44"];
-    for (let i = 0; i < 6; i++) {
-      ctx.fillStyle = garnish[i];
-      ctx.beginPath(); ctx.arc(410 + i * 20, 440 + (i % 2) * 12, 9, 0, Math.PI * 2); ctx.fill();
+    D.roundRect(ctx, 130, 292, 575, 318, 12); ctx.fill(); ctx.stroke();
+
+    // Helper: individual dinner plate with golden food + veggies + glass!
+    function drawDinnerPlate(px, py) {
+      ctx.fillStyle = "#f7fafe"; ctx.strokeStyle = INK; ctx.lineWidth = 1.7;
+      ctx.beginPath(); ctx.ellipse(px, py, 34, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#f4be42";
+      ctx.beginPath(); ctx.arc(px - 10, py - 1, 7, 0, Math.PI * 2); ctx.arc(px + 6, py, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#7ec43c";
+      ctx.beginPath(); ctx.arc(px + 16, py - 2, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e6f2fc";
+      ctx.fillRect(px + 34, py - 22, 12, 18); ctx.strokeRect(px + 34, py - 22, 12, 18);
     }
-    D.drawSteam(ctx, 460, 405, t, 3);
+    drawDinnerPlate(275, 336);
+    drawDinnerPlate(468, 336);
+    drawDinnerPlate(608, 396);
+    drawDinnerPlate(580, 522);
+    drawDinnerPlate(252, 542);
+
+    // Tall flower vase on left of table
+    ctx.fillStyle = "#e4f0fc"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.ellipse(174, 468, 16, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#5c9e38"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(174, 446); ctx.lineTo(174, 388); ctx.stroke();
+    ctx.fillStyle = "#89cc44";
+    ctx.beginPath(); ctx.ellipse(160, 418, 12, 6, -0.4, 0, Math.PI * 2); ctx.ellipse(188, 412, 12, 6, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Large central festive platter with colorful dinner food & serving spoon!
+    ctx.fillStyle = "#fff9e2"; ctx.strokeStyle = INK; ctx.lineWidth = 2.1;
+    ctx.beginPath(); ctx.ellipse(382, 456, 98, 48, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    const items = [[-54, -8, "#e66454"], [-26, -14, "#f4cc48"], [4, -12, "#89cc44"], [36, -8, "#e68a44"], [58, 2, "#f4cc48"], [-38, 14, "#89cc44"], [-4, 16, "#e66454"], [28, 14, "#f4cc48"]];
+    for (const [ox, oy, col] of items) {
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(382 + ox, 456 + oy, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    // Gravy boat & condiment bowl above platter
+    ctx.fillStyle = "#f2f8fd";
+    ctx.beginPath(); ctx.ellipse(332, 386, 20, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(418, 388, 18, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    D.drawSteam(ctx, 382, 408, t, 3);
     ctx.restore();
 
-    // Bean Dad, Bean Mom, and 5 little peas eating & chatting warmly!
-    D.drawDad(ctx, 295, 268 + Math.sin(t * 3) * 3, 1.0, { noLegs: true, dir: 1 });
-    D.drawMom(ctx, 175, 555 + Math.sin(t * 2.5) * 3, 1.05, { dir: 1, headscarf: false });
-    const diners = [[475, 268], [645, 275], [755, 395], [745, 535], [465, 608]];
-    for (let i = 0; i < diners.length; i++) {
-      const talk = Math.sin(t * 6 + i * 1.3) > 0.1;
-      D.drawPea(ctx, diners[i][0], diners[i][1] + Math.sin(t * 4 + i) * 3, 22, {
-        noLegs: true,
-        openMouth: talk,
-        armL: 0.3, armR: -0.3
-      });
+    // Right-side peas & Mom at bottom-left
+    drawCrown(708, 405);
+    D.drawPea(ctx, 692, 408 + Math.sin(t * 4 + 2) * 3, 22, { noLegs: true, dir: -1, openMouth: Math.sin(t * 6 + 2) > 0.1 });
+    drawCrown(685, 535);
+    D.drawPea(ctx, 670, 538 + Math.sin(t * 4 + 3) * 3, 22, { noLegs: true, dir: -1, openMouth: Math.sin(t * 6 + 3) > 0.1 });
+    D.drawMom(ctx, 162, 575 + Math.sin(t * 2.5) * 3, 1.05, { dir: 1, headscarf: false });
+
+    // Side dessert table at bottom-right with 3 platters of cupcakes & pastries! (faithful to book!)
+    ctx.save();
+    ctx.fillStyle = "#f4f8fd"; ctx.strokeStyle = INK; ctx.lineWidth = 2.1;
+    ctx.beginPath(); ctx.moveTo(815, 425); ctx.lineTo(955, 425); ctx.lineTo(915, 655); ctx.lineTo(765, 655); ctx.closePath(); ctx.fill(); ctx.stroke();
+    const trays = [[882, 472, "#f0a6b4"], [862, 540, "#e69454"], [838, 608, "#f4d258"]];
+    for (const [tx, ty, tc] of trays) {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.ellipse(tx, ty, 44, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = tc;
+      for (const [dx, dy] of [[-18, -4], [0, -6], [18, -4], [-10, 8], [10, 8]]) {
+        ctx.beginPath(); ctx.arc(tx + dx, ty + dy, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
     }
+    ctx.restore();
 
     D.drawCaption(ctx, text, W);
   };
 
-  // p20: 开开心心玩一会儿……
+  // p20: 开开心心玩一会儿…… (Faithful to original book: blue grand piano with 2 little peas playing on stools on left, purple sofa with 2 little peas lounging + floor lamp & potted plant on right, Mom & Dad watching warmly from bottom-left!)
   SCENES.p20 = function (ctx, t, p, W, H, text) {
-    D.fillPaper(ctx, W, H, "#f3eee3", "#f6ebd6");
+    D.fillPaper(ctx, W, H, "#e4ebf4", "#eef2f8");
 
-    // Warm cozy evening lamp glow
-    const lamp = ctx.createRadialGradient(500, 320, 40, 500, 380, 460);
-    lamp.addColorStop(0, "rgba(255, 232, 168, 0.38)");
-    lamp.addColorStop(1, "rgba(255, 232, 168, 0)");
-    ctx.fillStyle = lamp;
-    ctx.fillRect(0, 0, W, H);
+    // Warm yellow top wall band (faithful to book!)
+    ctx.fillStyle = "#f2e45e";
+    ctx.fillRect(0, 0, W, 150);
 
-    // Soft round play rug
-    ctx.fillStyle = "#e6ecd8"; ctx.strokeStyle = "#89cc44"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(500, 520, 360, 130, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Living room floor
+    ctx.fillStyle = "#dce3ec";
+    ctx.fillRect(0, 150, W, H - 150);
 
-    // Parents smiling warmly on sofa in background
-    ctx.fillStyle = "#869ec4"; ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
-    D.roundRect(ctx, 290, 230, 420, 130, 24); ctx.fill(); ctx.stroke();
-    D.drawDad(ctx, 415, 285, 0.95, { noLegs: true, dir: 1 });
-    D.drawMom(ctx, 565, 290, 0.95, { dir: -1, headscarf: false });
-    D.drawBaby(ctx, 525, 298 + Math.sin(t * 3) * 2, 0.95, {});
+    // Standing lamp with pink/white shade casting warm glow behind purple sofa
+    ctx.save();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(745, 455); ctx.lineTo(745, 225); ctx.quadraticCurveTo(745, 192, 710, 200); ctx.stroke();
+    ctx.fillStyle = "#f4b8c8";
+    ctx.beginPath(); ctx.moveTo(672, 245); ctx.lineTo(748, 245); ctx.lineTo(732, 198); ctx.lineTo(688, 198); ctx.closePath(); ctx.fill(); ctx.stroke();
+    const glow = ctx.createRadialGradient(710, 260, 12, 710, 320, 190);
+    glow.addColorStop(0, "rgba(255, 232, 200, 0.45)");
+    glow.addColorStop(1, "rgba(255, 232, 200, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(710, 310, 190, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
 
-    // 1. Wooden blocks tower + 2 peas stacking
-    const blockColors = ["#e66a5c", "#f6c945", "#5aa9e6", "#89cc44"];
-    for (let i = 0; i < 4; i++) {
-      ctx.fillStyle = blockColors[i]; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-      ctx.fillRect(240, 540 - i * 28, 46, 28); ctx.strokeRect(240, 540 - i * 28, 46, 28);
+    // Ornate potted pineapple-style plant at far right
+    ctx.save();
+    ctx.fillStyle = "#e8eff8"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(915, 365, 22, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#76b856";
+    ctx.beginPath(); ctx.ellipse(915, 318, 26, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Iconic BLUE GRAND PIANO on the left!
+    ctx.save();
+    ctx.fillStyle = "#487ec4"; ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(95, 340); ctx.lineTo(205, 165); ctx.quadraticCurveTo(385, 168, 435, 265); ctx.lineTo(435, 340);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#5c92d6";
+    D.roundRect(ctx, 82, 336, 375, 58, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(102, 348, 336, 26); ctx.strokeRect(102, 348, 336, 26);
+    ctx.fillStyle = "#2b3847";
+    for (let kx = 114; kx < 424; kx += 18) {
+      ctx.fillRect(kx, 348, 8, 15);
     }
-    D.drawPea(ctx, 195, 530, 21, { armR: -0.6 + Math.sin(t * 4) * 0.25 });
-    D.drawPea(ctx, 325, 535, 21, { armL: -0.5 });
-
-    // 2. Rocking horse with pea riding!
-    ctx.save();
-    ctx.translate(525, 515);
-    ctx.rotate(Math.sin(t * 3.6) * 0.16);
-    ctx.strokeStyle = "#8a5a36"; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.arc(0, 8, 56, 0.35, Math.PI - 0.35); ctx.stroke();
-    ctx.fillStyle = "#c88652"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    D.roundRect(ctx, -36, -18, 72, 30, 12); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(-34, -30, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    D.drawPea(ctx, 0, -28, 19, { noLegs: true, armL: -0.4, armR: -0.4 });
+    // Open sheet music stand
+    ctx.fillStyle = "#fffef6";
+    ctx.beginPath(); ctx.moveTo(212, 336); ctx.lineTo(222, 286); ctx.lineTo(318, 286); ctx.lineTo(328, 336); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(42,58,74,0.45)"; ctx.lineWidth = 1.3;
+    for (let ly = 298; ly <= 324; ly += 8) {
+      ctx.beginPath(); ctx.moveTo(228, ly); ctx.lineTo(265, ly); ctx.moveTo(275, ly); ctx.lineTo(312, ly); ctx.stroke();
+    }
+    ctx.fillStyle = "#487ec4"; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+    ctx.fillRect(112, 394, 14, 92); ctx.strokeRect(112, 394, 14, 92);
+    ctx.fillRect(408, 394, 14, 92); ctx.strokeRect(408, 394, 14, 92);
     ctx.restore();
 
-    // 3. Picture book & rolling colorful ball on right
-    const ballX = 685 + Math.sin(t * 2.8) * 58;
+    // Two white round stools + 2 little peas happily playing the blue grand piano together!
+    for (let i = 0; i < 2; i++) {
+      const sx = 228 + i * 94;
+      const playBob = Math.sin(t * 7 + i * 1.4) * 4;
+      ctx.save();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(sx, 425); ctx.lineTo(sx, 488); ctx.moveTo(sx - 20, 492); ctx.lineTo(sx + 20, 492); ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.ellipse(sx, 424, 24, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      D.drawPea(ctx, sx, 394 + playBob, 24, {
+        noLegs: true,
+        armL: -0.55 + playBob * 0.05,
+        armR: -0.55 - playBob * 0.05
+      });
+    }
+
+    // Floating musical notes drifting up from the piano!
+    const notes = ["♪", "♫", "♩", "♪", "♫"];
+    for (let i = 0; i < 5; i++) {
+      const np = (t * 0.36 + i * 0.2) % 1;
+      const nx = 165 + i * 56 + Math.sin(t * 3 + i) * 14;
+      const ny = 305 - np * 170;
+      ctx.fillStyle = "rgba(64, 100, 168, " + (1 - np).toFixed(2) + ")";
+      ctx.font = "bold 26px sans-serif";
+      ctx.fillText(notes[i], nx, ny);
+    }
+
+    // Soft PURPLE SOFA on the right with 2 little peas lounging & bouncing happily!
     ctx.save();
-    ctx.translate(ballX, 555);
-    ctx.rotate(ballX * 0.05);
-    ctx.fillStyle = "#e66a5c"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#f6c945";
-    ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI / 2); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+    ctx.translate(775, 470);
+    ctx.rotate(0.24);
+    ctx.fillStyle = "#8a72bc"; ctx.strokeStyle = INK; ctx.lineWidth = 2.3;
+    D.roundRect(ctx, -150, -72, 300, 140, 32); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#a28cd4";
+    D.roundRect(ctx, -132, -46, 264, 96, 22); ctx.fill(); ctx.stroke();
     ctx.restore();
-    D.drawPea(ctx, 640, 525, 20, { dir: 1, armR: 0.4 });
-    D.drawPea(ctx, 810, 525, 20, { dir: -1, armL: 0.4 });
+    D.drawPea(ctx, 738, 438 - Math.abs(Math.sin(t * 4.2)) * 7, 23, { armL: -0.6, armR: -0.6, openMouth: true });
+    D.drawPea(ctx, 816, 502 - Math.abs(Math.cos(t * 4.2)) * 7, 23, { armL: -0.5, armR: -0.5 });
+
+    // 5th little pea listening happily on carpet + Bean Dad & Bean Mom watching warmly from bottom-left!
+    D.drawPea(ctx, 565, 622 - Math.abs(Math.sin(t * 4.5)) * 6, 21, { armL: -0.6, armR: -0.6 });
+    D.drawMom(ctx, 138, 662 + Math.sin(t * 2.5) * 2.5, 1.15, { dir: 1, headscarf: false });
+    D.drawDad(ctx, 292, 658 + Math.sin(t * 2.8) * 2.5, 1.15, { dir: 1, noLegs: true });
 
     D.drawCaption(ctx, text, W);
   };
@@ -1271,40 +1387,70 @@
     D.drawCaption(ctx, text, W, { dark: true });
   };
 
-  // p22: 爸爸妈妈，晚安！
+  // p22: 爸爸妈妈，晚安！ (Faithful to original book: indigo night room with framed portrait & broccoli-tree painting, green curtains, easel & rocking horse, stairs on right, 5 peas saying goodnight!)
   SCENES.p22 = function (ctx, t, p, W, H, text) {
     D.fillPaper(ctx, W, H, "#273878", "#1f2e66");
 
     ctx.fillStyle = "#3f518f";
     ctx.fillRect(0, 520, W, 200);
 
-    // Wooden stairs rising on the right!
+    // Framed portrait on left & horizontal framed broccoli-tree painting in center (faithful to book!)
     ctx.save();
-    for (let i = 0; i < 6; i++) {
-      ctx.fillStyle = i % 2 === 0 ? "#4e619e" : "#5e72b2";
-      ctx.strokeStyle = "#182040"; ctx.lineWidth = 2;
-      ctx.fillRect(670 + i * 52, 540 - i * 56, 330, 56);
-      ctx.strokeRect(670 + i * 52, 540 - i * 56, 330, 56);
+    ctx.fillStyle = "#d8e2ee"; ctx.strokeStyle = "#d6c072"; ctx.lineWidth = 4;
+    D.roundRect(ctx, 72, 165, 108, 145, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#6c7684";
+    ctx.beginPath(); ctx.arc(126, 222, 22, 0, Math.PI * 2); ctx.fill();
+    // Horizontal broccoli-tree painting
+    ctx.fillStyle = "#d6e6f5"; ctx.strokeStyle = "#f2f6fb"; ctx.lineWidth = 3.5;
+    D.roundRect(ctx, 265, 228, 225, 96, 4); ctx.fill(); ctx.stroke();
+    for (let k = 0; k < 4; k++) {
+      ctx.fillStyle = "#6eb448";
+      ctx.beginPath(); ctx.arc(305 + k * 48, 266, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#8a6846";
+      ctx.fillRect(302 + k * 48, 280, 6, 26);
+    }
+    // Green curtains on top-right
+    ctx.fillStyle = "#487444"; ctx.strokeStyle = "#182040"; ctx.lineWidth = 2;
+    D.roundRect(ctx, 598, 155, 245, 185, 6); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(24,32,64,0.35)";
+    for (let cx = 628; cx < 835; cx += 28) {
+      ctx.beginPath(); ctx.moveTo(cx, 155); ctx.lineTo(cx, 340); ctx.stroke();
     }
     ctx.restore();
 
-    // Soft glowing floor lamp on left
-    const cone = ctx.createRadialGradient(230, 320, 10, 230, 420, 200);
-    cone.addColorStop(0, "rgba(255, 252, 232, 0.55)");
-    cone.addColorStop(1, "rgba(255, 252, 232, 0)");
-    ctx.fillStyle = cone;
-    ctx.beginPath(); ctx.arc(230, 360, 200, 0, Math.PI * 2); ctx.fill();
+    // Black-and-white stairs rising on the far right!
+    ctx.save();
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = i % 2 === 0 ? "#e8eef8" : "#222c4a";
+      ctx.strokeStyle = "#182040"; ctx.lineWidth = 2;
+      ctx.fillRect(720 + i * 48, 545 - i * 52, 280, 52);
+      ctx.strokeRect(720 + i * 48, 545 - i * 52, 280, 52);
+    }
+    ctx.restore();
 
-    // Mom & Dad waving goodnight warmly!
-    D.drawMom(ctx, 355, 505, 1.15, { dir: 1, headscarf: false, armR: -1.0 + Math.sin(t * 6) * 0.3 });
-    D.drawBaby(ctx, 380, 498, 0.95, { sleep: true });
-    D.drawDad(ctx, 515, 500, 1.15, { dir: 1, armR: -1.0 + Math.cos(t * 6) * 0.3 });
+    // Easel & rocking horse in foreground (faithful to book!)
+    ctx.save();
+    ctx.strokeStyle = "#c89658"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(95, 710); ctx.lineTo(135, 535); ctx.lineTo(175, 710); ctx.stroke();
+    ctx.fillStyle = "#eef4fb"; ctx.strokeStyle = "#c89658"; ctx.lineWidth = 3;
+    ctx.fillRect(92, 578, 86, 68); ctx.strokeRect(92, 578, 86, 68);
+    // Cute rocking horse at bottom-center
+    ctx.strokeStyle = "#b87c44"; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(468, 668, 42, 0.35, Math.PI - 0.35); ctx.stroke();
+    ctx.fillStyle = "#dce4ee"; ctx.strokeStyle = "#182040"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(468, 650, 26, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Mom & Dad waving goodnight warmly on left!
+    D.drawMom(ctx, 245, 498, 1.1, { dir: 1, headscarf: false, armR: -1.0 + Math.sin(t * 6) * 0.3 });
+    D.drawBaby(ctx, 272, 492, 0.9, { sleep: true });
+    D.drawDad(ctx, 375, 494, 1.1, { dir: 1, armR: -1.0 + Math.cos(t * 6) * 0.3 });
 
     // 5 little peas waving goodnight & marching cheerfully up the stairs!
     for (let i = 0; i < 5; i++) {
-      const stepP = Math.min(5, i * 0.85 + p * 1.4);
-      const px = 660 + stepP * 52;
-      const py = 545 - stepP * 56 - Math.abs(Math.sin(t * 5 + i)) * 8;
+      const stepP = Math.min(4.8, i * 0.8 + p * 1.3);
+      const px = 540 + stepP * 68;
+      const py = 528 - Math.max(0, stepP - 2.2) * 52 - Math.abs(Math.sin(t * 5 + i)) * 8;
       D.drawPea(ctx, px, py, 20, {
         dir: -1,
         armL: -1.0 + Math.sin(t * 7 + i) * 0.35,
