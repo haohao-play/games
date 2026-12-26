@@ -805,478 +805,457 @@
   };
 
   // p15: 爸爸来接小豆子们，路上要买好吃的， (faithful to frame_14.jpg)
+// Shared helper: Ornate blue-and-white domed pavilion ("豆子银行" Bean Bank, p15 & p16)
+  function drawBeanBank(ctx, x, y, scale, showBanker) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale || 1, scale || 1);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    // Scalloped blue-and-white dome
+    ctx.fillStyle = "#7caae2";
+    ctx.beginPath(); ctx.arc(0, -42, 72, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // White dome ribs
+    ctx.fillStyle = "#ffffff";
+    for (const rx of [-36, 0, 36]) {
+      ctx.beginPath(); ctx.ellipse(rx, -74, 14, 34, rx * 0.008, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    // Finial on top
+    ctx.fillStyle = "#f4cf44";
+    ctx.beginPath(); ctx.arc(0, -120, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Cornice band + sign
+    ctx.fillStyle = "#ffffff";
+    D.roundRect(ctx, -82, -46, 164, 24, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.font = "bold 14px 'PingFang SC', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("豆子银行", 0, -29);
+    // Fluted columns & arched entrance
+    ctx.fillStyle = "#e8f2fc";
+    ctx.fillRect(-74, -22, 148, 72); ctx.strokeRect(-74, -22, 148, 72);
+    ctx.fillStyle = "#ffffff";
+    for (const cx of [-66, -42, 42, 66]) {
+      ctx.fillRect(cx - 6, -22, 12, 72); ctx.strokeRect(cx - 6, -22, 12, 72);
+    }
+    // Arched door
+    ctx.fillStyle = "#5c88c4";
+    ctx.beginPath(); ctx.arc(0, 14, 22, Math.PI, 0); ctx.lineTo(22, 50); ctx.lineTo(-22, 50); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (showBanker) {
+      // Yellow bean banker in top hat walking out
+      D.drawPea(ctx, 18, 44, 13, { color: "#f6d84e", noShadow: true });
+      ctx.fillStyle = "#3a4452";
+      ctx.fillRect(10, 22, 16, 10); ctx.fillRect(6, 30, 24, 3);
+    }
+    ctx.restore();
+  }
+
+  // p15: 爸爸来接小豆子们，路上要买好吃的，
   SCENES.p15 = function (ctx, t, p, W, H, text) {
-    D.fillPaper(ctx, W, H, "#f1f1fa", "#f9f8fc");
+    D.fillPaper(ctx, W, H, "#fdf9f2", "#f6ede0");
 
-    // 1. TOP-LEFT: Bright yellow sunburst jewelry/trinket counter & radish stall
+    // Soft warm evening street wash
+    ctx.fillStyle = "rgba(232, 210, 186, 0.25)";
+    ctx.fillRect(0, 295, W, 175);
+
+    // === TOP-LEFT: Yellow flower-shaped pharmacy / health shop ===
     ctx.save();
-    // Yellow scalloped flower halo behind onion shopkeeper
-    const jx = 365, jy = 225;
-    ctx.fillStyle = "#fff59d"; ctx.strokeStyle = "#8a8c48"; ctx.lineWidth = 1.8;
-    for (let a = 0; a < 10; a++) {
-      const ang = -Math.PI * 0.95 + (a / 9) * Math.PI * 0.9;
-      ctx.beginPath(); ctx.ellipse(jx + Math.cos(ang) * 76, jy + Math.sin(ang) * 68, 22, 16, ang, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.translate(225, 168);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    // Yellow shop frame
+    ctx.fillStyle = "#fce478";
+    D.roundRect(ctx, -185, -96, 370, 182, 16); ctx.fill(); ctx.stroke();
+    // Bottle shelves inside
+    ctx.fillStyle = "#fffaf0";
+    D.roundRect(ctx, -168, -76, 195, 86, 6); ctx.fill(); ctx.stroke();
+    const botCols = ["#7cc440", "#e86858", "#5488c4", "#f4cf44", "#a86cc4"];
+    for (let r = 0; r < 2; r++) {
+      for (let b = 0; b < 8; b++) {
+        ctx.fillStyle = botCols[(b + r * 2) % botCols.length];
+        D.roundRect(ctx, -158 + b * 22, -68 + r * 40, 14, 28, 3); ctx.fill(); ctx.stroke();
+      }
     }
-    ctx.fillStyle = "#fffde8";
-    ctx.beginPath(); ctx.ellipse(jx, jy + 10, 62, 54, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Onion-head shopkeeper inside
-    ctx.fillStyle = "#fffef4"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.arc(jx + 6, jy - 8, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(jx + 2, jy - 30); ctx.quadraticCurveTo(jx + 14, jy - 48, jx + 24, jy - 52); ctx.quadraticCurveTo(jx + 18, jy - 34, jx + 14, jy - 28); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(jx - 2, jy - 10, 2, 0, Math.PI * 2); ctx.arc(jx + 12, jy - 10, 2, 0, Math.PI * 2); ctx.fill();
-    // Curved yellow counter
-    ctx.fillStyle = "#f4ee98"; ctx.strokeStyle = "#687854"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(jx, jy + 76, 98, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Cute framed ant-lifting-strawberries poster
-    ctx.fillStyle = "#fffde0"; ctx.strokeStyle = "#7a8248"; ctx.lineWidth = 1.8;
-    D.roundRect(ctx, 206, 114, 96, 56, 4); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#e05a4f";
-    ctx.beginPath(); ctx.arc(230, 134, 7, 0, Math.PI * 2); ctx.arc(278, 134, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(230, 134); ctx.lineTo(278, 134); ctx.moveTo(254, 134); ctx.lineTo(254, 156); ctx.stroke();
-
-    // Golden perfume/trinket bottles on counter
-    ctx.fillStyle = "#f4dc64"; ctx.strokeStyle = "#7a7c38"; ctx.lineWidth = 1.4;
-    for (const [bx, by] of [[318, 272], [344, 266], [392, 268], [422, 274]]) {
-      ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillRect(bx - 3, by - 14, 6, 8); ctx.strokeRect(bx - 3, by - 14, 6, 8);
-    }
-    // Radish shopkeeper on far left with leafy top & smile
-    ctx.fillStyle = "#88cc44"; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(102, 232, 16, 9, -0.4, 0, Math.PI * 2); ctx.ellipse(116, 232, 14, 8, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#f8f9f4"; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.ellipse(108, 266, 17, 26, 0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(104, 260, 1.8, 0, Math.PI * 2); ctx.arc(114, 260, 1.8, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(109, 265, 4, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-    // Cucumber lady with umbrella, face & legs
-    ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(224, 360); ctx.lineTo(220, 386); ctx.moveTo(238, 360); ctx.lineTo(242, 386); ctx.stroke();
-    ctx.fillStyle = "#6cb848";
-    ctx.beginPath(); ctx.ellipse(230, 320, 15, 42, 0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(227, 304, 1.8, 0, Math.PI * 2); ctx.arc(236, 304, 1.8, 0, Math.PI * 2); ctx.fill();
-    // Purple eggplant shopper with face & legs
-    ctx.beginPath(); ctx.moveTo(494, 342); ctx.lineTo(490, 364); ctx.moveTo(508, 342); ctx.lineTo(514, 364); ctx.stroke();
-    ctx.fillStyle = "#8a689c";
-    ctx.beginPath(); ctx.ellipse(502, 312, 19, 31, 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(496, 306, 1.8, 0, Math.PI * 2); ctx.arc(506, 306, 1.8, 0, Math.PI * 2); ctx.fill();
+    // Ant-lifting-strawberries poster on right wall
+    ctx.fillStyle = "#ffffff";
+    D.roundRect(ctx, 46, -74, 118, 72, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e85858";
+    ctx.beginPath(); ctx.arc(92, -48, 10, 0, Math.PI * 2); ctx.arc(118, -48, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#484e58";
+    ctx.beginPath(); ctx.ellipse(105, -24, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+    // Counter + white garlic shopkeeper + cucumber mom & purple eggplant customer
+    ctx.fillStyle = "#f2b84a";
+    D.roundRect(ctx, -168, 22, 336, 48, 8); ctx.fill(); ctx.stroke();
+    D.drawPea(ctx, -65, 6, 16, { color: "#f8f4e8", noLegs: true, noShadow: true }); // garlic shopkeeper
+    D.drawPea(ctx, 45, 36, 15, { color: "#7cc440", noShadow: true }); // cucumber customer
+    D.drawPea(ctx, 115, 34, 16, { color: "#7b52a4", noShadow: true }); // eggplant customer
     ctx.restore();
 
-    // 2. TOP-RIGHT: Pink-and-cream Pastry & Bakery Shop with Smiling Bun Chef holding polka-dot bags!
+    // === TOP-RIGHT: Warm pink-peach bakery with chef-hat baker & Dad + 4 beans buying bread! ===
     ctx.save();
-    ctx.fillStyle = "#fff8f6"; ctx.strokeStyle = "#c88ea0"; ctx.lineWidth = 2.2;
-    D.roundRect(ctx, 515, 108, 445, 224, 18); ctx.fill(); ctx.stroke();
-    // Scalloped pink counter edge
-    ctx.fillStyle = "#f8dce4";
-    for (let i = 0; i < 9; i++) {
-      ctx.beginPath(); ctx.arc(545 + i * 48, 304, 24, 0, Math.PI); ctx.fill(); ctx.stroke();
+    ctx.translate(748, 168);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.fillStyle = "#fad4c8";
+    D.roundRect(ctx, -210, -96, 420, 182, 16); ctx.fill(); ctx.stroke();
+    // Scalloped pink awning top
+    ctx.fillStyle = "#f29488";
+    for (let sx = -195; sx <= 165; sx += 45) {
+      ctx.beginPath(); ctx.arc(sx + 22, -96, 22, 0, Math.PI); ctx.fill(); ctx.stroke();
     }
-    // Cupcakes & tarts on display
+    // Baker in white chef hat holding 2 polka-dot bread bags!
+    D.drawPea(ctx, -95, -24, 18, { color: "#f6e6c8", noLegs: true, noShadow: true });
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(-95, -48, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Polka-dot bakery bags
+    for (const bx of [-128, -62]) {
+      ctx.fillStyle = "#ffe6ec"; D.roundRect(ctx, bx - 10, -28, 20, 24, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e85c78"; ctx.beginPath(); ctx.arc(bx - 3, -18, 2, 0, Math.PI * 2); ctx.arc(bx + 4, -12, 2, 0, Math.PI * 2); ctx.fill();
+    }
+    // Scalloped pastry display counter full of cupcakes, tarts, loaves
+    ctx.fillStyle = "#fff8ee";
+    D.roundRect(ctx, -185, 8, 370, 56, 8); ctx.fill(); ctx.stroke();
+    const pCols = ["#e89844", "#f4cf58", "#d4783c", "#f298a8", "#e8a852"];
+    for (let k = 0; k < 10; k++) {
+      ctx.fillStyle = pCols[k % pCols.length];
+      ctx.beginPath(); ctx.ellipse(-155 + k * 34, 24, 12, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    // Dad (seen from side) & 4 little beans at bakery counter
+    D.drawDad(ctx, 138, 24, 0.72, { dir: -1, briefcase: true });
+    for (let i = 0; i < 4; i++) {
+      D.drawPea(ctx, -20 + i * 36, 48, 13, { cap: true, capColor: "#5488c4" });
+    }
+    ctx.restore();
+
+    // === CENTER STREET: Festive balloon banner (left) + Dad & ALL 5 little green beans walking hand-in-hand! ===
+    // Festive vertical banner with colorful balloons on far left
+    ctx.save();
+    ctx.translate(66, 365);
+    ctx.fillStyle = "#fce478"; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
+    D.roundRect(ctx, -22, -62, 44, 118, 6); ctx.fill(); ctx.stroke();
+    const balCols = ["#e85c52", "#5488c4", "#7cc440", "#f4cf44"];
+    for (let b = 0; b < 4; b++) {
+      const bx = -24 + b * 16, by = -84 - (b % 2) * 14 + Math.sin(t * 3 + b) * 4;
+      ctx.beginPath(); ctx.moveTo(bx, by + 12); ctx.lineTo(0, -62); ctx.stroke();
+      ctx.fillStyle = balCols[b];
+      ctx.beginPath(); ctx.ellipse(bx, by, 10, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Dad Bean (glasses) + ALL 5 little green beans walking hand-in-hand across the middle street!
+    const walkX = 240 + p * 85;
+    D.drawDad(ctx, walkX, 368, 1.0, { dir: 1, walk: t * 4.8, armR: 0.25 });
     for (let i = 0; i < 5; i++) {
-      const cx = 548 + i * 40;
-      const cy = 220 + (i % 2) * 30;
-      ctx.fillStyle = "#e6b888"; ctx.strokeStyle = "#8a5a44"; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(cx - 12, cy); ctx.lineTo(cx + 12, cy); ctx.lineTo(cx + 8, cy + 14); ctx.lineTo(cx - 8, cy + 14); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(cx, cy - 2, 11, Math.PI, 0); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#e05a4f";
-      ctx.beginPath(); ctx.arc(cx, cy - 13, 3.5, 0, Math.PI * 2); ctx.fill();
+      const px = walkX + 76 + i * 66;
+      const py = 392 - Math.abs(Math.sin(t * 6 + i * 0.7)) * 7;
+      D.drawPea(ctx, px, py, 19, {
+        cap: true, capColor: "#5488c4",
+        legL: Math.sin(t * 6 + i) * 0.5, legR: -Math.sin(t * 6 + i) * 0.5,
+        armL: -0.25, armR: -0.25
+      });
+      // Last bean proudly carrying Dad's black briefcase!
+      if (i === 4) {
+        ctx.fillStyle = "#3a4452"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+        D.roundRect(ctx, px + 18, py + 4, 24, 18, 3); ctx.fill(); ctx.stroke();
+      }
     }
-    // Smiling Bun/Onion Chef in tall white chef hat holding TWO pink-polka-dot bread bags!
-    const chX = 724, chY = 196;
-    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.arc(chX - 10, chY - 52, 14, 0, Math.PI * 2); ctx.arc(chX + 10, chY - 52, 14, 0, Math.PI * 2); ctx.arc(chX, chY - 58, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    D.roundRect(ctx, chX - 16, chY - 46, 32, 22, 4); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#d9ad76";
-    ctx.beginPath(); ctx.arc(chX, chY - 6, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#fff8ec"; ctx.beginPath(); ctx.arc(chX, chY - 2, 18, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(chX - 6, chY - 6, 2, 0, Math.PI * 2); ctx.arc(chX + 6, chY - 6, 2, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(chX, chY - 1, 5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-    drawBakeryPkg(ctx, chX - 8, chY + 34 + Math.sin(t * 3) * 2, "dots", 0.85);
-    drawBakeryPkg(ctx, chX + 34, chY + 32 - Math.sin(t * 3) * 2, "dots", 0.85);
 
-    // Dad & little peas browsing the bakery counter (upper right, matching book's dual-moment narrative!)
-    D.drawDad(ctx, 816, 294, 0.85, { dir: -1, armL: -0.6 });
-    D.drawPea(ctx, 682, 314, 17, { cap: true, capColor: "#4874a8" });
-    D.drawPea(ctx, 694, 376, 17, { cap: true, capColor: "#4874a8" });
-    D.drawPea(ctx, 888, 328, 16, { cap: true, capColor: "#4874a8" });
-    ctx.restore();
-
-    // 3. MIDDLE FOREGROUND: Spectacled Bean Dad + 5 Little Peas in Blue Caps marching hand-in-hand!
+    // === BOTTOM-LEFT: Blue-and-white striped awning music shop / street band! ===
     ctx.save();
-    // Colorful balloons on shop pole at far left
-    ctx.fillStyle = "#d49a68"; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
-    D.roundRect(ctx, 32, 464, 24, 96, 6); ctx.fill(); ctx.stroke();
-    for (const [bx, by, col] of [[38, 430, "#d85a7c"], [92, 444, "#f4dc64"], [20, 514, "#f4dc64"], [78, 500, "#d85a7c"]]) {
-      ctx.fillStyle = col;
-      ctx.beginPath(); ctx.ellipse(bx, by + Math.sin(t * 3 + bx) * 4, 12, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.translate(255, 578);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.fillStyle = "#e8f2fc";
+    D.roundRect(ctx, -210, -76, 420, 146, 12); ctx.fill(); ctx.stroke();
+    // Blue-and-white striped awning
+    for (let k = 0; k < 10; k++) {
+      ctx.fillStyle = k % 2 === 0 ? "#5c8ed4" : "#ffffff";
+      ctx.fillRect(-210 + k * 42, -76, 42, 26); ctx.strokeRect(-210 + k * 42, -76, 42, 26);
     }
-
-    const marchX = 120 + p * 170;
-    const baseY = 516;
-    // 2 peas behind Dad
-    D.drawPea(ctx, marchX, baseY - Math.abs(Math.sin(t * 5.8)) * 8, 21, { cap: true, capColor: "#4874a8", legL: Math.sin(t * 5.8) * 0.5, legR: -Math.sin(t * 5.8) * 0.5 });
-    D.drawPea(ctx, marchX + 102, baseY + 6 - Math.abs(Math.sin(t * 5.8 + 0.6)) * 8, 21, { cap: true, capColor: "#4874a8", legL: Math.sin(t * 5.8 + 0.6) * 0.5, legR: -Math.sin(t * 5.8 + 0.6) * 0.5 });
-    // Dad Bean in center
-    D.drawDad(ctx, marchX + 216, baseY - 18, 1.12, { dir: 1, walk: t * 5.5, armL: 0.4, armR: 0.4 });
-    // 3rd pea proudly carrying Dad's BLACK BRIEFCASE!
-    const bcX = marchX + 314, bcY = baseY + 8 - Math.abs(Math.sin(t * 5.8 + 1.2)) * 8;
-    D.drawPea(ctx, bcX, bcY, 21, { cap: true, capColor: "#4874a8", legL: Math.sin(t * 5.8 + 1.2) * 0.5, legR: -Math.sin(t * 5.8 + 1.2) * 0.5 });
-    ctx.fillStyle = "#2b323a"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    D.roundRect(ctx, bcX - 10, bcY - 2, 34, 24, 3); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#f4d464"; ctx.fillRect(bcX + 4, bcY + 6, 6, 4);
-    // 2 peas in front skipping happily
-    D.drawPea(ctx, marchX + 412, baseY - 2 - Math.abs(Math.sin(t * 5.8 + 1.8)) * 8, 21, { cap: true, capColor: "#4874a8", legL: Math.sin(t * 5.8 + 1.8) * 0.5, legR: -Math.sin(t * 5.8 + 1.8) * 0.5 });
-    D.drawPea(ctx, marchX + 494, baseY - 26 - Math.abs(Math.sin(t * 5.8 + 2.4)) * 9, 21, { cap: true, capColor: "#4874a8", armR: -0.9, legL: Math.sin(t * 5.8 + 2.4) * 0.5, legR: -Math.sin(t * 5.8 + 2.4) * 0.5 });
+    // Street band: Drum, Lemon playing trombone, Carrot playing saxophone, Purple flower singing!
+    // Big bass drum
+    ctx.fillStyle = "#f4cf44"; ctx.beginPath(); ctx.arc(-138, 12, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(-138, 12, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Yellow lemon playing trombone
+    D.drawPea(ctx, -52, 16, 17, { color: "#f6d84e", noShadow: true });
+    ctx.strokeStyle = "#d89c28"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-36, 12); ctx.lineTo(14, 4); ctx.stroke();
+    // Orange carrot playing saxophone
+    ctx.fillStyle = "#f08a38"; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
+    ctx.beginPath(); ctx.ellipse(48, 14, 14, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#d89c28"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(62, 12); ctx.quadraticCurveTo(84, 34, 96, 18); ctx.stroke();
+    // Purple flower singing + musical notes!
+    D.drawPea(ctx, 144, 16, 16, { color: "#9c6ec4", noShadow: true, mouth: "open" });
+    // Vector musical notes (no font tofu!)
+    ctx.fillStyle = "#4c72a8"; ctx.strokeStyle = "#4c72a8"; ctx.lineWidth = 2;
+    const n1y = -18 - Math.sin(t * 5) * 5, n2y = -24 - Math.cos(t * 5) * 5;
+    ctx.beginPath(); ctx.ellipse(104, n1y, 5, 3.5, -0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(108, n1y); ctx.lineTo(108, n1y - 16); ctx.lineTo(116, n1y - 12); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(154, n2y, 5, 3.5, -0.3, 0, Math.PI * 2); ctx.ellipse(168, n2y - 3, 5, 3.5, -0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(158, n2y); ctx.lineTo(158, n2y - 16); ctx.lineTo(172, n2y - 19); ctx.lineTo(172, n2y - 3); ctx.stroke();
     ctx.restore();
 
-    // 4. BOTTOM: Piano-key music shop awning + drum/horn + scalloped blue dome on right
-    ctx.save();
-    // Piano-key awning
-    for (let i = 0; i < 12; i++) {
-      ctx.fillStyle = i % 2 === 0 ? "#ffffff" : "#6c98cc";
-      ctx.strokeStyle = "#486898"; ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(136 + i * 44, 594);
-      ctx.lineTo(180 + i * 44, 594);
-      ctx.lineTo(168 + i * 44, 636);
-      ctx.lineTo(124 + i * 44, 636);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
-    // Cute drum & brass trombone below awning
-    ctx.fillStyle = "#e8e4c8"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.ellipse(220, 684, 34, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "#d8b44c"; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(310, 646); ctx.lineTo(394, 704); ctx.stroke();
-    // Ornate scalloped blue dome on bottom-right
-    ctx.fillStyle = "#a8c6e8"; ctx.strokeStyle = "#486898"; ctx.lineWidth = 2;
-    for (let i = 0; i < 3; i++) {
-      ctx.beginPath();
-      ctx.ellipse(830 + i * 45, 580 + i * 52, 74, 40, -0.35, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(800 + i * 45, 582 + i * 52, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#a8c6e8";
-    }
-    ctx.restore();
+    // === BOTTOM-RIGHT: Ornate blue-and-white domed pavilion ("豆子银行") ===
+    drawBeanBank(ctx, 795, 598, 1.0, false);
 
     D.drawCaption(ctx, text, W);
   };
 
-  // p16: 早餐面包样式多，你拿一袋，我拿一盒。 (faithful to frame_16.jpg)
+  // p16: 早餐面包样式多，你拿一袋，我拿一盒。
   SCENES.p16 = function (ctx, t, p, W, H, text) {
-    D.fillPaper(ctx, W, H, "#eef0fa", "#f8f8fc");
+    D.fillPaper(ctx, W, H, "#fdf9f2", "#f6ede0");
 
-    // 1. TOP-LEFT: Watercolor Seafood / Fish Shop (鲜鱼店) with 「一尾」「鲜」 signs & bell-pepper fishmonger!
+    // === TOP-LEFT: Seafood stall ("一尾", "鲜鱼") ===
     ctx.save();
-    ctx.fillStyle = "rgba(218, 224, 240, 0.55)";
-    ctx.beginPath();
-    ctx.moveTo(18, 102); ctx.lineTo(685, 102); ctx.quadraticCurveTo(705, 165, 622, 214);
-    ctx.quadraticCurveTo(560, 278, 360, 272); ctx.quadraticCurveTo(180, 294, 18, 266);
-    ctx.closePath(); ctx.fill();
-    // Wavy sea-blue counter front
-    ctx.strokeStyle = "#8aa4c8"; ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    for (let i = 0; i < 8; i++) {
-      ctx.arc(62 + i * 76, 264, 38, Math.PI, Math.PI * 2);
-    }
-    ctx.stroke();
-
-    // Hanging shop signs 「一尾」 and 「鲜」
-    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
-    D.roundRect(ctx, 42, 118, 46, 28, 3); ctx.fill(); ctx.stroke();
-    D.roundRect(ctx, 250, 112, 26, 46, 3); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = INK; ctx.font = '600 15px "PingFang SC", sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("一尾", 65, 132);
-    ctx.fillText("鲜", 263, 135);
-
-    // Smiling green bell-pepper/cabbage fishmonger with white headband & knife!
-    const fmX = 438, fmY = 148;
-    ctx.fillStyle = "#98cc58"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    D.roundRect(ctx, fmX - 28, fmY - 26, 56, 50, 16); ctx.fill(); ctx.stroke();
-    // Headband
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(fmX - 28, fmY - 16, 56, 9); ctx.strokeRect(fmX - 28, fmY - 16, 56, 9);
-    // Face
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(fmX - 8, fmY, 2, 0, Math.PI * 2); ctx.arc(fmX + 8, fmY, 2, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(fmX, fmY + 5, 5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-    // Little knife in hand
-    ctx.fillStyle = "#7c8e9e";
-    D.roundRect(ctx, fmX - 48, fmY - 16, 10, 26, 2); ctx.fill(); ctx.stroke();
-
-    // Rows of blue-striped fish with tails/fins, little crabs with legs, and green onions on display
-    for (let i = 0; i < 3; i++) {
-      const fx = 72 + i * 26, fy = 224 - i * 34;
-      ctx.fillStyle = "#b8d2ea"; ctx.strokeStyle = "#48688c"; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.ellipse(fx, fy, 26, 11, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      // Fish tail
-      ctx.beginPath(); ctx.moveTo(fx - 24, fy + 4); ctx.lineTo(fx - 36, fy - 4); ctx.lineTo(fx - 35, fy + 12); ctx.closePath(); ctx.fill(); ctx.stroke();
-      // Stripes & eye
-      ctx.beginPath(); ctx.moveTo(fx - 6, fy - 9); ctx.lineTo(fx - 2, fy + 9); ctx.moveTo(fx + 6, fy - 10); ctx.lineTo(fx + 10, fy + 8); ctx.stroke();
-      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(fx + 16, fy - 3, 1.8, 0, Math.PI * 2); ctx.fill();
-    }
-    for (const [cx, cy] of [[164, 224], [194, 188], [228, 150]]) {
-      ctx.fillStyle = "#d88a68"; ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.ellipse(cx, cy, 11, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx - 10, cy); ctx.lineTo(cx - 17, cy - 6); ctx.moveTo(cx + 10, cy); ctx.lineTo(cx + 17, cy - 6);
-      ctx.moveTo(cx - 9, cy + 5); ctx.lineTo(cx - 15, cy + 11); ctx.moveTo(cx + 9, cy + 5); ctx.lineTo(cx + 15, cy + 11); ctx.stroke();
-    }
-    // Tall green apple/pear lady in white dress with collar leaf, handbag & smile shopping at fish counter
-    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(298, 228); ctx.quadraticCurveTo(284, 286, 262, 318); ctx.lineTo(342, 318); ctx.quadraticCurveTo(324, 284, 314, 228); ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Leafy cape collar
-    ctx.fillStyle = "#88cc44";
-    ctx.beginPath(); ctx.moveTo(284, 232); ctx.lineTo(306, 218); ctx.lineTo(332, 234); ctx.lineTo(308, 244); ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Handbag
-    ctx.fillStyle = "#dce6f4"; D.roundRect(ctx, 326, 268, 16, 20, 4); ctx.fill(); ctx.stroke();
-    // Head + stem
-    ctx.fillStyle = "#a4cc58";
-    ctx.beginPath(); ctx.arc(306, 198, 23, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(306, 175); ctx.lineTo(308, 162); ctx.stroke();
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(314, 194, 2, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(313, 201, 4, 0.1 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-    ctx.restore();
-
-    // 2. TOP-RIGHT: Warm golden Basket & Pottery Stall with Corn-Cob Shopkeeper & Banana Ladies!
-    ctx.save();
-    ctx.fillStyle = "rgba(232, 214, 148, 0.52)";
-    ctx.beginPath();
-    ctx.moveTo(705, 102); ctx.lineTo(990, 102); ctx.lineTo(990, 442); ctx.lineTo(680, 380);
-    ctx.quadraticCurveTo(618, 270, 705, 102);
-    ctx.closePath(); ctx.fill();
-    // Woven baskets & clay pots on shelves
-    ctx.fillStyle = "#d8b878"; ctx.strokeStyle = "#7a623c"; ctx.lineWidth = 1.6;
-    for (const [bx, by, rx, ry] of [[730, 272, 24, 18], [860, 216, 22, 16], [928, 368, 32, 22], [954, 424, 30, 24]]) {
-      ctx.beginPath(); ctx.ellipse(bx, by, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    }
-    // Smiling Corn-Cob Shopkeeper (玉米老板)!
-    const coX = 832, coY = 304;
-    ctx.fillStyle = "#7ec43c"; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.ellipse(coX - 16, coY + 12, 12, 28, -0.35, 0, Math.PI * 2); ctx.ellipse(coX + 16, coY + 12, 12, 28, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#f4dc58";
-    ctx.beginPath(); ctx.ellipse(coX, coY - 4, 16, 36, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(coX - 5, coY - 8, 1.8, 0, Math.PI * 2); ctx.arc(coX + 5, coY - 8, 1.8, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(coX, coY - 2, 4, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-    // Corn cob legs & smiling arms
-    ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(coX - 8, coY + 34); ctx.lineTo(coX - 14, coY + 62); ctx.moveTo(coX + 8, coY + 34); ctx.lineTo(coX + 14, coY + 62); ctx.stroke();
-    // Two Banana Ladies shopping with faces, legs & bags!
-    for (const [baX, baY, dress] of [[578, 314, "#f4d8e4"], [678, 322, "#f6f0d8"]]) {
-      ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.moveTo(baX - 5, baY + 32); ctx.lineTo(baX - 10, baY + 56); ctx.moveTo(baX + 6, baY + 32); ctx.lineTo(baX + 12, baY + 56); ctx.stroke();
-      ctx.fillStyle = dress;
-      D.roundRect(ctx, baX - 11, baY - 12, 22, 44, 7); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#f8e468";
-      ctx.beginPath(); ctx.ellipse(baX, baY - 26, 21, 13, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(baX + 6, baY - 26, 1.8, 0, Math.PI * 2); ctx.fill();
-      // Little shopping bag
-      ctx.fillStyle = "#f6e898"; D.roundRect(ctx, baX - 24, baY + 12, 16, 18, 3); ctx.fill(); ctx.stroke();
-    }
-    ctx.restore();
-
-    // 3. MIDDLE STREET: Tall Celery Lady walking a tiny green caterpillar + Onion Shopper + White Radish Lady with Green-Striped Parasol!
-    ctx.save();
-    // Tall Celery Lady (芹菜阿姨) strolling with tiny green caterpillar on a leash!
-    const ceX = 356 - Math.sin(t * 0.9) * 16, ceY = 390;
-    ctx.fillStyle = "#b8dc64"; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(ceX - 16, ceY + 34); ctx.lineTo(ceX + 16, ceY + 34); ctx.lineTo(ceX + 28, ceY + 62); ctx.lineTo(ceX - 28, ceY + 62); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#f2f8d8";
-    ctx.beginPath(); ctx.ellipse(ceX, ceY - 8, 16, 28, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Leafy celery crown
-    ctx.fillStyle = "#88cc44";
-    ctx.beginPath(); ctx.ellipse(ceX + 22, ceY - 46, 26, 12, -0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(ceX - 5, ceY - 14, 1.8, 0, Math.PI * 2); ctx.arc(ceX + 5, ceY - 14, 1.8, 0, Math.PI * 2); ctx.fill();
-    // Leash & tiny green caterpillar!
-    ctx.strokeStyle = INK; ctx.lineWidth = 1.3; ctx.setLineDash([3, 3]);
-    ctx.beginPath(); ctx.moveTo(ceX + 16, ceY + 34); ctx.quadraticCurveTo(ceX + 62, ceY + 54, ceX + 96, ceY + 34); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = "#88cc44";
-    for (let i = 0; i < 4; i++) {
-      ctx.beginPath(); ctx.arc(ceX + 96 + i * 11, ceY + 34 - Math.sin(t * 6 + i) * 2, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    }
-
-    // Celery lady legs & arms
-    ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(ceX - 8, ceY + 62); ctx.lineTo(ceX - 12, ceY + 80); ctx.moveTo(ceX + 8, ceY + 62); ctx.lineTo(ceX + 12, ceY + 80); ctx.stroke();
-
-    // Onion-head shopper with stem, legs & small veggie basket
-    ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(726, 434); ctx.lineTo(722, 462); ctx.moveTo(738, 434); ctx.lineTo(742, 462); ctx.stroke();
-    ctx.fillStyle = "#f6f0dc";
-    ctx.beginPath(); ctx.ellipse(732, 412, 18, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(732, 390); ctx.lineTo(728, 376); ctx.moveTo(732, 390); ctx.lineTo(740, 378); ctx.stroke();
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(726, 410, 1.8, 0, Math.PI * 2); ctx.arc(736, 410, 1.8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#d8c494"; D.roundRect(ctx, 698, 432, 18, 16, 3); ctx.fill(); ctx.stroke();
-
-    // White Radish Lady holding a GREEN-AND-WHITE STRIPED PARASOL + handbag & legs!
-    const raX = 858, raY = 474;
-    ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(raX - 8, raY + 34); ctx.lineTo(raX - 14, raY + 56); ctx.moveTo(raX + 8, raY + 34); ctx.lineTo(raX + 16, raY + 56); ctx.stroke();
-    ctx.fillStyle = "#f8f9fc";
-    ctx.beginPath(); ctx.ellipse(raX, raY, 22, 36, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#88cc44";
-    ctx.beginPath(); ctx.ellipse(raX + 6, raY - 38, 12, 6, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(raX - 6, raY - 8, 2, 0, Math.PI * 2); ctx.arc(raX + 4, raY - 8, 2, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(raX - 1, raY - 2, 4, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-    ctx.fillStyle = "#88cc44"; ctx.beginPath(); ctx.arc(raX - 14, raY + 24, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Parasol handle & green-white striped canopy
+    ctx.translate(235, 168);
     ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(raX - 38, raY - 6); ctx.lineTo(raX - 32, raY - 76); ctx.stroke();
-    ctx.fillStyle = "#68b848";
-    ctx.beginPath(); ctx.ellipse(raX - 32, raY - 76, 46, 22, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e6f2fc";
+    D.roundRect(ctx, -195, -96, 390, 182, 14); ctx.fill(); ctx.stroke();
+    // Hanging signs ("鲜鱼", "一尾")
     ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.ellipse(raX - 32, raY - 76, 18, 20, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    D.roundRect(ctx, -172, -84, 62, 26, 4); ctx.fill(); ctx.stroke();
+    D.roundRect(ctx, -98, -84, 62, 26, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.font = "bold 14px 'PingFang SC', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("鲜鱼", -141, -66); ctx.fillText("一尾", -67, -66);
+    // Green bell-pepper fishmonger (headband, blue apron)
+    D.drawPea(ctx, -10, -24, 18, { color: "#6ec040", noLegs: true, noShadow: true });
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(-26, -38, 32, 6); ctx.strokeRect(-26, -38, 32, 6);
+    ctx.fillStyle = "#5488c4"; ctx.fillRect(-20, -10, 20, 20); ctx.strokeRect(-20, -10, 20, 20);
+    // Wavy ice counter with fish, crabs, clams
+    ctx.fillStyle = "#c8e4fc";
+    D.roundRect(ctx, -180, 10, 360, 56, 8); ctx.fill(); ctx.stroke();
+    // Fish & red crab
+    ctx.fillStyle = "#78a4d4";
+    for (const fx of [-135, -75, -15]) {
+      ctx.beginPath(); ctx.ellipse(fx, 34, 18, 8, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = "#e85c4a";
+    ctx.beginPath(); ctx.ellipse(65, 36, 14, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Green apple lady shopping
+    D.drawPea(ctx, 142, 48, 16, { color: "#88cc44", dir: -1 });
     ctx.restore();
 
-    // 4. BOTTOM-LEFT: Ornate 「豆子银行」 dome building & Top-Hat Potato Gentleman!
+    // === TOP-RIGHT: Warm ochre/gold pottery & basketry shop ===
     ctx.save();
-    // Scalloped pale-blue-and-yellow dome roof
-    ctx.fillStyle = "#dce8f8"; ctx.strokeStyle = "#5278a8"; ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(0, 446); ctx.quadraticCurveTo(188, 434, 294, 520);
-    ctx.lineTo(272, 720); ctx.lineTo(0, 720); ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Yellow dome ribs
-    ctx.strokeStyle = "#e6d468"; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(16, 448); ctx.quadraticCurveTo(124, 494, 152, 540); ctx.moveTo(16, 448); ctx.quadraticCurveTo(196, 472, 248, 524); ctx.stroke();
-    // Arched sign band with clock + 「豆子银行」
-    ctx.fillStyle = "#f8fbff"; ctx.strokeStyle = "#5278a8"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(158, 608, 126, 62, -0.12, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
-    D.drawClock(ctx, 168, 548, 15, Math.PI * 0.85, Math.PI * 1.7, { bg: "#ffffff" });
-    ctx.fillStyle = "#3a5c88"; ctx.font = '700 22px "PingFang SC", sans-serif'; ctx.textAlign = "center";
-    ctx.fillText("豆子", 104, 594);
-    ctx.fillText("银行", 224, 578);
-    // Dapper potato gentleman in blue top hat walking out!
-    ctx.fillStyle = "#d8c07c"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.arc(204, 668, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#3c689c";
-    D.roundRect(ctx, 188, 604, 34, 36, 4); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(205, 640, 26, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(198, 666, 2, 0, Math.PI * 2); ctx.arc(212, 666, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(745, 168);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.fillStyle = "#f4d284";
+    D.roundRect(ctx, -210, -96, 420, 182, 14); ctx.fill(); ctx.stroke();
+    // Shelves of pottery jugs, bowls & woven baskets
+    ctx.fillStyle = "#fff6de";
+    D.roundRect(ctx, -190, -76, 380, 86, 6); ctx.fill(); ctx.stroke();
+    for (let k = 0; k < 7; k++) {
+      ctx.fillStyle = k % 2 === 0 ? "#c88848" : "#d8a858";
+      ctx.beginPath(); ctx.ellipse(-155 + k * 52, -46, 14, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e2b868";
+      D.roundRect(ctx, -168 + k * 52, -16, 26, 20, 4); ctx.fill(); ctx.stroke();
+    }
+    // Corn shopkeeper + banana shopper + white radish lady with green-and-white striped parasol!
+    D.drawPea(ctx, -78, 42, 16, { color: "#f6d84e" });
+    D.drawPea(ctx, 18, 46, 15, { color: "#f4c842" });
+    D.drawPea(ctx, 132, 46, 16, { color: "#f8f4ec" });
+    // Green-and-white striped parasol
+    ctx.beginPath(); ctx.moveTo(148, 42); ctx.lineTo(148, 6); ctx.stroke();
+    ctx.fillStyle = "#7cc440";
+    ctx.beginPath(); ctx.arc(148, 6, 28, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(148, 6, 28, Math.PI * 1.35, Math.PI * 1.65); ctx.lineTo(148, 6); ctx.closePath(); ctx.fill();
     ctx.restore();
 
-    // 5. FOREGROUND STARS: Spectacled Bean Dad & Little Peas in Blue Caps carrying Pink-Dot Bags & Yellow-Striped Boxes!
+    // === MIDDLE-LEFT: Tall celery/scallion character walking a tiny green caterpillar on a leash! ===
     ctx.save();
-    const walkX = p * 95;
-    // Far-left trailing little pea carrying a yellow-striped bag!
-    D.drawPea(ctx, 64 + walkX * 0.4, 316 - Math.abs(Math.sin(t * 5.5)) * 6, 17, { cap: true, capColor: "#4874a8" });
-    drawBakeryPkg(ctx, 90 + walkX * 0.4, 314, "stripes", 0.78);
-
-    // Group marching happily to the right!
-    const dadX = 638 + walkX, dadY = 578;
-    // Pea 1 (back-left) carrying pink-polka-dot bag
-    const p1y = 516 - Math.abs(Math.sin(t * 5.6)) * 8;
-    D.drawPea(ctx, dadX - 210, p1y, 21, { cap: true, capColor: "#4874a8", legL: Math.sin(t * 5.6) * 0.5, legR: -Math.sin(t * 5.6) * 0.5 });
-    drawBakeryPkg(ctx, dadX - 182, p1y - 24, "dots", 0.95);
-
-    // Pea 2 carrying yellow-striped box/bag
-    const p2y = 540 - Math.abs(Math.sin(t * 5.6 + 0.7)) * 8;
-    D.drawPea(ctx, dadX - 108, p2y, 21, { cap: true, capColor: "#4874a8", legL: Math.sin(t * 5.6 + 0.7) * 0.5, legR: -Math.sin(t * 5.6 + 0.7) * 0.5 });
-    drawBakeryPkg(ctx, dadX - 80, p2y - 2, "stripes", 0.95);
-
-    // Bean Dad carrying black briefcase + white shopping bag in left hand & brown bread bag in right hand!
-    D.drawDad(ctx, dadX, dadY, 1.15, { dir: 1, walk: t * 5.4, armL: 0.45, armR: 0.35 });
-    // Dad's white shopping bag & black briefcase behind
-    ctx.fillStyle = "#2b323a"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    D.roundRect(ctx, dadX - 74, dadY + 14, 30, 34, 3); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#fffdf6";
-    D.roundRect(ctx, dadX - 96, dadY + 16, 36, 40, 3); ctx.fill(); ctx.stroke();
-    // Dad's brown paper bread bag in front
-    drawBakeryPkg(ctx, dadX + 54, dadY - 4, "dad", 1.0);
-
-    // Pea 3 (bottom-center) carrying pink-polka-dot bag
-    const p3y = 668 - Math.abs(Math.sin(t * 5.6 + 1.4)) * 8;
-    D.drawPea(ctx, dadX - 24, p3y, 21, { cap: true, capColor: "#4874a8", legL: Math.sin(t * 5.6 + 1.4) * 0.5, legR: -Math.sin(t * 5.6 + 1.4) * 0.5 });
-    drawBakeryPkg(ctx, dadX - 52, p3y - 6, "dots", 0.95);
-
-    // Pea 4 (front-right) carrying yellow-striped bag
-    const p4y = 626 - Math.abs(Math.sin(t * 5.6 + 2.1)) * 8;
-    D.drawPea(ctx, dadX + 104, p4y, 21, { cap: true, capColor: "#4874a8", legL: Math.sin(t * 5.6 + 2.1) * 0.5, legR: -Math.sin(t * 5.6 + 2.1) * 0.5 });
-    drawBakeryPkg(ctx, dadX + 136, p4y - 8, "stripes", 0.98);
-
-    // Pea 5 (bottom-right) carrying tied pink-polka-dot bundle!
-    const p5y = 682 - Math.abs(Math.sin(t * 5.6 + 2.8)) * 7;
-    D.drawPea(ctx, dadX + 196, p5y, 21, { cap: true, capColor: "#4874a8", legL: Math.sin(t * 5.6 + 2.8) * 0.5, legR: -Math.sin(t * 5.6 + 2.8) * 0.5 });
-    drawBakeryPkg(ctx, dadX + 226, p5y - 20, "bundle", 1.0);
+    ctx.translate(185, 345);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.fillStyle = "#88cc44";
+    D.roundRect(ctx, -10, -34, 20, 56, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(-4, -18, 2, 0, Math.PI * 2); ctx.arc(4, -18, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(10, -2); ctx.quadraticCurveTo(38, 18, 62, 18); ctx.stroke();
+    // Tiny green caterpillar
+    ctx.fillStyle = "#7ec440";
+    for (let c = 0; c < 4; c++) {
+      ctx.beginPath(); ctx.arc(68 + c * 9, 18 - Math.sin(t * 6 + c) * 2, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
     ctx.restore();
+
+    // === BOTTOM-LEFT: Ornate blue-and-white domed "豆子银行" (Bean Bank) with yellow top-hat banker! ===
+    drawBeanBank(ctx, 185, 592, 1.02, true);
+
+    // === BOTTOM-CENTER-RIGHT (WELL INSIDE FRAME!): Dad & ALL 5 little green beans carrying polka-dot bread bags & striped bread boxes! ===
+    const baseX = 390 + p * 55;
+    D.drawDad(ctx, baseX, 535, 1.02, { dir: 1, walk: t * 4.5, briefcase: true, armR: 0.35 });
+    // Tan shopping bag & brown bread bag in Dad's right hand
+    ctx.fillStyle = "#e8c488"; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
+    D.roundRect(ctx, baseX + 26, 542, 24, 28, 4); ctx.fill(); ctx.stroke();
+
+    // ALL 5 little green beans in blue caps walking home with pink polka-dot bags ("你拿一袋") & yellow striped boxes ("我拿一盒")!
+    const offsets = [[82, 562], [162, 546], [242, 566], [322, 548], [402, 564]];
+    for (let i = 0; i < 5; i++) {
+      const px = baseX + offsets[i][0];
+      const py = offsets[i][1] - Math.abs(Math.sin(t * 6 + i * 0.8)) * 7;
+      D.drawPea(ctx, px, py, 19, {
+        cap: true, capColor: "#5488c4",
+        legL: Math.sin(t * 6 + i) * 0.5, legR: -Math.sin(t * 6 + i) * 0.5,
+        armL: 0.2, armR: -0.3
+      });
+      if (i % 2 === 0) {
+        // Pink polka-dot bread bag ("你拿一袋")
+        ctx.fillStyle = "#ffe4ec"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+        D.roundRect(ctx, px + 18, py - 8, 22, 26, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#e85c78";
+        for (const [dx, dy] of [[24, 0], [34, 2], [29, 10]]) {
+          ctx.beginPath(); ctx.arc(px + dx, py + dy, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        // Yellow-and-white striped bread box ("我拿一盒")
+        ctx.fillStyle = "#fce058"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+        D.roundRect(ctx, px + 16, py - 4, 28, 20, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(px + 22, py - 3, 6, 18); ctx.fillRect(px + 34, py - 3, 6, 18);
+      }
+    }
 
     D.drawCaption(ctx, text, W);
   };
 
   // p17: 回到家，先洗澡，
   SCENES.p17 = function (ctx, t, p, W, H, text) {
-    D.fillPaper(ctx, W, H, "#e4eef8", "#edf4fc");
+    D.fillPaper(ctx, W, H, "#f8fafd", "#e4eef8");
 
-    // Blue-white tiled bathroom floor!
+    // === LEFT BATHROOM AREA: Green-and-white checkered tile floor + purple diamond night window + light-blue arched window ===
     ctx.save();
-    ctx.strokeStyle = "rgba(110, 152, 204, 0.35)"; ctx.lineWidth = 1.5;
-    for (let x = 0; x < W; x += 48) {
-      ctx.beginPath(); ctx.moveTo(x, 340); ctx.lineTo(x - 120, H); ctx.stroke();
-    }
-    for (let y = 340; y < H; y += 42) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    // Bathroom wall
+    ctx.fillStyle = "#eaf4fc"; ctx.fillRect(0, 0, 565, 215);
+    // Purple diamond-latticed night window with glowing star (clipped cleanly!)
+    ctx.save();
+    D.roundRect(ctx, 48, 42, 138, 128, 8); ctx.fillStyle = "#5c4c96"; ctx.fill(); ctx.clip();
+    ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1.4;
+    for (let k = -3; k <= 5; k++) {
+      ctx.beginPath(); ctx.moveTo(48 + k * 30, 42); ctx.lineTo(48 + k * 30 + 128, 170); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(48 + k * 30 + 128, 42); ctx.lineTo(48 + k * 30, 170); ctx.stroke();
     }
     ctx.restore();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; D.roundRect(ctx, 48, 42, 138, 128, 8); ctx.stroke();
+    ctx.fillStyle = "#fce468";
+    ctx.beginPath(); ctx.arc(138, 82, 7, 0, Math.PI * 2); ctx.fill();
+    // Light-blue arched window
+    ctx.fillStyle = "#b8daf6"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(222, 170); ctx.lineTo(222, 102); ctx.arc(285, 102, 63, Math.PI, 0); ctx.lineTo(348, 170); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    // Yellow changing counter + blue baby scale on top-right (faithful to book!)
-    ctx.fillStyle = "#f2e266"; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
-    D.roundRect(ctx, 645, 225, 310, 150, 12); ctx.fill(); ctx.stroke();
-    // Blue scale
-    ctx.fillStyle = "#48689c";
-    ctx.beginPath(); ctx.arc(715, 205, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Green-and-white checkered tile floor (y=215..525)
+    for (let row = 0; row < 8; row++) {
+      for (let col = 0; col < 14; col++) {
+        ctx.fillStyle = (row + col) % 2 === 0 ? "#ffffff" : "#cde8b4";
+        ctx.fillRect(col * 40.5, 215 + row * 39, 40.5, 39);
+      }
+    }
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.strokeRect(0, 215, 565, 312);
+    ctx.restore();
+
+    // Soap-suds bean washing hair (upper-left) + yellow rubber duck!
+    D.drawPea(ctx, 118, 286, 19, { armL: -1.1, armR: -1.1 });
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+    for (const [sx, sy, sr] of [[106, 264, 9], [118, 258, 11], [132, 264, 9]]) {
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    // Yellow rubber duck
+    ctx.fillStyle = "#fce048"; ctx.beginPath(); ctx.ellipse(178, 306, 11, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(172, 298, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Flower-shaped showerhead spraying a bean scrubbing its back with towel!
+    ctx.save();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(418, 175); ctx.lineTo(418, 206); ctx.stroke();
+    ctx.fillStyle = "#f4cf44";
+    ctx.beginPath(); ctx.arc(418, 214, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#68b4f4"; ctx.lineWidth = 1.8; ctx.setLineDash([5, 5]);
+    for (const dx of [-16, -6, 6, 16]) {
+      ctx.beginPath(); ctx.moveTo(418 + dx * 0.4, 226); ctx.lineTo(418 + dx, 290); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+    D.drawPea(ctx, 418, 298, 19, { armL: -0.6, armR: 0.5 });
+
+    // Bean carrying washbasin in center-right of bathroom
+    D.drawPea(ctx, 505, 425, 18, { armL: 0.4, armR: 0.4 });
+    ctx.fillStyle = "#fce058"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.ellipse(475, 442, 16, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // White oval bathtub with Dad Bean bathing splashing little green bean + blue spouting whale + 2 sailboats + bean by tub edge!
+    ctx.save();
+    ctx.translate(245, 428);
+    // Dad kneeling behind tub
+    D.drawDad(ctx, -85, -18, 0.92, { dir: 1, armR: 0.35 + Math.sin(t * 7) * 0.15 });
+    // Bathtub body
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(0, 12, 118, 46, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#a8daf8";
+    ctx.beginPath(); ctx.ellipse(0, 8, 102, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Splashing little bean inside tub
+    D.drawPea(ctx, -28, -4 + Math.sin(t * 6) * 3, 17, { noLegs: true, noShadow: true, armL: -0.9, armR: -0.9 });
+    // Blue spouting whale toy!
+    ctx.fillStyle = "#548cd4";
+    ctx.beginPath(); ctx.ellipse(42, 8, 22, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#68b4f4"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(42, -5); ctx.quadraticCurveTo(34, -22, 26, -12); ctx.moveTo(42, -5); ctx.quadraticCurveTo(50, -22, 58, -12); ctx.stroke();
+    // 2 tiny toy sailboats
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+    for (const [bx, by] of [[-70, 16], [10, 24]]) {
+      ctx.beginPath(); ctx.moveTo(bx - 10, by); ctx.lineTo(bx + 10, by); ctx.lineTo(bx + 6, by + 6); ctx.lineTo(bx - 6, by + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by - 14); ctx.lineTo(bx + 9, by - 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+    // Bean standing by tub edge playing with boat
+    D.drawPea(ctx, 385, 445, 18, { dir: -1, armL: 0.3 });
+
+    // === TOP-RIGHT CHANGING AREA: Yellow-and-white vertical striped walls, scale, growth chart, Mom drying Baby Bean, white bassinet! ===
+    ctx.save();
+    for (let sx = 565; sx < W; sx += 26) {
+      ctx.fillStyle = ((sx - 565) / 26) % 2 === 0 ? "#fff8d6" : "#ffffff";
+      ctx.fillRect(sx, 0, 26, 285);
+    }
+    ctx.fillStyle = "#fce274"; ctx.fillRect(565, 285, W - 565, 242);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.strokeRect(565, 0, W - 565, 527);
+    // Growth chart with red pencil on wall
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(685, 115, 22, 168); ctx.strokeRect(685, 115, 22, 168);
+    ctx.fillStyle = "#e8584a"; ctx.fillRect(712, 188, 22, 6);
+    // Blue standing scale
+    ctx.fillStyle = "#6ca4e2";
+    D.roundRect(ctx, 608, 335, 44, 34, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(630, 352, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Mom kneeling drying Baby Bean with white towel
+    D.drawMom(ctx, 738, 392, 0.95, { dir: 1, apron: true, headscarf: true, armR: 0.35 });
+    D.drawBaby(ctx, 804, 418, 1.0, {});
+    // White baby bassinet on far right
     ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(715, 205, 20, 0, Math.PI * 2); ctx.fill();
-    // Bean Mom drying Baby Pea with soft white towel!
-    D.drawMom(ctx, 845, 295, 0.95, { dir: -1, headscarf: false, apron: true, armL: 0.4 + Math.sin(t * 6) * 0.2 });
-    D.drawBaby(ctx, 770, 315 + Math.sin(t * 5) * 3, 1.0, {});
-
-    // Round white bathtub on bottom-left with Bean Dad & little peas splashing!
-    ctx.save();
-    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.ellipse(295, 535, 215, 118, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#96c8f0";
-    ctx.beginPath(); ctx.ellipse(295, 525, 188, 92, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Dad in tub
-    D.drawDad(ctx, 240, 495 + Math.sin(t * 3) * 4, 1.0, { noLegs: true, noShadow: true, armL: -0.4, armR: -0.6 });
-    // 3 peas splashing in tub
-    D.drawPea(ctx, 165, 530 + Math.sin(t * 5) * 6, 18, { noLegs: true, noShadow: true });
-    D.drawPea(ctx, 325, 505 + Math.cos(t * 5.5) * 6, 18, { noLegs: true, noShadow: true });
-    D.drawPea(ctx, 395, 545 + Math.sin(t * 4.8 + 1) * 6, 18, { noLegs: true, noShadow: true });
+    ctx.beginPath(); ctx.ellipse(915, 398, 52, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(875, 416); ctx.lineTo(870, 456); ctx.moveTo(955, 416); ctx.lineTo(960, 456); ctx.stroke();
     ctx.restore();
 
-    // Shower head spraying over one happy pea in center!
+    // === BOTTOM FOREGROUND: Scalloped white-and-brown kitchen counter with hanging utensils, pots, kettles & clock! ===
     ctx.save();
-    ctx.strokeStyle = INK; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(560, 120); ctx.lineTo(560, 220); ctx.stroke();
-    ctx.fillStyle = "#d8e6f4";
-    ctx.beginPath(); ctx.moveTo(542, 220); ctx.lineTo(578, 220); ctx.lineTo(588, 240); ctx.lineTo(532, 240); ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Spray lines
-    ctx.strokeStyle = "#5aa9e6"; ctx.lineWidth = 2;
-    for (let i = -3; i <= 3; i++) {
-      const off = (t * 60 + i * 10) % 24;
-      ctx.beginPath(); ctx.moveTo(560 + i * 7, 245 + off); ctx.lineTo(560 + i * 10, 265 + off); ctx.stroke();
+    ctx.fillStyle = "#e8c494"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.fillRect(0, 527, W, H - 527);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 527, W, 38); ctx.strokeRect(0, 527, W, 38);
+    // Hanging utensils (ladles, spatulas, whisk)
+    ctx.strokeStyle = "#485868"; ctx.lineWidth = 2.2;
+    for (let u = 0; u < 6; u++) {
+      const ux = 115 + u * 58;
+      ctx.beginPath(); ctx.moveTo(ux, 565); ctx.lineTo(ux, 616); ctx.stroke();
+      ctx.fillStyle = "#b8c8d8";
+      ctx.beginPath(); ctx.arc(ux, 624, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
-    D.drawPea(ctx, 560, 385 + Math.sin(t * 6) * 4, 21, { armL: -0.9, armR: -0.9 });
+    // Pots, yellow kettle & spice jars on counter
+    ctx.fillStyle = "#f4cf44"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(545, 514, 24, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#d8e4f0"; D.roundRect(ctx, 610, 496, 48, 32, 5); ctx.fill(); ctx.stroke();
+    for (let j = 0; j < 4; j++) {
+      ctx.fillStyle = j % 2 === 0 ? "#e86858" : "#7cc440";
+      D.roundRect(ctx, 695 + j * 30, 502, 20, 26, 4); ctx.fill(); ctx.stroke();
+    }
+    // Wall clock on column
+    D.drawClock(ctx, 565, 595, 22, -Math.PI * 0.15, Math.PI * 0.5, { face: "#ffffff" });
     ctx.restore();
-
-    // Rising iridescent soap bubbles!
-    for (let i = 0; i < 14; i++) {
-      const bp = (t * 0.35 + i * 0.17) % 1;
-      const bx = 140 + ((i * 67) % 460) + Math.sin(t * 2 + i) * 16;
-      const by = 560 - bp * 420;
-      const br = 8 + (i % 4) * 4;
-      ctx.save();
-      ctx.globalAlpha = Math.sin(bp * Math.PI) * 0.85;
-      ctx.fillStyle = "rgba(210, 238, 255, 0.55)";
-      ctx.strokeStyle = "#5aa9e6"; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(bx - br * 0.3, by - br * 0.3, br * 0.25, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
 
     D.drawCaption(ctx, text, W);
   };
 
-  // p18: 洗干净，吃晚饭——  (faithful to the picture-book spread)
+
   SCENES.p18 = function (ctx, t, p, W, H, text) {
     D.fillPaper(ctx, W, H, "#f3f6fb", "#f7f8f4");
 
@@ -2022,235 +2001,429 @@
   };
 
   // p20: 开开心心玩一会儿…… (Faithful to original book: blue grand piano with 2 little peas playing on stools on left, purple sofa with 2 little peas lounging + floor lamp & potted plant on right, Mom & Dad watching warmly from bottom-left!)
+// p20: 开开心心玩一会儿……
   SCENES.p20 = function (ctx, t, p, W, H, text) {
-    D.fillPaper(ctx, W, H, "#e4ebf4", "#eef2f8");
+    D.fillPaper(ctx, W, H, "#d8e0dc", "#ccd6d2");
 
-    // Warm yellow top wall band (faithful to book!)
-    ctx.fillStyle = "#f2e45e";
-    ctx.fillRect(0, 0, W, 150);
-
-    // Living room floor
-    ctx.fillStyle = "#dce3ec";
-    ctx.fillRect(0, 150, W, H - 150);
-
-    // Standing lamp with pink/white shade casting warm glow behind purple sofa
+    // Top: PURPLE-BLUE DIAMOND-PATTERNED CURTAIN / WALLPAPER with scalloped hem & tassel cords!
     ctx.save();
-    ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.moveTo(745, 455); ctx.lineTo(745, 225); ctx.quadraticCurveTo(745, 192, 710, 200); ctx.stroke();
-    ctx.fillStyle = "#f4b8c8";
-    ctx.beginPath(); ctx.moveTo(672, 245); ctx.lineTo(748, 245); ctx.lineTo(732, 198); ctx.lineTo(688, 198); ctx.closePath(); ctx.fill(); ctx.stroke();
-    const glow = ctx.createRadialGradient(710, 260, 12, 710, 320, 190);
-    glow.addColorStop(0, "rgba(255, 232, 200, 0.45)");
-    glow.addColorStop(1, "rgba(255, 232, 200, 0)");
-    ctx.fillStyle = glow;
-    ctx.beginPath(); ctx.arc(710, 310, 190, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#6c72b8";
+    ctx.fillRect(0, 0, W, 242);
+    ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 1.5;
+    for (let k = -6; k <= 26; k++) {
+      ctx.beginPath(); ctx.moveTo(k * 48, 0); ctx.lineTo(k * 48 + 242, 242); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(k * 48 + 242, 0); ctx.lineTo(k * 48, 242); ctx.stroke();
+    }
+    // Scalloped hem
+    ctx.fillStyle = "#6c72b8"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    for (let sx = 0; sx < W; sx += 40) {
+      ctx.beginPath(); ctx.arc(sx + 20, 242, 20, 0, Math.PI); ctx.fill(); ctx.stroke();
+    }
+    // Tassel cords on left
+    ctx.strokeStyle = "#f4cf44"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(42, 0); ctx.quadraticCurveTo(54, 140, 38, 225); ctx.stroke();
+    ctx.fillStyle = "#f4cf44"; ctx.beginPath(); ctx.ellipse(38, 232, 7, 12, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
-    // Ornate potted pineapple-style plant at far right
+    // === UPPER-LEFT: Blue grand piano (open lid) + sheet music + 2 little green beans on round white stools playing duet! ===
     ctx.save();
-    ctx.fillStyle = "#e8eff8"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(915, 365, 22, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#76b856";
-    ctx.beginPath(); ctx.ellipse(915, 318, 26, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.restore();
-
-    // Iconic BLUE GRAND PIANO on the left!
-    ctx.save();
-    ctx.fillStyle = "#487ec4"; ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+    ctx.translate(225, 315);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.1;
+    // Piano legs
+    ctx.fillStyle = "#486eb4";
+    ctx.fillRect(-102, 26, 12, 62); ctx.strokeRect(-102, 26, 12, 62);
+    ctx.fillRect(88, 26, 12, 62); ctx.strokeRect(88, 26, 12, 62);
+    ctx.fillRect(-8, 26, 12, 56); ctx.strokeRect(-8, 26, 12, 56);
+    // Grand piano curved blue body
+    ctx.fillStyle = "#5a84cc";
     ctx.beginPath();
-    ctx.moveTo(95, 340); ctx.lineTo(205, 165); ctx.quadraticCurveTo(385, 168, 435, 265); ctx.lineTo(435, 340);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#5c92d6";
-    D.roundRect(ctx, 82, 336, 375, 58, 10); ctx.fill(); ctx.stroke();
+    ctx.moveTo(-115, 28); ctx.lineTo(-115, -24); ctx.bezierCurveTo(-115, -86, 20, -90, 56, -46);
+    ctx.quadraticCurveTo(106, -34, 115, 28); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Open lid propped up
+    ctx.fillStyle = "#3c5e9e";
+    ctx.beginPath(); ctx.moveTo(-105, -26); ctx.lineTo(-76, -112); ctx.lineTo(54, -84); ctx.lineTo(28, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // White keyboard & black keys
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(102, 348, 336, 26); ctx.strokeRect(102, 348, 336, 26);
-    ctx.fillStyle = "#2b3847";
-    for (let kx = 114; kx < 424; kx += 18) {
-      ctx.fillRect(kx, 348, 8, 15);
-    }
+    D.roundRect(ctx, -98, 12, 196, 18, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    for (let k = -86; k <= 82; k += 18) ctx.fillRect(k, 12, 7, 10);
     // Open sheet music stand
-    ctx.fillStyle = "#fffef6";
-    ctx.beginPath(); ctx.moveTo(212, 336); ctx.lineTo(222, 286); ctx.lineTo(318, 286); ctx.lineTo(328, 336); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "rgba(42,58,74,0.45)"; ctx.lineWidth = 1.3;
-    for (let ly = 298; ly <= 324; ly += 8) {
-      ctx.beginPath(); ctx.moveTo(228, ly); ctx.lineTo(265, ly); ctx.moveTo(275, ly); ctx.lineTo(312, ly); ctx.stroke();
-    }
-    ctx.fillStyle = "#487ec4"; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
-    ctx.fillRect(112, 394, 14, 92); ctx.strokeRect(112, 394, 14, 92);
-    ctx.fillRect(408, 394, 14, 92); ctx.strokeRect(408, 394, 14, 92);
-    ctx.restore();
-
-    // Two white round stools + 2 little peas happily playing the blue grand piano together!
-    for (let i = 0; i < 2; i++) {
-      const sx = 228 + i * 94;
-      const playBob = Math.sin(t * 7 + i * 1.4) * 4;
-      ctx.save();
-      ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.moveTo(sx, 425); ctx.lineTo(sx, 488); ctx.moveTo(sx - 20, 492); ctx.lineTo(sx + 20, 492); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    D.roundRect(ctx, -28, -22, 56, 30, 3); ctx.fill(); ctx.stroke();
+    // 2 round white piano stools + 2 beans playing duet!
+    for (const [sx, idx] of [[-46, 0], [42, 1]]) {
       ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.ellipse(sx, 424, 24, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.restore();
-      D.drawPea(ctx, sx, 394 + playBob, 24, {
-        noLegs: true,
-        armL: -0.55 + playBob * 0.05,
-        armR: -0.55 - playBob * 0.05
+      ctx.beginPath(); ctx.ellipse(sx, 78, 20, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx - 10, 84); ctx.lineTo(sx - 12, 104); ctx.moveTo(sx + 10, 84); ctx.lineTo(sx + 12, 104); ctx.stroke();
+      D.drawPea(ctx, sx, 56 - Math.abs(Math.sin(t * 7 + idx)) * 4, 19, {
+        noLegs: true, noShadow: true,
+        armL: -0.7 + Math.sin(t * 9 + idx) * 0.25,
+        armR: -0.7 - Math.sin(t * 9 + idx) * 0.25
       });
     }
-
-    // Floating musical notes drifting up from the piano!
-    const notes = ["♪", "♫", "♩", "♪", "♫"];
-    for (let i = 0; i < 5; i++) {
-      const np = (t * 0.36 + i * 0.2) % 1;
-      const nx = 165 + i * 56 + Math.sin(t * 3 + i) * 14;
-      const ny = 305 - np * 170;
-      ctx.fillStyle = "rgba(64, 100, 168, " + (1 - np).toFixed(2) + ")";
-      ctx.font = "bold 26px sans-serif";
-      ctx.fillText(notes[i], nx, ny);
-    }
-
-    // Soft PURPLE SOFA on the right with 2 little peas lounging & bouncing happily!
-    ctx.save();
-    ctx.translate(775, 470);
-    ctx.rotate(0.24);
-    ctx.fillStyle = "#8a72bc"; ctx.strokeStyle = INK; ctx.lineWidth = 2.3;
-    D.roundRect(ctx, -150, -72, 300, 140, 32); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#a28cd4";
-    D.roundRect(ctx, -132, -46, 264, 96, 22); ctx.fill(); ctx.stroke();
     ctx.restore();
-    D.drawPea(ctx, 738, 438 - Math.abs(Math.sin(t * 4.2)) * 7, 23, { armL: -0.6, armR: -0.6, openMouth: true });
-    D.drawPea(ctx, 816, 502 - Math.abs(Math.cos(t * 4.2)) * 7, 23, { armL: -0.5, armR: -0.5 });
 
-    // 5th little pea listening happily on carpet + Bean Dad & Bean Mom watching warmly from bottom-left!
-    D.drawPea(ctx, 565, 622 - Math.abs(Math.sin(t * 4.5)) * 6, 21, { armL: -0.6, armR: -0.6 });
-    D.drawMom(ctx, 138, 662 + Math.sin(t * 2.5) * 2.5, 1.15, { dir: 1, headscarf: false });
-    D.drawDad(ctx, 292, 658 + Math.sin(t * 2.8) * 2.5, 1.15, { dir: 1, noLegs: true });
+    // === CENTER-RIGHT: Ornate curly white floor lamp casting warm light cone onto purple striped chaise with 2 lounging beans! ===
+    ctx.save();
+    ctx.translate(585, 345);
+    // Warm light cone
+    const cone = ctx.createRadialGradient(0, -58, 10, 20, 35, 165);
+    cone.addColorStop(0, "rgba(255, 240, 170, 0.55)");
+    cone.addColorStop(1, "rgba(255, 240, 170, 0)");
+    ctx.fillStyle = cone;
+    ctx.beginPath(); ctx.moveTo(-26, -58); ctx.lineTo(26, -58); ctx.lineTo(135, 130); ctx.lineTo(-105, 130); ctx.closePath(); ctx.fill();
+    // Curly white stand
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(0, 95); ctx.lineTo(0, -55); ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 95); ctx.lineTo(0, -55); ctx.moveTo(-22, 95); ctx.quadraticCurveTo(0, 76, 22, 95); ctx.stroke();
+    // Pink-lined white bell shade
+    ctx.fillStyle = "#fce0e8";
+    ctx.beginPath(); ctx.moveTo(-28, -55); ctx.quadraticCurveTo(0, -104, 28, -55); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Purple striped chaise/sofa with 2 little green beans lounging!
+    ctx.save();
+    ctx.translate(685, 428);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.fillStyle = "#9682c8";
+    D.roundRect(ctx, -98, -28, 196, 62, 18); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#b4a4dc";
+    for (let sx = -76; sx <= 76; sx += 26) ctx.fillRect(sx, -24, 10, 54);
+    ctx.strokeRect(-98, -28, 196, 62);
+    D.drawPea(ctx, -36, -6, 18, { rot: -0.25, noLegs: true, noShadow: true });
+    D.drawPea(ctx, 42, -8, 18, { rot: 0.2, noLegs: true, noShadow: true });
+    ctx.restore();
+
+    // === FAR RIGHT: White-and-green tall pedestal stand with potted pineapple plant! ===
+    ctx.save();
+    ctx.translate(902, 415);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    // Tall white pedestal stand
+    ctx.fillStyle = "#ffffff";
+    D.roundRect(ctx, -28, 12, 56, 12, 4); ctx.fill(); ctx.stroke();
+    ctx.fillRect(-10, 24, 20, 78); ctx.strokeRect(-10, 24, 20, 78);
+    ctx.fillStyle = "#7cc440";
+    D.roundRect(ctx, -24, 96, 48, 12, 4); ctx.fill(); ctx.stroke();
+    // Pot + spiky pineapple plant!
+    ctx.fillStyle = "#d89448";
+    ctx.beginPath(); ctx.moveTo(-22, -22); ctx.lineTo(-16, 12); ctx.lineTo(16, 12); ctx.lineTo(22, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Spiky green leaves
+    ctx.fillStyle = "#6cb23c";
+    for (const ang of [-0.7, -0.35, 0, 0.35, 0.7]) {
+      ctx.save(); ctx.translate(0, -24); ctx.rotate(ang);
+      ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(0, -54); ctx.lineTo(5, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    // Golden pineapple fruit in center
+    ctx.fillStyle = "#f2b838";
+    ctx.beginPath(); ctx.ellipse(0, -34, 14, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // === BOTTOM-LEFT: Purple tufted sofa (seen from behind) with Mom & Dad sitting cozily side-by-side! ===
+    ctx.save();
+    ctx.translate(215, 575);
+    // Mom & Dad sitting on sofa
+    D.drawMom(ctx, -38, -28, 0.95, { dir: 1, apron: false, headscarf: true, noLegs: true, noShadow: true });
+    D.drawDad(ctx, 42, -32, 0.95, { dir: -1, noLegs: true, noShadow: true });
+    // Purple tufted sofa back in foreground
+    ctx.fillStyle = "#7e68b4"; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+    D.roundRect(ctx, -126, -12, 252, 86, 22); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#9882cc";
+    for (const tx of [-78, -26, 26, 78]) {
+      ctx.beginPath(); ctx.arc(tx, 22, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+
+    // === BOTTOM-CENTER-RIGHT: Baby Bean & 5th little green bean playing with wheeled robot toy & colorful caterpillar beads! ===
+    D.drawBaby(ctx, 522, 588, 1.05, {});
+    D.drawPea(ctx, 642, 578 - Math.abs(Math.sin(t * 5)) * 5, 19, { dir: -1, armL: 0.4, armR: -0.4 });
+    // Wheeled robot/tricycle toy
+    ctx.save();
+    ctx.translate(580, 598);
+    ctx.fillStyle = "#e85c52"; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
+    D.roundRect(ctx, -18, -22, 36, 26, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fce058"; ctx.beginPath(); ctx.arc(0, -10, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#485868"; ctx.beginPath(); ctx.arc(-12, 8, 7, 0, Math.PI * 2); ctx.arc(12, 8, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // Colorful caterpillar beads string
+    const beadCols = ["#e85c52", "#f4cf44", "#7cc440", "#5488c4", "#a86cc4"];
+    for (let b = 0; b < 5; b++) {
+      ctx.fillStyle = beadCols[b]; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(698 + b * 17, 616 + Math.sin(t * 4 + b) * 3, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
 
     D.drawCaption(ctx, text, W);
   };
 
   // p21: 时间到了，该上床睡觉啦。
   SCENES.p21 = function (ctx, t, p, W, H, text) {
-    D.fillPaper(ctx, W, H, "#273878", "#1f2e66");
+    // Deep royal-blue night wall & slate-blue-grey floor!
+    D.fillPaper(ctx, W, H, "#283a6e", "#1e2e5c");
+    ctx.fillStyle = "#4a5a78";
+    ctx.fillRect(0, 445, W, H - 445);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 445); ctx.lineTo(W, 445); ctx.stroke();
 
-    // Cozy floor band
-    ctx.fillStyle = "#3f518f";
-    ctx.fillRect(0, 515, W, 205);
-
-    // Wall clock showing bedtime (8:30) + wooden cabinet on left
-    ctx.fillStyle = "#5c4a38"; ctx.strokeStyle = "#182040"; ctx.lineWidth = 2.2;
-    D.roundRect(ctx, 85, 315, 118, 200, 6); ctx.fill(); ctx.stroke();
-    D.drawClock(ctx, 144, 245, 30, Math.PI * 0.85, Math.PI / 2);
-
-    // Glowing white floor lamp casting soft cone of light (faithful to book!)
+    // === LEFT WALL: Carved brown filigree wooden cabinet + orange vase with blue leaves + tall arched mantel clock (9:00)! ===
     ctx.save();
-    const cone = ctx.createRadialGradient(340, 320, 10, 340, 420, 220);
-    cone.addColorStop(0, "rgba(255, 252, 232, 0.72)");
-    cone.addColorStop(1, "rgba(255, 252, 232, 0)");
-    ctx.fillStyle = cone;
-    ctx.beginPath(); ctx.moveTo(340, 260); ctx.lineTo(190, 560); ctx.lineTo(490, 560); ctx.closePath(); ctx.fill();
-    // Lamp stand & white pleated shade
-    ctx.strokeStyle = "#dce6f8"; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(340, 315); ctx.lineTo(340, 540); ctx.stroke();
-    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(312, 245); ctx.lineTo(368, 245); ctx.lineTo(405, 335); ctx.lineTo(275, 335); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.translate(152, 378);
+    ctx.fillStyle = "#8a5a36"; ctx.strokeStyle = INK; ctx.lineWidth = 2.1;
+    D.roundRect(ctx, -92, -32, 184, 118, 8); ctx.fill(); ctx.stroke();
+    // Carved filigree panels
+    ctx.strokeStyle = "#b88454"; ctx.lineWidth = 1.8;
+    D.roundRect(ctx, -78, -18, 68, 86, 6); ctx.stroke();
+    D.roundRect(ctx, 10, -18, 68, 86, 6); ctx.stroke();
+    // Orange vase with blue leaves
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
+    ctx.fillStyle = "#6ca4e2";
+    for (const ang of [-0.5, 0, 0.5]) {
+      ctx.save(); ctx.translate(-46, -68); ctx.rotate(ang);
+      ctx.beginPath(); ctx.ellipse(0, -16, 6, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.fillStyle = "#e87838";
+    ctx.beginPath(); ctx.ellipse(-46, -48, 16, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Tall arched mantel clock showing 9:00!
+    ctx.fillStyle = "#c89854";
+    ctx.beginPath(); ctx.moveTo(14, -32); ctx.lineTo(14, -92); ctx.arc(46, -92, 32, Math.PI, 0); ctx.lineTo(78, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
+    D.drawClock(ctx, 46, -86, 21, Math.PI, -Math.PI * 0.5, { face: "#ffffff" });
     ctx.restore();
 
-    // Gramophone at bottom-left
-    ctx.fillStyle = "#8a623c"; ctx.strokeStyle = "#182040"; ctx.lineWidth = 2;
-    D.roundRect(ctx, 90, 585, 86, 52, 6); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#c8d4e8";
-    ctx.beginPath(); ctx.moveTo(132, 585); ctx.lineTo(165, 530); ctx.lineTo(188, 558); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // === LEFT-CENTER: Ornate white flower-shaped floor lamp casting warm light cone downward & beam upward! ===
+    ctx.save();
+    ctx.translate(345, 345);
+    const beam = ctx.createRadialGradient(0, -64, 8, 0, 20, 185);
+    beam.addColorStop(0, "rgba(255, 242, 180, 0.55)");
+    beam.addColorStop(1, "rgba(255, 242, 180, 0)");
+    ctx.fillStyle = beam;
+    ctx.beginPath(); ctx.arc(0, -24, 185, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(0, 128); ctx.lineTo(0, -64); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-26, -54); ctx.quadraticCurveTo(0, -102, 26, -54); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 128, 22, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
 
-    // Framed picture on wall
-    ctx.fillStyle = "#dce8f8"; ctx.strokeStyle = "#c8a858"; ctx.lineWidth = 6;
-    ctx.fillRect(670, 170, 215, 130); ctx.strokeRect(670, 170, 215, 130);
-
-    // Bean Mom cradling Baby Pea + Bean Dad gently guiding little peas!
-    D.drawMom(ctx, 515, 495 + Math.sin(t * 2) * 3, 1.15, { dir: 1, headscarf: false, armL: 0.4, armR: 0.4 });
-    D.drawBaby(ctx, 540, 488, 1.0, { sleep: true });
-    D.drawDad(ctx, 685, 492, 1.15, { dir: 1, armR: 0.4 });
-    for (let i = 0; i < 3; i++) {
-      D.drawPea(ctx, 785 + i * 54, 548 - Math.abs(Math.sin(t * 3.5 + i)) * 6, 19, { color: "#89cc44" });
+    // === RIGHT WALL: Gold-framed painting of a little green pea-pod bean skiing down a snowy mountain with pine trees! ===
+    ctx.save();
+    ctx.translate(725, 215);
+    ctx.fillStyle = "#d8a842"; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+    D.roundRect(ctx, -138, -88, 276, 176, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#cfe8fc";
+    D.roundRect(ctx, -122, -72, 244, 144, 4); ctx.fill(); ctx.stroke();
+    // Snowy mountain slope
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.moveTo(-122, -18); ctx.quadraticCurveTo(-18, 12, 122, 54); ctx.lineTo(122, 72); ctx.lineTo(-122, 72); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Pine trees
+    ctx.fillStyle = "#488e42";
+    for (const [tx, ty] of [[-86, -12], [-44, -2], [82, 26]]) {
+      ctx.beginPath(); ctx.moveTo(tx, ty - 28); ctx.lineTo(tx - 14, ty + 8); ctx.lineTo(tx + 14, ty + 8); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
+    // Skiing green bean!
+    ctx.strokeStyle = "#8a5a30"; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(-18, 26); ctx.lineTo(34, 40); ctx.stroke();
+    D.drawPea(ctx, 8, 12, 13, { rot: 0.25, cap: true, capColor: "#e8584a", noShadow: true });
+    ctx.restore();
+
+    // === CENTER-RIGHT: Mom carrying Baby Bean in white blanket + Dad leading 1 little green bean by the hand! ===
+    const gx = 525 + p * 65;
+    D.drawMom(ctx, gx, 435, 1.05, { dir: 1, walk: t * 3.8, headscarf: true, apron: false, armL: 0.2, armR: 0.2 });
+    D.drawBaby(ctx, gx + 22, 424, 0.98, { sleep: true });
+    D.drawDad(ctx, gx + 128, 428, 1.05, { dir: 1, walk: t * 3.8, armR: 0.45 });
+    D.drawPea(ctx, gx + 206, 468 - Math.abs(Math.sin(t * 5)) * 5, 19, {
+      legL: Math.sin(t * 5) * 0.45, legR: -Math.sin(t * 5) * 0.45, armL: -0.5, armR: 0.3
+    });
+
+    // === BOTTOM FOREGROUND: Gramophone, record boxes, books (left) & bucket, paintbrushes, watercolor box, easel (right)! ===
+    ctx.save();
+    // White-clothed low table at bottom-left
+    ctx.fillStyle = "#eef4fa"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    D.roundRect(ctx, 42, 578, 375, 118, 10); ctx.fill(); ctx.stroke();
+    // Stack of blue record boxes
+    for (let k = 0; k < 3; k++) {
+      ctx.fillStyle = k % 2 === 0 ? "#5484c4" : "#7ca8dc";
+      D.roundRect(ctx, 64, 590 - k * 14, 66, 14, 2); ctx.fill(); ctx.stroke();
+    }
+    // Vintage wooden gramophone with curved brass horn
+    ctx.fillStyle = "#9c6838"; D.roundRect(ctx, 158, 572, 68, 46, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#3a4452"; ctx.beginPath(); ctx.ellipse(192, 572, 26, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#e8b848";
+    ctx.beginPath(); ctx.moveTo(212, 570); ctx.quadraticCurveTo(234, 534, 256, 522); ctx.lineTo(266, 552); ctx.quadraticCurveTo(232, 556, 212, 570); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // 3 colorful books standing with bookend
+    const bkCols = ["#e85c52", "#7cc440", "#f4cf44"];
+    for (let b = 0; b < 3; b++) {
+      ctx.fillStyle = bkCols[b];
+      ctx.fillRect(305 + b * 20, 548, 18, 48); ctx.strokeRect(305 + b * 20, 548, 18, 48);
+    }
+
+    // Bottom-right: wooden bucket, jar of paintbrushes, open watercolor paint box, tabletop easel!
+    ctx.fillStyle = "#b8844c"; D.roundRect(ctx, 565, 588, 52, 54, 6); ctx.fill(); ctx.stroke();
+    // Jar of paintbrushes
+    ctx.fillStyle = "#d8eaf8"; D.roundRect(ctx, 645, 596, 32, 42, 4); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#8a5a30"; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(654, 596); ctx.lineTo(646, 564); ctx.moveTo(662, 596); ctx.lineTo(664, 560); ctx.moveTo(670, 596); ctx.lineTo(678, 566); ctx.stroke();
+    // Open watercolor paint box
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.9; ctx.fillStyle = "#ffffff";
+    D.roundRect(ctx, 704, 608, 76, 34, 4); ctx.fill(); ctx.stroke();
+    const wcCols = ["#e85c52", "#f4cf44", "#7cc440", "#5488c4"];
+    for (let k = 0; k < 4; k++) {
+      ctx.fillStyle = wcCols[k]; ctx.fillRect(712 + k * 16, 616, 12, 16);
+    }
+    // Small tabletop easel
+    ctx.strokeStyle = "#9c6838"; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(835, 652); ctx.lineTo(868, 565); ctx.lineTo(902, 652); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    D.roundRect(ctx, 842, 582, 52, 42, 3); ctx.fill(); ctx.stroke();
+    ctx.restore();
 
     D.drawCaption(ctx, text, W, { dark: true });
   };
 
-  // p22: 爸爸妈妈，晚安！ (Faithful to original book: indigo night room with framed portrait & broccoli-tree painting, green curtains, easel & rocking horse, stairs on right, 5 peas saying goodnight!)
+  // p22: 爸爸妈妈，晚安！
   SCENES.p22 = function (ctx, t, p, W, H, text) {
-    D.fillPaper(ctx, W, H, "#273878", "#1f2e66");
+    // Deep royal-blue night wall & slate-blue-grey floor!
+    D.fillPaper(ctx, W, H, "#283a6e", "#1e2e5c");
+    ctx.fillStyle = "#4a5a78";
+    ctx.fillRect(0, 445, W, H - 445);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 445); ctx.lineTo(W, 445); ctx.stroke();
 
-    ctx.fillStyle = "#3f518f";
-    ctx.fillRect(0, 520, W, 200);
-
-    // Framed portrait on left & horizontal framed broccoli-tree painting in center (faithful to book!)
+    // === UPPER-LEFT WALL: Gold-framed portrait of bearded white-haired Grandpa Bean in brown jacket & red bow tie! ===
     ctx.save();
-    ctx.fillStyle = "#d8e2ee"; ctx.strokeStyle = "#d6c072"; ctx.lineWidth = 4;
-    D.roundRect(ctx, 72, 165, 108, 145, 4); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#6c7684";
-    ctx.beginPath(); ctx.arc(126, 222, 22, 0, Math.PI * 2); ctx.fill();
-    // Horizontal broccoli-tree painting
-    ctx.fillStyle = "#d6e6f5"; ctx.strokeStyle = "#f2f6fb"; ctx.lineWidth = 3.5;
-    D.roundRect(ctx, 265, 228, 225, 96, 4); ctx.fill(); ctx.stroke();
+    ctx.translate(185, 225);
+    ctx.fillStyle = "#d8a842"; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+    D.roundRect(ctx, -78, -98, 156, 196, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e4eef6";
+    D.roundRect(ctx, -64, -84, 128, 168, 4); ctx.fill(); ctx.stroke();
+    // Brown jacket shoulders
+    ctx.fillStyle = "#7a5236";
+    ctx.beginPath(); ctx.arc(0, 84, 52, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Grandpa bean head + white hair + white beard + red bow tie!
+    ctx.fillStyle = "#88c248";
+    ctx.beginPath(); ctx.ellipse(0, -12, 30, 38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(-26, -24, 12, 0, Math.PI * 2); ctx.arc(26, -24, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-24, 6); ctx.quadraticCurveTo(0, 42, 24, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(-10, -16, 3, 0, Math.PI * 2); ctx.arc(10, -16, 3, 0, Math.PI * 2); ctx.fill();
+    // Red bow tie
+    ctx.fillStyle = "#e85048";
+    ctx.beginPath(); ctx.moveTo(0, 36); ctx.lineTo(-16, 28); ctx.lineTo(-16, 44); ctx.closePath(); ctx.moveTo(0, 36); ctx.lineTo(16, 28); ctx.lineTo(16, 44); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // === UPPER-CENTER WALL: Framed painting of 4 green trees reflected in water! ===
+    ctx.save();
+    ctx.translate(465, 225);
+    ctx.fillStyle = "#d8a842"; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+    D.roundRect(ctx, -118, -76, 236, 152, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#d8eefc"; ctx.fillRect(-104, -62, 208, 66);
+    ctx.fillStyle = "#98c4e8"; ctx.fillRect(-104, 4, 208, 58);
+    ctx.strokeRect(-104, -62, 208, 124);
     for (let k = 0; k < 4; k++) {
-      ctx.fillStyle = "#6eb448";
-      ctx.beginPath(); ctx.arc(305 + k * 48, 266, 16, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#8a6846";
-      ctx.fillRect(302 + k * 48, 280, 6, 26);
-    }
-    // Green curtains on top-right
-    ctx.fillStyle = "#487444"; ctx.strokeStyle = "#182040"; ctx.lineWidth = 2;
-    D.roundRect(ctx, 598, 155, 245, 185, 6); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "rgba(24,32,64,0.35)";
-    for (let cx = 628; cx < 835; cx += 28) {
-      ctx.beginPath(); ctx.moveTo(cx, 155); ctx.lineTo(cx, 340); ctx.stroke();
+      const tx = -72 + k * 48;
+      // Tree above
+      ctx.fillStyle = "#5aa440";
+      ctx.beginPath(); ctx.ellipse(tx, -24, 14, 26, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Soft reflection below
+      ctx.fillStyle = "rgba(90, 164, 64, 0.45)";
+      ctx.beginPath(); ctx.ellipse(tx, 34, 12, 20, 0, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
 
-    // Black-and-white stairs rising on the far right!
+    // === UPPER-RIGHT WALL: Pleated green patterned curtain on white rod with rings & pom-pom hem! ===
     ctx.save();
-    for (let i = 0; i < 6; i++) {
-      ctx.fillStyle = i % 2 === 0 ? "#e8eef8" : "#222c4a";
-      ctx.strokeStyle = "#182040"; ctx.lineWidth = 2;
-      ctx.fillRect(720 + i * 48, 545 - i * 52, 280, 52);
-      ctx.strokeRect(720 + i * 48, 545 - i * 52, 280, 52);
+    ctx.translate(778, 86);
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    D.roundRect(ctx, -115, 0, 230, 10, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#62aa44";
+    ctx.fillRect(-102, 12, 204, 286); ctx.strokeRect(-102, 12, 204, 286);
+    ctx.strokeStyle = "#488830"; ctx.lineWidth = 2.5;
+    for (let px = -78; px <= 78; px += 26) {
+      ctx.beginPath(); ctx.moveTo(px, 12); ctx.lineTo(px, 298); ctx.stroke();
+    }
+    // Pom-pom hem
+    ctx.fillStyle = "#f4cf44"; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+    for (let px = -92; px <= 92; px += 23) {
+      ctx.beginPath(); ctx.arc(px, 304, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
     ctx.restore();
 
-    // Easel & rocking horse in foreground (faithful to book!)
+    // === FAR BOTTOM-RIGHT: White-railed wooden staircase (dark treads, white risers)! ===
     ctx.save();
-    ctx.strokeStyle = "#c89658"; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(95, 710); ctx.lineTo(135, 535); ctx.lineTo(175, 710); ctx.stroke();
-    ctx.fillStyle = "#eef4fb"; ctx.strokeStyle = "#c89658"; ctx.lineWidth = 3;
-    ctx.fillRect(92, 578, 86, 68); ctx.strokeRect(92, 578, 86, 68);
-    // Cute rocking horse at bottom-center
-    ctx.strokeStyle = "#b87c44"; ctx.lineWidth = 3.5;
-    ctx.beginPath(); ctx.arc(468, 668, 42, 0.35, Math.PI - 0.35); ctx.stroke();
-    ctx.fillStyle = "#dce4ee"; ctx.strokeStyle = "#182040"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(468, 650, 26, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    for (let s = 0; s < 5; s++) {
+      const sx = 815 + s * 36, sy = 568 - s * 28;
+      ctx.fillStyle = "#3a4452"; ctx.fillRect(sx, sy, 42, 10); ctx.strokeRect(sx, sy, 42, 10);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(sx, sy + 10, 42, 20); ctx.strokeRect(sx, sy + 10, 42, 20);
+    }
+    // White handrail
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(815, 512); ctx.lineTo(985, 385); ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(815, 512); ctx.lineTo(985, 385); ctx.stroke();
     ctx.restore();
 
-    // Mom & Dad waving goodnight warmly on left!
-    D.drawMom(ctx, 245, 498, 1.1, { dir: 1, headscarf: false, armR: -1.0 + Math.sin(t * 6) * 0.3 });
-    D.drawBaby(ctx, 272, 492, 0.9, { sleep: true });
-    D.drawDad(ctx, 375, 494, 1.1, { dir: 1, armR: -1.0 + Math.cos(t * 6) * 0.3 });
-
-    // 5 little peas waving goodnight & marching cheerfully up the stairs!
-    for (let i = 0; i < 5; i++) {
-      const stepP = Math.min(4.8, i * 0.8 + p * 1.3);
-      const px = 540 + stepP * 68;
-      const py = 528 - Math.max(0, stepP - 2.2) * 52 - Math.abs(Math.sin(t * 5 + i)) * 8;
-      D.drawPea(ctx, px, py, 20, {
+    // === CENTER: 4 little green beans walking in a line toward the stairs, waving goodnight back to the left! ===
+    for (let i = 0; i < 4; i++) {
+      const bx = 285 + i * 145 + p * 45;
+      const by = 485 - Math.abs(Math.sin(t * 5.2 + i * 0.8)) * 8;
+      D.drawPea(ctx, bx, by, 21, {
         dir: -1,
-        armL: -1.0 + Math.sin(t * 7 + i) * 0.35,
-        armR: 0.3
+        legL: Math.sin(t * 5.2 + i) * 0.5, legR: -Math.sin(t * 5.2 + i) * 0.5,
+        armL: -1.05 + Math.sin(t * 6.5 + i) * 0.3, armR: 0.3
       });
     }
 
+    // === BOTTOM FOREGROUND: Artist's easel (far left), archery target + toy basket, wooden rocking dog (center), soccer ball + skis (right)! ===
+    ctx.save();
+    // Wooden artist's easel (far left)
+    ctx.strokeStyle = "#b8844c"; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(52, 685); ctx.lineTo(86, 558); ctx.lineTo(122, 685); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    D.roundRect(ctx, 56, 578, 62, 54, 4); ctx.fill(); ctx.stroke();
+
+    // Archery target + toy basket
+    ctx.translate(225, 628);
+    for (const [r, c] of [[32, "#ffffff"], [24, "#5488c4"], [16, "#e85c52"], [8, "#f4cf44"]]) {
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Cute wooden rocking dog/horse with curly tail (center)
+    ctx.save();
+    ctx.translate(485, 628);
+    ctx.rotate(Math.sin(t * 2.5) * 0.08);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    // Rocker arc
+    ctx.strokeStyle = "#c88e48"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(-58, 28); ctx.quadraticCurveTo(0, 48, 58, 28); ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.fillStyle = "#d89c52";
+    // Body + legs + head + floppy ear + curly tail
+    ctx.fillRect(-32, 4, 12, 28); ctx.strokeRect(-32, 4, 12, 28);
+    ctx.fillRect(20, 4, 12, 28); ctx.strokeRect(20, 4, 12, 28);
+    D.roundRect(ctx, -40, -18, 76, 28, 12); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-40, -24, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#9c6838"; ctx.beginPath(); ctx.ellipse(-32, -22, 6, 12, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(42, -16, 8, 0, Math.PI * 1.5); ctx.stroke();
+    ctx.restore();
+
+    // Soccer ball + pair of skis & ski poles by the stairs (right)
+    ctx.save();
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(682, 638, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#3a4452";
+    ctx.beginPath(); ctx.arc(682, 638, 6, 0, Math.PI * 2); ctx.arc(670, 628, 4, 0, Math.PI * 2); ctx.arc(694, 628, 4, 0, Math.PI * 2); ctx.fill();
+    // Pair of skis leaning against stairs
+    ctx.strokeStyle = "#e85c52"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(745, 658); ctx.lineTo(768, 562); ctx.moveTo(762, 658); ctx.lineTo(785, 562); ctx.stroke();
+    ctx.restore();
+
     D.drawCaption(ctx, text, W, { dark: true });
   };
 
-  // p23: 很快，小豆子们睡着了。 (Iconic Kako Satoshi starry indigo pea-pod spread!)
+
   SCENES.p23 = function (ctx, t, p, W, H, text) {
     D.fillPaper(ctx, W, H, "#233375", "#1c2a63");
 
@@ -2338,6 +2511,33 @@
     ctx.restore();
 
     D.drawZzz(ctx, 620, 355, t);
+    
+    // Cute tiny jester/clown mobile doll (red-and-white striped hat & outfit) hanging from curly green tendril!
+    ctx.save();
+    const jSway = Math.sin(t * 2.1) * 0.08;
+    ctx.translate(485, 92);
+    ctx.rotate(jSway);
+    ctx.strokeStyle = "#62aa36"; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (let k = 0; k < 5; k++) ctx.bezierCurveTo(-10, 14 + k * 14, 10, 20 + k * 14, 0, 26 + k * 14);
+    ctx.stroke();
+    // Jester doll
+    ctx.translate(0, 96);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    // Red-and-white striped body
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-18, 28); ctx.lineTo(18, 28); ctx.lineTo(14, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e85048"; ctx.fillRect(-14, 6, 28, 6); ctx.fillRect(-16, 18, 32, 6);
+    // Cute head
+    ctx.fillStyle = "#fff4e0"; ctx.beginPath(); ctx.arc(0, -10, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(-4, -11, 1.8, 0, Math.PI * 2); ctx.arc(4, -11, 1.8, 0, Math.PI * 2); ctx.fill();
+    // Red-and-white striped pointed jester hat
+    ctx.fillStyle = "#e85048";
+    ctx.beginPath(); ctx.moveTo(-12, -18); ctx.quadraticCurveTo(0, -44, 16, -24); ctx.lineTo(12, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f4cf44"; ctx.beginPath(); ctx.arc(16, -24, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
     D.drawCaption(ctx, text, W, { dark: true });
   };
 

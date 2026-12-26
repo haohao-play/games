@@ -53,13 +53,13 @@
     <p class="sub">连贯绘本动画版 · MP4 · 约 1 分 47 秒 · 含全部旁白</p>
 
     <video id="player" controls playsinline webkit-playsinline preload="metadata" poster="">
-      <source src="xiao-dou-zi-de-yi-tian.mp4" type="video/mp4">
+      <source src="xiao-dou-zi-de-yi-tian.mp4?v=20261226m" type="video/mp4">
       您的浏览器不支持视频播放，请点击下方按钮下载。
     </video>
 
     <div class="actions">
-      <a class="btn" id="dlBtn" href="xiao-dou-zi-de-yi-tian.mp4" download="小豆子的一天.mp4">⬇ 下载视频（MP4）</a>
-      <a class="btn secondary" href="xiao-dou-zi-de-yi-tian.mp4" target="_blank" rel="noopener">在新页面打开视频</a>
+      <a class="btn" id="dlBtn" href="xiao-dou-zi-de-yi-tian.mp4?v=20261226m" download="小豆子的一天.mp4">⬇ 下载视频（MP4）</a>
+      <a class="btn secondary" href="xiao-dou-zi-de-yi-tian.mp4?v=20261226m" target="_blank" rel="noopener">在新页面打开视频</a>
     </div>
     <p class="meta" id="meta">文件：小豆子的一天.mp4</p>
 
@@ -98,7 +98,7 @@
       if (/MicroMessenger|Lark|Feishu|DingTalk|QQ\//i.test(ua)) {
         document.getElementById("inapp").style.display = "block";
       }
-      fetch("xiao-dou-zi-de-yi-tian.mp4", { method: "HEAD" }).then(function (r) {
+      fetch("xiao-dou-zi-de-yi-tian.mp4?v=20261226m", { method: "HEAD" }).then(function (r) {
         var n = Number(r.headers.get("content-length"));
         if (n > 0) document.getElementById("meta").textContent = "文件：小豆子的一天.mp4 · 大小约 " + (n / 1048576).toFixed(1) + " MB · MP4 (H.264 + AAC)";
       }).catch(function () {});
