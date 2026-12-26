@@ -1,688 +1,2820 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fffdf4">
-<title>小豆子的一天 · 给好好的绘本</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>小豆子的一天 · 绘本动画</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}
-body{margin:0;background:#fffdf4;color:#3a312a;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none;transition:background .8s,color .8s;overflow:hidden}
-main{position:fixed;inset:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);overflow:hidden}
-a{position:absolute;z-index:5;left:clamp(11px,2.3vw,38px);top:clamp(7px,2.4vh,26px);font-size:clamp(12px,1.7vh,16px);color:#72775c;text-decoration:none;padding:5px 7px;border-radius:14px;background:#fffdf4cf}
-button{font:inherit;color:inherit;cursor:pointer;padding:0;background:none;border:0;touch-action:manipulation}
-button:focus-visible,a:focus-visible{outline:3px solid #edaa33;outline-offset:2px}
-button:active{scale:.95}
-svg{display:block;overflow:visible;stroke:#3a312a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
-#cover,#reader,#art{position:absolute;inset:0}
-#art svg{width:100%;height:100%}
-#start{position:absolute;transform:translate(-50%,-50%);left:50%;display:flex;justify-content:center;align-items:center;gap:.54em;white-space:nowrap;background:#ed6547;color:#fffef4;border:.065em solid #9e412a;border-radius:2em;box-shadow:inset 0 .09em #ff9975,0 .13em #ad412d,0 .26em .28em #b46a2a2b;font-weight:700;letter-spacing:.08em;text-shadow:0 1px #a94b39;transition:background .25s}
-#start:hover{background:#f37350}
-#start:active{scale:1;transform:translate(-50%,-46%)}
-#start svg{width:.84em;height:1em;fill:currentColor;stroke:none}
-#reader{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:32px 0 8px;gap:6px}
-#stage{position:relative;overflow:hidden;touch-action:pan-y;flex:none;border-radius:5px}
-.page{width:100%;height:100%;position:absolute;inset:0;overflow:hidden;animation:turn .68s ease both}
-#bar,#subtitle{flex:none}
-#subtitle{text-align:center;max-width:96%;font-weight:500;font-size:clamp(17px,min(3vh,3vw),30px);letter-spacing:.055em;line-height:1.6;text-wrap:balance;padding:3px 9px}
-#bar,#dots,nav{display:flex;align-items:center;justify-content:center}
-#bar{gap:12px;color:#3a6944}
-nav{gap:5px}
-nav button{width:42px;height:42px;display:grid;place-items:center;border-radius:50%}
-nav svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.9}
-nav button:hover{background:#93ba7d24}
-nav button:disabled{opacity:.3}
-#toggle,#toggle:hover{background:#438555;color:white}
-#toggle.done{width:7em;border-radius:2em}
-#sub[aria-pressed=false]{opacity:.5}
-#dots button{width:clamp(16px,2.2vw,24px);height:32px;display:grid;place-items:center}
-#dots button:before{content:"";background:currentColor;opacity:.25;width:8px;height:8px;border-radius:50%}
-#dots [aria-current=true]:before{background:#ed6547;opacity:1;transform:scale(1.45)}
-#count{font-size:13px;min-width:50px;text-align:center;font-variant-numeric:tabular-nums}
-.night{background:#142347;color:#fffbee}
-.night #bar,.night a{color:#e1ebff}
-.night a{background:#142347bc}
-@media(max-width:670px) and (orientation:portrait){
- #bar{display:grid;grid-template-columns:auto auto;gap:4px}
- nav{grid-column:span 2;gap:12px}
- #dots button{width:min(5vw,21px)}
- #subtitle{font-size:clamp(18px,5vw,26px);padding:10px 14px}
-}
-@media(max-height:520px) and (orientation:landscape){
- #reader{padding:0 0 3px;gap:1px}
- #bar,nav{gap:2px}nav button{width:35px;height:35px}
- #subtitle{font-size:clamp(12px,2vw,18px);line-height:1.32;padding:2px}
- #dots button{width:clamp(11px,2.6vw,19px)}
-}
-@keyframes turn{from{opacity:0;transform:translateX(2.2%)}to{opacity:1;transform:none}}
-@keyframes rock{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
-@keyframes step{from{transform:rotate(-19deg)}to{transform:rotate(21deg)}}
-@keyframes breathe{to{transform:scale(1.025,1.06)}}
-@keyframes bob{to{transform:translateY(-6px)}}
-@keyframes drift{to{transform:translate(13px,-10px) rotate(5deg)}}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.09)}}
-@keyframes float{0%{opacity:0}30%{opacity:.9}100%{opacity:0;transform:translate(18px,-65px) rotate(12deg)}}
-@keyframes twinkle{to{opacity:.28;transform:scale(.83)}}
-@keyframes stroll{from{transform:translateX(-19px)}to{transform:translateX(22px)}}
-@keyframes openArms{from{transform:rotate(-19deg)}to{transform:rotate(51deg)}}
-@keyframes roll{to{transform:translateX(52px)}}
-@keyframes rain{to{stroke-dashoffset:-36}}
-@keyframes slip{0%{transform:translate(0,0);opacity:0}14%,82%{opacity:1}92%,100%{transform:translate(286px,269px) rotate(55deg);opacity:0}}
-@keyframes splash{0%{opacity:0}30%{opacity:1;transform:translate(7px,-22px)}100%{opacity:0;transform:translate(19px,15px)}}
-.paused #stage g{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){g,.page{animation:none!important}}
+  :root {
+    --bg: #f4efe4;
+    --bg-night: #18214b;
+    --frame-bg: #ffffff;
+    --ink: #28362c;
+    --muted: #6c7a70;
+    --accent: #7ab83e;
+    --accent-dark: #5e962b;
+    --pill-bg: rgba(255, 255, 255, 0.88);
+    --shadow: 0 14px 40px rgba(34, 48, 40, 0.14);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    transition: background-color 0.9s ease, color 0.6s ease;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body.night-mode {
+    background: var(--bg-night);
+    color: #eef2ff;
+  }
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    width: 100vw;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: max(8px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 36px;
+    flex-shrink: 0;
+  }
+  .home-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--pill-bg);
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(40,54,44,0.1);
+    transition: transform 0.15s ease, background 0.2s ease;
+  }
+  .home-link:active { transform: scale(0.96); }
+  body.night-mode .home-link {
+    background: rgba(255,255,255,0.12);
+    color: #dce4ff;
+    border-color: rgba(255,255,255,0.16);
+  }
+  .page-badge {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.65);
+  }
+  body.night-mode .page-badge {
+    background: rgba(255,255,255,0.1);
+    color: #cfd9ff;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .icon-btn {
+    border: 1px solid rgba(40,54,44,0.12);
+    background: var(--pill-bg);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.12s ease, background 0.2s ease;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+  .icon-btn.muted { opacity: 0.55; }
+  body.night-mode .icon-btn {
+    background: rgba(255,255,255,0.12);
+    color: #eef2ff;
+    border-color: rgba(255,255,255,0.18);
+  }
+
+  .stage-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .book-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 960px;
+    max-height: 680px;
+    aspect-ratio: 3 / 2;
+    background: var(--frame-bg);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    border: 3px solid rgba(255,255,255,0.85);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.7s ease, border-color 0.7s ease, box-shadow 0.7s ease;
+  }
+  body.night-mode .book-frame {
+    background: #23306b;
+    border-color: rgba(160, 185, 255, 0.25);
+    box-shadow: 0 18px 48px rgba(4, 8, 28, 0.55);
+  }
+  @media (max-aspect-ratio: 3/2) {
+    .book-frame { width: 100%; height: auto; }
+  }
+  @media (min-aspect-ratio: 3/2) {
+    .book-frame { height: 100%; width: auto; }
+  }
+
+  .book-caption {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    z-index: 4;
+    text-align: center;
+    padding: clamp(8px, 1.8vw, 15px) 18px clamp(6px, 1.2vw, 10px);
+    font-size: clamp(16px, 2.5vw, 25px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #24332a;
+    background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.72) 72%, rgba(255,255,255,0) 100%);
+    pointer-events: none;
+    transition: opacity 0.35s ease, color 0.5s ease, background 0.5s ease;
+    line-height: 1.35;
+  }
+  .book-caption.hidden { opacity: 0; }
+  .book-caption.night {
+    color: #f4f7ff;
+    background: linear-gradient(180deg, rgba(26,37,88,0.88) 0%, rgba(26,37,88,0.5) 75%, rgba(26,37,88,0) 100%);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+  }
+
+  canvas#stage {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: manipulation;
+  }
+
+  .overlay-cta {
+    position: absolute;
+    left: 50%;
+    bottom: 11%;
+    transform: translateX(-50%);
+    z-index: 8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .overlay-cta.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(10px);
+  }
+  .primary-play-btn {
+    border: none;
+    background: linear-gradient(135deg, #8ac84b 0%, #65a82e 100%);
+    color: #fff;
+    font-size: clamp(16px, 2.2vw, 20px);
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    padding: 13px 28px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(98, 160, 44, 0.38), 0 0 0 4px rgba(255,255,255,0.82);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    animation: gentlePulse 2.2s ease-in-out infinite;
+  }
+  .primary-play-btn:active { transform: scale(0.96); }
+  @keyframes gentlePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.035); }
+  }
+  .night-btn {
+    background: linear-gradient(135deg, #f6d365 0%, #e6a93a 100%);
+    color: #232c5c;
+    box-shadow: 0 8px 24px rgba(246, 211, 101, 0.35), 0 0 0 4px rgba(255,255,255,0.22);
+  }
+
+  .controls {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0 2px;
+  }
+  .btn-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ctrl-btn {
+    border: 1px solid rgba(40,54,44,0.12);
+    background: var(--pill-bg);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 2px 8px rgba(34,48,40,0.06);
+    transition: transform 0.12s ease, background 0.2s ease;
+  }
+  .ctrl-btn:active { transform: scale(0.95); }
+  .ctrl-btn.main-btn {
+    background: var(--accent);
+    color: #fff;
+    border-color: transparent;
+    padding: 7px 18px;
+    box-shadow: 0 4px 12px rgba(122, 184, 62, 0.3);
+  }
+  .ctrl-btn:disabled { opacity: 0.38; cursor: default; }
+  body.night-mode .ctrl-btn {
+    background: rgba(255,255,255,0.12);
+    color: #eef2ff;
+    border-color: rgba(255,255,255,0.18);
+  }
+  body.night-mode .ctrl-btn.main-btn {
+    background: #8ac84b;
+    color: #162312;
+  }
+
+  .dots-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(3px, 0.8vw, 7px);
+    flex-wrap: wrap;
+    max-width: 100%;
+    padding: 2px 4px;
+  }
+  .dot-btn {
+    width: clamp(9px, 1.5vw, 13px);
+    height: clamp(9px, 1.5vw, 13px);
+    border-radius: 50%;
+    border: 1.5px solid rgba(40,54,44,0.32);
+    padding: 0;
+    cursor: pointer;
+    opacity: 0.52;
+    transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+  }
+  .dot-btn.visited { opacity: 0.82; }
+  .dot-btn.active {
+    opacity: 1;
+    transform: scale(1.38);
+    box-shadow: 0 0 0 2.5px rgba(255,255,255,0.92), 0 2px 8px rgba(0,0,0,0.22);
+    border-color: #28362c;
+  }
+  body.night-mode .dot-btn {
+    border-color: rgba(255,255,255,0.35);
+  }
+  body.night-mode .dot-btn.active {
+    box-shadow: 0 0 0 2.5px rgba(246,211,101,0.85);
+    border-color: #fff;
+  }
 </style>
 </head>
 <body>
-<main>
-<a href="../">← 返回</a>
-<section id="cover" aria-label="小豆子的一天">
-<div id="art"></div>
-<button id="start"><svg viewBox="0 0 26 30"><path d="M3 5Q3 0 8 3L24 13Q27 15 24 17L8 27Q3 30 3 25Z"/></svg>开始看绘本</button>
-</section>
-<section id="reader" hidden>
-<div id="stage"></div>
-<div id="subtitle" aria-live="polite"></div>
-<div id="bar">
-<nav aria-label="播放控制">
-<button id="prev" aria-label="上一页"></button><button id="toggle"></button><button id="next" aria-label="下一页"></button>
-<button id="replay" aria-label="重播本页"></button><button id="sub" aria-label="字幕" aria-pressed="true">字</button>
-</nav>
-<div id="dots"></div><div id="count"></div>
-</div>
-</section>
-</main>
-<script>
-'use strict';
-const pages =
-[
-  { "id": "scene-01", "file": "audio/scene-01.mp3", "text": "早上好！宝贝们，起床啦——听到妈妈的声音，小豆子们起床了。" },
-  { "id": "scene-02", "file": "audio/scene-02.mp3", "text": "先洗脸，后做操，再来帮忙做家务。" },
-  { "id": "scene-03", "file": "audio/scene-03.mp3", "text": "早饭香，要吃好，吃饱饭，上学校。" },
-  { "id": "scene-04", "file": "audio/scene-04.mp3", "text": "过马路，要小心，幼儿园，我来啦。" },
-  { "id": "scene-05", "file": "audio/scene-05.mp3", "text": "幼儿园里朋友多，老师漂亮又可爱。" },
-  { "id": "scene-06", "file": "audio/scene-06.mp3", "text": "高高兴兴吃午饭，" },
-  { "id": "scene-07", "file": "audio/scene-07.mp3", "text": "安安静静睡午觉。" },
-  { "id": "scene-08", "file": "audio/scene-08.mp3", "text": "睡醒觉，荡秋千，玩滑水……" },
-  { "id": "scene-09", "file": "audio/scene-09.mp3", "text": "傍晚到了，该放学啦。" },
-  { "id": "scene-10", "file": "audio/scene-10.mp3", "text": "爸爸来接小豆子们，路上要买好吃的，早餐面包样式多，你拿一袋，我拿一盒。" },
-  { "id": "scene-11", "file": "audio/scene-11.mp3", "text": "回到家，先洗澡，" },
-  { "id": "scene-12", "file": "audio/scene-12.mp3", "text": "洗干净，吃晚饭——晚饭真好吃，饭后聊聊天，开开心心玩一会儿……" },
-  { "id": "scene-13", "file": "audio/scene-13.mp3", "text": "时间到了，该上床睡觉啦。爸爸妈妈，晚安！" },
-  { "id": "scene-14", "file": "audio/scene-14.mp3", "text": "很快，小豆子们睡着了。" },
-  { "id": "scene-15", "file": "audio/scene-15.mp3", "text": "呼——呼——呼——呼——晚安，小豆子们，晚安。" }
-]
-;
-const $=id=>document.getElementById(id), all=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join(''),
- I='#3a312a',W='#fffef8',P='#91d653',G='#58a844',D='#317641',Y='#ffda4a',B='#448fcb',L='#bde4f6',R='#f17459',K='#f49ba2',N='#142347',A='#f6bd65',F='#fdfbf5',O='none';
-const shape=(f,c,w)=>' fill="'+f+'"'+(c?' stroke="'+c+'"':'')+(w?' stroke-width="'+w+'"':''),
- p=(d,f=O,c,w)=>'<path d="'+d+'"'+shape(f,c,w)+'/>',
- e=(x,y,rx,ry,f=O,c,w)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'"'+shape(f,c,w)+'/>',
- o=(x,y,r,f=O,c,w)=>e(x,y,r,r,f,c,w),
- r=(x,y,w,h,f=O,b=0,c,t)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+b+'"'+shape(f,c,t)+'/>',
- g=(x,y,a,s=1,t=0,sy=s)=>'<g transform="translate('+x+' '+y+') rotate('+t+') scale('+s+' '+sy+')">'+a+'</g>',
- anim=(name,s,a,delay=0,mode='alternate',linear=false)=>'<g style="animation:'+name+' '+s+'s '+(linear?'linear':'ease-in-out')+' '+(-delay)+'s infinite '+mode+'">'+a+'</g>',
- txt=(x,y,str,size,c=I,wt=500)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="middle" font-weight="'+wt+'" fill="'+c+'" stroke="none">'+str+'</text>',
- fill=c=>r(0,0,1200,750,c,0,O), shade=(x,y,w)=>e(x,y,w,w*.135,'#53765621',O),
- leaf=(x,y,s=1,t=0,c=P)=>g(x,y,p('M0 0C-21-19-20-47 5-69C11-55 40-29 0 0Z',c,'#42682f',1.6)+p('M-2 6Q6-26 4-57M2-22L-9-37M4-32L13-45',O,'#518439',1.4),s,t),
- flower=(x,y,s=1,c=W)=>g(x,y,all(6,i=>g(0,0,e(0,-12,7,11,c,'#765731',1.4),1,i*60))+o(0,0,7,Y,'#765731',1.4),s),
- grass=(x,y,s=1)=>g(x,y,p('M-14 0l-6-10m13 9l-1-16M0 0q2-13 9-15M7 0l9-6',O,'#83ae50',2.3),s),
- cloud=(x,y,s=1)=>g(x,y,anim('bob',4,p('M-64 11Q-82 6-69-7Q-64-14-49-11C-47-34-17-40-5-23C12-58 54-38 52-12C82-20 86 13 61 13Q-10 17-64 11Z',W,'#94bfd4',1.8)+p('M-49 5q13 3 25 1m49 1l27-1',O,L),x),s),
- music=(x,y,c=I)=>all(3,i=>g(x+31*i,y-i%2*29,anim('float',2.8,p('M0 0v-28q4 9 12 10',O,c,3)+e(-5,0,6,4,c,c),i*.94,'normal'),1,i*10-9)),
- sleep=(x,y,c=B)=>all(2,i=>g(x+15*i,y-i*21,anim('float',4,txt(0,0,'Z',17+i*5,c),i*2,'normal'))),
- steam=(x,y)=>all(3,i=>g(x-24+i*24,y,anim('float',2.7,p('M0 0C-17-17 14-21 0-42',O,'#709cbb',3),.9*i,'normal'))),
- splash=(x,y)=>all(6,i=>g(x+Math.sin(i*5)*35,y,anim('splash',1.5,e(0,0,4,10,L,B),i*.34,'normal'),1,i*28-70));
-function clock(x,y,h,s=1,c=Y){
- return g(x,y,o(0,1,42,c)+o(0,0,36,W,I,1.55)+all(12,i=>g(0,0,i%3?o(0,-30,1.55,I,O):p('M0-31v4',O,I,2.6),1,i*30))+
- p('M0 1Q-1-16 0-24',O,I,3.1)+g(0,0,p('M0 0L0-17',O,I,4.5),1,h*30)+o(0,0,3.6,R,I,1.25),s);
-}
-function sun(x,y,s){
- return g(x,y,anim('breathe',2.2,all(24,i=>g(0,0,p('M-6-46L0-'+(i%2?66:78)+'L6-46',Y,'#b97222',1.45),1,i*15)))+
- o(0,0,49,'#ffdb54','#924c22')+e(-27,7,10,7,'#ff9062',O)+e(27,7,10,7,'#ff9062',O)+
- anim('blink',4.5,e(-15,-6,3,5,I,O)+e(15,-6,3,5,I,O),0,'normal')+
- p('M-11 10Q0 26 11 10M-22-17q5-5 10-2M12-19q6-2 10 2',O,I,2.6),s);
-}
-function bug(x,y,s=1,bee=false){
- return g(x,y,anim('drift',2.5,p('M9-5Q7-23 18-20M13-6Q19-23 26-16')+
- (bee?anim('rock',.18,e(-10,-15,7,15,L)+e(0,-15,6,15,W))+e(-5,0,19,12,Y)+p('M-14-8l-2 15m12-17L-7 10',O,I,5):
- e(-4,0,17,14,R)+o(-9,-6,3,I,O)+o(-13,5,3,I,O)+o(0,4,3,I,O))+
- o(13,0,9,I)+o(16,-2,2,W,O)),s,-19);
-}
-const faces=[P,'#e4a569','#fffaf0','#c06d58','#60606a','#ffd667','#a6d53c'];
-function face(m='',glasses=false){
- let eyes=m==='sleep'||m==='rub'?p('M-15-3q4 5 8 0M7-3q4 5 8 0'):m==='laugh'?p('M-16-3q4-7 9 0M7-3q4-7 9 0',O,I,2.5):
- anim('blink',4.1,e(-11,-4,2.45,3.55,I,O)+e(11,-4,2.45,3.55,I,O),seed++%9*.44,'normal');
- return e(-20,5,6,4,'#fa9980',O)+e(20,5,6,4,'#fa9980',O)+
- (glasses?o(-11,-5,10,W)+o(11,-5,10,W):'')+eyes+
- (m==='sleep'?p('M-5 9q5 4 10 0'):m==='o'||m==='rub'?e(0,9,4,5,'#914039'):m==='smile'?p('M-7 7Q0 15 7 7'):
- p('M-9 6Q-1 9 9 5Q2 24-9 6Z',W,I,1.75));
-}
-let seed=0;
-const hat=p('M-31-25Q-29-36-18-40Q-4-49 17-43Q27-41 30-28L29-24Z',B)+
- p('M-31-31Q-4-25 33-32L29-21Q-4-15-29-21Z','#71b9ed')+
- p('M-28-27Q0-21 30-28',O,W,2.6)+o(1,-45,3.4,'#28699a')+p('M-27-29l-16-3 3 5-6 5 19-3','#357eb8');
-function kid(x,y,s=1,m='',pose='up',c=P,t=0,flip=false){
- let school=pose==='school',walk=school||pose==='walk',snooze=m==='sleep',phase=(seed++%7)*.37;
- let limbs=all(2,i=>{
- let sign=i?1:-1, foot=walk?24:17, hand=({up:[42,-18],sleep:[31,13],seat:[32,21],eat:[27,9],reach:[47,2],rub:[13,-1],wave:[40,i?-30:10],school:[42,i?(t>0?5:-17):13],walk:[41,i?-4:18]})[pose]||[40,10];
- let leg=p('M0 0Q3 11 '+(foot-10)+' 18')+e(foot-8,19,7.4,5.7,c);
- let arm=p('M23 0Q34 6 '+hand.join(' '))+o(hand[0],hand[1],5.6,c);
- return (pose==='head'?'':(pose==='eat'||pose==='seat'?'':g(sign*10,27,walk?anim('step',.54,leg,phase+i*.54):leg,sign,0,1))+
- g(0,0,(pose==='wave'&&i||pose==='up'||pose==='rub')?anim(pose==='up'?'openArms':'step',1.25,arm,phase):arm,sign,0,1));
- });
- let body=p('M-33 0C-34-19-20-34-2-34C20-36 34-19 33 1C32 21 18 34-2 33C-20 33-33 20-33 0Z',c)+p('M-23-16q4-7 12-9',O,'#ffffff88',3)+g(school?6:0,1,face(m));
- if(school)body=r(-43,-13,22,37,'#3688cb',6)+r(-47,-4,12,21,'#70b5e5',4)+body+p('M-24-18Q-4 7-24 25',O,'#25576e',5)+p('M-24-18Q-4 7-24 25',O,'#78bfea',2.8)+g(0,-3,hat,1,-7);
- if(c===faces[4])body=body.replaceAll('fill="'+I+'"','fill="'+W+'"');
- return g(x,y,anim(snooze?'breathe':walk?'bob':'rock',snooze?3.4:walk?.54:1.75,g(0,0,pose==='rub'||pose==='eat'?body+limbs:limbs+body,flip?-1:1,t,1),phase),s);
-}
-// The dots at the ends of the lettering echo the little hands and feet.
-function lettering(){
- const ink='#225e3c';
- const glyphs=[
- ['M60-1Q63 46 60 97Q60 117 37 103M25 36Q18 61 3 76M94 34Q104 59 117 71',[[60,-1],[37,103],[3,76],[117,71]]],
- ['M8 4Q55 7 110 2M20 31L99 29L98 62L21 63Z M34 80l6 9M85 78l-7 12M5 108Q60 111 116 106',[[8,4],[110,2],[34,80],[85,78]]],
- ['M16 4Q54 6 98 2Q76 26 57 36C73 67 70 111 51 111C31 111 27 86 46 87M2 53Q62 54 117 48',[[16,4],[2,53],[117,48]]],
- ['M28 23L10 23L10 104L52 101L51 22L26 23L36 0M11 61L51 60M83 0Q76 23 62 38M76 21L113 20Q116 133 85 104M77 51l11 17',[[36,0],[83,0],[88,68],[10,104]]],
- ['M1 56Q54 59 118 51',[[1,56],[118,51]]],
- ['M14 4Q60 7 106 2M2 46Q52 48 116 43M60 5C61 61 53 94 2 110M61 47Q72 91 117 107',[[14,4],[106,2],[2,46],[116,43],[2,110],[117,107]]]
- ];
- return glyphs.map(([path,dots],i)=>g(i*148-429,[1,0,-3,1,2,0][i],p(path,O,ink,11.5)+dots.map(([x,y])=>o(x,y,9.4,ink,O)).join(''),1,[-3,1,-2,2,-3,2][i])).join('');
-}
-function vine(reverse){
- let green='#58943e';
- return p('M-23 510C38 364 185 285 92 178C15 88 40 40 97 23C151 5 156 76 118 71C89 66 114 39 124 53M-30 467Q57 344 182 381T320 301Q320 251 281 269C254 288 296 309 296 284M108 323Q198 231 249 288Q263 314 232 316Q208 311 226 297M60 134Q36 52-11 76',O,green,4)+
- [[7,436,1.9,4],[54,380,1.5,-42],[101,370,1.46,149],[156,371,1.35,-24],[216,385,1.1,132],[263,368,1.24,22],[97,320,1.5,-57],[127,268,1.41,49],[119,219,1.38,-61],[86,170,1.26,17],[58,121,1.18,-57],[46,69,.94,-7],[151,286,.81,6],[285,355,.9,92]].map(([x,y,s,a],i)=>leaf(x,y,s,a,[P,'#65b64e','#afda58','#7dc84c'][i%4])).join('')+
- flower(60,330,1.08,reverse?K:W)+flower(179,389,.97,reverse?W:K)+flower(121,218,.75,W)+flower(315,338,.66,Y)+
- g(80,156,anim('rock',3,
- p('M0 0Q61 22 140-22Q132 39 77 44T0 0','#b2da58','#476830')+
- all(3,i=>o(33+35*i,[18,22,10][i],18,'#a9e461','#4b7731',1.5))+
- p('M0 0Q72 61 140-22C141 39 92 68 46 50Q12 38 0 0Z',G,'#476830')+
- p('M18 23Q85 69 129 5',O,P,3)+leaf(6,5,.49,63)),.96,reverse?9:28);
-}
-function cover(){
- const w=main.clientWidth,h=main.clientHeight,ratio=w/h,tall=ratio<.89,
- scale=Math.min(w/(tall?720:1140),h/(tall?1240:850)),vw=w/scale,vh=h/scale;
- const y=tall?955:710, button=$('start');
- button.style.cssText='top:'+(50+(y-(tall?620:425))/vh*100)+'%;font-size:'+scale*(tall?39:32)+'px;width:8.6em;height:2.52em';
- const colors=['#aa72c4','#435db0','#61b7e4','#76bf53',Y,'#ff9b46','#f06356'];
- const badge=e(0,0,117,30,'#ffdf61','#946224',1.8)+e(0,0,111,25,O,'#fff3ac',2)+txt(0,9,'幼儿园好好玩',26,'#6c421d',700);
- const side=Math.min(1.28,vw/1300),floor=vh/2;
- let art=all(2,i=>g((i?1:-1)*vw/2,floor-453*side,vine(i),i?-side:side,0,side))+
- g(0,tall?-620:-425,
- all(6,i=>clock((i-2.5)*(tall?101:124),tall?113:77,6+i,tall?.82:.91,[K,'#ffac60',Y,'#8bcd69','#73bde8','#ae99d5'][i]))+
- sun(tall?0:-486,tall?262:184,tall?1.03:1.1)+
- cloud(tall?-224:463,tall?287:181,.88)+cloud(tall?241:-505,tall?216:346,.64)+
- g(0,tall?385:173,badge,tall?1.17:1)+
- g(0,tall?478:249,lettering()+
- g(-365,-4,p('M0 0Q-12-37-39-24Q-58-12-40-8Q-30-7-33-16',O,D,3)+leaf(-5,-11,.63,43,G))+
- g(392,-3,p('M0 0Q24-35 40-17Q50-4 35-4Q30-4 32-10',O,D,3)+leaf(3,-8,.56,-30)),tall?.71:.98)+
- txt(0,tall?637:425,'〔日〕加古里子 文/图   ·   王志庚 译',tall?26:23,'#594739',500)+
- g(0,tall?782:556,
- all(5,i=>g((i-2)*141,[4,-5,0,-6,5][i],shade(-2,67,51)+kid(0,0,[1.23,1.26,1.31,1.23,1.27][i],['laugh','smile','','laugh',''][i],'school',[P,'#a2d94b','#8cd253','#a5db56',P][i],[-8,6,-4,8,-7][i])))+
- all(6,i=>grass(-348+139*i,58+i%2*12,.65+i%2*.19))+bug(338,-81,.82,true)+bug(-352,-52,.67),tall?.77:1)+
- all(7,i=>o((i-3)*(tall?54:48),tall?1105:811,tall?15:12,colors[i],'#614b38',1.45)));
- $('art').innerHTML='<svg role="img" aria-label="幼儿园好好玩 · 小豆子的一天 · 〔日〕加古里子 文/图 · 王志庚 译" viewBox="'+[-vw/2,-vh/2,vw,vh].join(' ')+'">'+art+'</svg>';
-}
-const main=document.querySelector('main');
-cover();
-// Furniture, grown-ups and tiny household objects
-const wheel=(x,y,s=1)=>g(x,y,o(0,0,13,W,I,3)+o(0,0,5,B),s),
- pot=(x,y,s=1)=>g(x,y,all(7,i=>leaf(0,0,1+i%3*.26,i*23-69,i%2?G:P))+p('M-32 2L-22 57Q0 63 22 57L32 2Z',A)+r(-37,-5,74,17,R,5)+flower(0,33,.65),s),
- basket=g(0,0,p('M-39 0C-47-72 47-72 39 0',O,'#9a6331',6)+all(5,i=>leaf(i*9-18,0,.72,40*i-80,i%2?P:G))+p('M-47-8Q-46 41 0 39Q46 38 47-8Z','#e7ae58')+all(7,i=>p('M'+(i*12-36)+'-4l4 27m-8-5l15-17',O,'#865629',1.4))+p('M-47-8H47M-40 9H40M-31 26H31',O,'#8f5527',3)),
- cup=(x,y,s=1,c=W)=>g(x,y,p('M12-5q24-2 12 13l-12 1',O,I,3)+p('M-17-13L-13 16Q0 23 13 16L17-13Z',c)+e(0,-13,17,5,W)+p('M-14 6q13 5 27 0',O,B,3),s),
- tureen=(x,y,s=1)=>g(x,y,p('M-53 0Q-82-19-77-2Q-77 10-50 11M53 0Q82-19 77-2Q77 10 50 11M-58-6Q-51 43 0 40Q52 43 58-6Z',W)+p('M-60-6Q0-67 60-6Q0 8-60-6Z',W)+e(0,-37,11,6,G)+p('M-52 6Q0 30 52 6',O,B,4)+flower(0,20,.48,Y)+steam(0,-42),s),
- chair=(x,y,s=1,c=G)=>g(x,y,p('M-27 0C-26-35-65-89-15-104C43-126 57-53 20-45C-33-36-19-95 3-80Q18-69 2-62M28-54L25 0M-23 2L-33 58M22 2L31 58M0 3V60')+e(0,0,35,14,c)+o(-33,58,4,W)+o(31,58,4,W)+o(0,60,4,W),s),
- baby=(x,y,m='')=>g(x,y,kid(0,0,.92,m,'head','#bbdf62',-12)+p('M-33 5Q-4 25 34 4Q43 39 1 46Q-39 41-33 5Z',W)+p('M-24 30l41-17',O,L,4),.81);
-function mom(x,y,s,mode='home',flip=false){
- let early=mode==='early'||mode==='serve',hold=mode==='home'||mode==='out';
- return g(x,y,shade(0,159,81)+e(-42,153,18,9,G)+e(43,154,17,9,G)+anim('rock',2.6,
- p('M-37-6C-31 75-49 120-78 129Q-39 160 69 142Q36 95 42-4Z','#6ebb47')+
- p('M-60 127Q-8 147 58 132M-38 59Q1 70 41 58',O,D,3)+
- (early?p('M-14 64Q-21 110 5 132Q33 137 66 120Q38 116 39 61Z',W)+all(5,i=>p('M'+(i*10-9)+' 67q-3 35 20 59',O,G,1.6)):'')+
- p('M-42 3C-70-9-61-46-40-45C-32-80 2-74 12-62C48-64 61-21 42 10Q32 32-3 34Q-33 32-42 3Z',P)+
- (early?p('M12-65Q-31-88-50-48Q-56-12-83 3Q-32 2 1 31Q-28-31 12-65Z',W)+p('M-59-4l4 2m6 1l5 2m6 1l6 2m7 3l6 3',O,G,3):'')+
- g(16,-10,face('smile'),1.08)+
- (hold?p('M-34 28Q5 83 56 84L53 121Q-6 109-34 28',mode==='out'?Y:W)+baby(42,48,'smile'):'')+
- p('M-27 34Q-45 71 4 72M41 31Q52 56 72 43')+o(4,72,9,P)+o(72,43,9,P)+
- (mode==='early'?g(-65,85,basket)+p('M-32 26Q-58 26-59 45')+o(-59,44,9,P):mode==='serve'||mode==='evening'?tureen(62,48,.85):'')),flip?-s:s,0,s);
-}
-function dad(x,y,s,mode='',flip=false){
- let work=mode==='work',early=mode==='early'||mode==='baby';
- return g(x,y,shade(0,154,68)+p('M-16 61L-36 145M19 67L36 145',O,I,3)+e(-39,147,14,9,G)+e(39,147,14,9,G)+
- (early?p('M-46 62Q-34 112-51 139L-20 144Q-5 123 0 95Q9 134 24 145L52 137Q32 112 44 60Z',W)+all(2,i=>g(0,0,all(3,j=>p('M'+(j*12+7)+' 74q-2 32 20 64',O,B,5)),i?1:-1,0,1)):'')+
- anim('rock',3,p('M-50 62Q-55 28-51-28C-51-66-24-84-4-71C35-82 52-58 51-19L45 59Q13 91-50 62Z','#80c849')+
- g(14,-22,face('smile',true),1.53)+
- (work?p('M-37-72L-29-111Q2-100 31-109L40-74Z','#ad7955')+r(-60,-81,122,13,'#cf9665',6)+p('M-41-86h79',O,I,7)+p('M-39 12Q-56 46-73 53')+o(-73,53,9,P)+r(-88,58,30,20,O,4)+r(-112,72,79,59,'#393738',6)+p('M-111 91h77',O,'#92856e')+r(-80,88,14,12,Y,2)+g(44,14,anim('step',.8,p('M0 0Q31 1 39-43')+o(39,-43,10,P))):
- mode==='early'?p('M-39 18Q-55 43-77 45M44 19Q75 25 68 0')+cup(-77,30)+o(-78,46,9,P)+anim('bob',.45,p('M72 0L8-7',O,B,6)+r(3,-16,23,10,W,3)+o(68,0,9,P)):
- mode==='baby'?baby(36,28,'rub')+anim('bob',.6,e(56,32,3,6,L,B))+p('M-26 11Q-41 61 9 54M48 17L70 37')+o(9,54,9,P)+o(70,37,9,P)+p('M80 1l8-12m0 22l16-4',O,R,3):
- p('M-27 10q-11 37 6 40M44 14Q57 47 82 58')+o(-21,50,9,P)+o(82,58,9,P))),flip?-s:s,0,s);
-}
-const sink=(x,y,s)=>g(x,y,p('M-27 0Q-8 103-43 124Q0 139 43 124Q9 96 26 1Z',W)+p('M-88-18Q-94 31 0 32Q92 32 88-18Z',W)+e(0,-19,88,16,'#e4f6fd')+p('M-24-32v-33q0-20 27-17t24 26',O,I,12)+p('M-24-32v-33q0-20 27-17t24 26',O,L,8)+anim('rain',.55,'<path d="M27-49v31" stroke-dasharray="5 7" stroke="'+B+'" stroke-width="4"/>',0,'normal',true),s);
-const curtain=(x,y,s,c=W)=>g(x,y,p('M-16-5H157Q144 95 78 145L105 233L7 242L25 141Z',c)+all(5,i=>p('M'+(i*30+7)+' 0Q'+(i*22+14)+' 94 '+(i*11+25)+' 142L'+(i*17+16)+' 231',O,B,1.8))+r(19,137,68,13,Y,6)+all(7,i=>flower(14+i*15,33+i%3*33,.23,Y)),s,0,Math.abs(s));
-const towel=(x,y,s=1)=>g(x,y,p('M-56 0H57',O,I,4)+r(-38,-3,76,96,W,5)+all(3,i=>p('M-37 '+(61+i*9)+'h74',O,i%2?Y:P,4)),s);
-const scenes=[
-function morning(){
- return fill('#fffdf4')+r(0,0,1200,269,L,0,O)+all(30,i=>r(i*41,0,12,269,'#ffffffa1',0,O))+
- r(230,24,406,219,W,9)+r(243,37,380,191,'#9edafa')+sun(416,117,.82)+cloud(313,165,.62)+cloud(533,78,.72)+curtain(236,28,.92)+curtain(629,28,-.92)+
- p('M856 0Q852 77 823 104M1106 0Q1081 107 1055 122',O,D,5)+leaf(850,29,.9,67)+leaf(1090,52,.81,-54)+
- g(942,125,anim('rock',2.7,p('M-130-43Q-12 18 129-36Q127 72 0 76Q-118 71-130-43Z',P)+baby(1,4,'sleep')+p('M-126-39Q-21 72 127-34Q113 84-12 81Q-100 74-126-39Z',G)+p('M-108 1Q-35 100 105 16',O,P,5)+sleep(36,-10)))+
- chair(1121,287,.78)+r(1103,214,33,60,W,9)+r(1102,219,35,10,K,4)+o(1120,209,7,Y)+
- p('M295 319Q494 286 711 333L780 577Q599 633 242 592Z','#fff1b6','#d59c47')+all(4,i=>g(370+i%2*238,376+Math.floor(i/2)*145,r(-70,-40,140,84,W,20,B)+all(4,j=>flower(j*33-51,-26,.22,K)),1,i*7-13))+
- anim('stroll',5,mom(166,397,1.13,'early'))+kid(350,386,1.32,'rub','rub')+kid(590,377,1.34,'laugh','up',P,12)+kid(417,528,1.33,'o','up',P,-71)+kid(660,516,1.27,'smile','wave',P,-9)+
- kid(808,607,1.1,'','walk',P,9)+
- e(1003,318,57,74,'#e0f5ff','#67534a',5)+p('M982 330l42-51m-35 66l37-45M950 287q-59-31-20-45q15-2 8 11M1054 288q49-39 20-47q-19 1-10 13M997 392q-28 31 0 34t2-23')+towel(863,280,.85)+sink(1059,526,1.14)+dad(950,510,1.14,'early')+
- g(121,666,p('M-66 20Q0 87 70 17M-42-79Q-72-2-9 39M39-7Q62 26 21 41M-51-64Q-3-104-6-70Q-7-43-28-63M-43 7Q63-54 51-3',O,I,4)+e(-44,-62,32,15,G)+e(0,-2,50,15,P),.84)+clock(540,679,6,.89);
-},
-function chores(){
- return fill(F)+r(0,302,1200,62,L,0,O)+all(40,i=>flower(i*32,333,.28,W))+
- clock(97,95,7,1.1,G)+cup(95,186)+kid(165,201,1.27,'smile','wave')+
- kid(342,198,1.29,'o','reach')+anim('bob',.43,p('M339 209l64 6',O,B,6)+r(323,203,31,11,W,4))+
- sink(567,149,.91)+kid(504,207,1.22,'rub','rub',P,23)+splash(589,136)+
- kid(780,183,1.4,'laugh','seat')+towel(789,178,.94)+
- p('M945 288V132Q943 16 1054 20Q1161 22 1160 135V288',O,G,12)+r(966,148,42,34,W,6)+p('M965 160v57h28v-38',W)+p('M1030 212Q1032 246 1064 250L1055 276H1143L1122 245V143H1096L1091 211Z',W)+kid(1063,170,1.12,'smile','seat')+
- all(4,i=>g(94+i%2*144,462+Math.floor(i/2)*162,shade(0,65,51)+kid(0,0,1.24,i%2?'laugh':'','up',P,i%2?15:-12)))+
- pot(372,510,.74)+e(350,409,19,13,K)+o(365,399,11,K)+o(369,398,2,I)+p('M374 401l15 2-14 4Z',Y)+kid(540,477,1,'smile','reach')+p('M445 471l-36-14 38 36v17h53v-45h-55Z',L)+splash(417,476)+
- g(681,503,p('M-40-20l-7 42M34-20l-1 41',O,I,4)+o(10,-58,19,'#f4c697')+g(10,-58,face('smile'),.48)+wheel(-35,24)+wheel(35,24)+p('M-60-60Q-42 37 51-13L55-43H0Q2-97-60-89Z',K)+p('M53-35l15-30h27'))+kid(785,458,.95,'','walk')+
- dad(999,454,.87,'baby')+kid(483,634,1,'','walk')+
- wheel(602,675,1.93)+wheel(685,680)+p('M602 673l-5-69h-23m25 25l88 51-42-46',O,R,6)+r(631,626,37,10,B,4)+all(4,i=>r(735+i%3*40,663-38*Math.floor(i/3),37,37,[Y,K,P,B][i],3))+
- p('M1000 637L1081 570L1160 639V722H1000Z',Y)+p('M987 640l94-79 94 79',O,B,16)+p('M1055 720v-50a30 30 0 0 1 60 0v50',I)+kid(896,623,.86,'smile','seat',P,15)+
- e(977,672,45,24,W)+o(943,655,27,W)+e(962,655,11,21,A)+o(932,654,3,I)+o(916,663,5,I)+p('M954 690v15m41-15v15m26-34q38-33 9-31',O,I,5)+e(893,686,30,10,R);
-},
-function breakfast(){
- return fill(F)+r(0,0,598,186,L,0,O)+g(0,37,meal(false),.96)+
- g(130,57,clock(0,0,8,1,Y)+p('M0 43v40M-36 98Q0 77 36 98M-40 98q-12-21-18 1Q-47 133 0 93Q44 136 56 102Q53 81 38 98',O,I,3))+
- g(343,111,r(-59,-38,118,77,B,22)+o(22,0,25,L)+all(4,i=>p('M-45 '+(i*10-15)+'h35',O,W,4))+p('M-23-38q-26-27 0-20q25 0 0-14l19-17')+music(75,-10,B))+
- p('M638 484V76Q628 40 678 39H1144V485',O,G,9)+r(657,62,462,420,'#e7f6fa',0,O)+cloud(810,146)+sun(907,123,.82)+
- p('M656 422Q762 319 886 409Q1005 318 1118 385V485H656Z','#cde890',O)+
- dad(1016,322,1.16,'work',true)+mom(718,363,1.14,'out')+
- schoolLine(694,612,103,1.03)+p('M737 598Q747 484 800 411')+all(5,i=>grass(663+i*118,705-i%2*19));
-},
-function crossing(){
- let car=(x,y,pepper)=>g(x,y,anim('roll',6,(pepper?
- p('M-100 20C-119-44-71-84-26-66Q18-92 49-56Q106-57 109 19Q105 48-96 41Z','#efac46')+leaf(-14,-72,.65,47):
- p('M-143-3Q-117 3-92-27C-39-88 56-85 90-32L144 5Q113 69-108 35Z',G)+leaf(-114,3,.71,-51))+
- r(-63,-46,121,55,W,22)+kid(-27,-19,.6,'smile','head')+p('M0-45v53')+o(94,11,10,Y)+wheel(-72,40,1.64)+wheel(67,40,1.64)),.86);
- return fill('#c6e8fa')+all(9,i=>g(i*155-16,0,r(0,-10,146,135,[W,'#fff1aa','#ffe4db'][i%3],2,'#6698b7')+all(3,j=>r(14+j*43,17,30,46,L,10,B))+r(-7,83,159,28,i%2?P:K,10)+all(6,j=>r(j*26,84,12,26,W,0,O))))+
- p('M-40 142H1200V323H-40ZM227 755L486 284H946L994 755Z','#87b4d5','#5792b7')+
- all(9,i=>p('M'+(268+i*81)+' 670l'+(53-i*7)+'-241h45l'+(i*7-40)+' 241Z',W,O))+
- car(132,231,false)+car(453,230,true)+
- g(731,207,anim('roll',7,all(5,i=>g(i*84,0,o(0,0,65,i%2?G:P)+r(-31,-38,63,56,'#e2f8ff',22)+kid(0,-10,.57,'smile','head',faces[i])+wheel(0,61,1.5)))+p('M-60-43q-32-61-47-30M-28-55q-8-52 13-49',O,D,5)+o(-108,-73,12,Y)+o(-13,-104,12,Y)+o(-46,-21,5,I)+p('M-66 10q14 21 29 3')))+
- p('M55 573V337q0-28 26-27h81',O,D,9)+r(132,282,167,66,'#304a44',30)+all(3,i=>o(165+50*i,315,21,i===2?'#83f965':'#627974'))+
- vegetable(208,478,1.19,'pepper')+g(299,490,anim('step',1.2,p('M0 0V-129',O,I,4)+p('M1-123Q50-143 95-120L90-56Q43-79 1-61Z',Y)),.85,22)+
- p('M220 479h36v11h-36Z',W)+p('M262 478l16-7m-13 16l17 3',O,R,3)+
- schoolLine(381,539,121,1.12)+vegetable(1022,401,.89,'onion')+
- vegetable(1105,593,1.1,'radish')+p('M1023 599l49 14 38-10 14 65-52 15-49-19Z',W)+p('M1033 637l18-14 34 26 17-32',O,B,4)+
- g(100,627,anim('roll',4,vegetable(0,-17,.83,'eggplant')+wheel(-47,81)+wheel(69,81)+p('M-44 69h105l14-102h-21',O,R,8)));
-},
-function friends(){
- return fill('#fff3a1')+e(589,453,766,382,W,'#7aa9bb')+e(548,483,619,277,O,L,60)+
- e(320,423,238,184,O,Y,86)+e(908,570,255,164,O,'#b5df7f',48)+
- all(8,i=>g(43+i*73,127-i*8,r(-32,-35,67,128,'#ffefb6',13,'#a58052')+r(-26,-23,54,58,W,13)+kid(1,4,.53,'smile','head',faces[i%7])+towel(1,45,.44)))+
- all(5,i=>p('M'+(591+i*21)+' 280a'+(294-i*21)+' '+(259-i*21)+' 0 0 1 '+(588-i*42)+' 0',O,[K,A,Y,P,L][i],18))+
- e(891,292,271,60,'#ffdb57')+p('M620 290Q881 394 1162 290V319Q879 432 620 319Z',W)+all(19,i=>o(638+i*28,319+Math.sin(i*Math.PI/18)*43,4,R,O))+
- vegetable(739,207,.94,'peanut')+piano(905,283,.64)+music(954,174,B)+
- all(4,i=>kid(686+111*i,380+Math.sin(i)*13,.89,'o','up',faces[(i+2)%7]))+
- all(11,i=>{let a=i*2*Math.PI/11;return p('M'+(303+207*Math.cos(a))+' '+(442+162*Math.sin(a))+'L'+(303+207*Math.cos(a+.572))+' '+(442+162*Math.sin(a+.572)))})+
- all(11,i=>{let a=i*2*Math.PI/11;return i===8?vegetable(273,257,1.06,'bean'):kid(303+207*Math.cos(a),442+162*Math.sin(a),1.02,i%2?'laugh':'smile','reach',faces[i%7],i%2?6:-6)})+
- vegetable(879,495,.66,'bean')+p('M789 513Q830 495 873 521Q915 503 952 510V591Q915 579 873 599Q830 579 789 591Z',W,'#ae503a',6)+p('M873 520v76')+flower(832,547,.91,K)+leaf(914,578,.7)+
- all(7,i=>kid(628+i*85,582+Math.sin(i*Math.PI/6)*96,.91,'smile','seat',faces[(i+1)%7],i*6-18));
-},
-function lunch(){
- const table=(x,y,scale,offset)=>g(x,y,
- all(6,i=>{let a=i*Math.PI/3;return e(Math.cos(a)*172,Math.sin(a)*123+20,47,36,B)})+
- p('M-173-21C-209-87-117-132-53-97C23-57 21-149 104-117C187-92 113-55 162-29C216 16 160 96 107 96C36 84 17 155-60 117C-115 90-69 51-144 57Q-199 51-173-21Z','#f9d84e','#ae762b',3)+
- all(6,i=>{let a=i*Math.PI/3;return kid(Math.cos(a)*172,Math.sin(a)*123,.99,['laugh','','smile'][i%3],'eat',faces[(i+offset)%7])+plate(Math.cos(a)*111,Math.sin(a)*75,.77,i)+g(Math.cos(a)*172+(i>=2&&i<=4?27:-27),Math.sin(a)*123+9,anim('rock',.75,p('M0 0l'+(i>=2&&i<=4?19:-19)+' '+(-Math.sin(a)*32),O,I,3)+e(i>=2&&i<=4?19:-19,-Math.sin(a)*32,5,7,W)))}),scale);
- return fill(F)+all(3,i=>p('M-10 '+(i*26+28)+'C370 245 675-140 1240 '+(45+i*25),O,[B,L,'#b397c3'][i],24))+
- table(420,235,.97,0)+table(839,220,.92,4)+table(264,568,.95,2)+table(690,560,1.02,3)+
- vegetable(103,239,1.04,'banana')+g(174,300,basket,.72)+
- g(1030,477,anim('roll',6,vegetable(68,45,.81,'bean')+p('M-108 23V142M-10 22V142M-10 23L26 53',O,I,4)+wheel(-108,146)+wheel(-10,146)+e(-59,106,68,20,L)+all(3,i=>e(-63,101-i*6,36,9,W))+e(-59,23,78,24,P)+tureen(-61,-15,.96)));
-},
-function nap(){
- return fill('#8bbce2')+all(4,i=>p('M-30 '+(620+i*32)+'Q400 '+(694+i*33)+' 1250 '+(615+i*32),O,[G,W,B,'#897dbc'][i],32))+
- curtain(0,0,1.39,'#ebf8d2')+p('M159 640Q83 472 137 391Q188 335 137 321',O,D,7)+leaf(126,504,1.1,-55)+leaf(118,470,1.14,55)+clock(130,329,1,1,G)+
- all(12,i=>{let x=334+i%4*215,y=145+Math.floor(i/4)*189,awake=i===7;
- return g(x,y,r(-85,-65,174,126,i%2?'#bcdf90':'#fbe497',12)+r(-81,-53,75,98,W,21)+kid(-45,0,.92,awake?'smile':'sleep','head',faces[i%7],-32)+
- anim('breathe',3,r(-27,-60,111,118,i%3?W:L,10)+all(12,j=>i%2?o(1+j%3*28,-44+Math.floor(j/3)*29,5,G,O):star(j%3*31,-42+Math.floor(j/3)*28,9,Y))+p('M-13-57q-13 61 0 112',O,G,4),i*.57)+
- (awake?'':sleep(-64,-23,W)),.99,[8,-6,4,-9][i%4]);})+
- vegetable(1113,191,.95,'bean')+g(1085,230,anim('step',1.15,p('M0 0Q-32 21-80-45')+o(-80,-45,10,P)))+pot(1122,651,.88);
-},
-function playground(){
- const swing=(x,y,c,d)=>g(x,y,anim('step',1.8,p('M-42 0V225M42 0V225',O,I,3)+all(12,i=>e(-42,i*18+8,4,9,O,B,1.5)+e(42,i*18+8,4,9,O,B,1.5))+r(-51,223,102,14,G,6)+kid(0,183,1.18,'laugh','reach',c),d));
- return fill(F)+cloud(630,156,1.2)+cloud(1060,80)+bug(619,66,1)+bug(862,93,1.1,true)+
- p('M38 482L122 128L175 465M431 461L484 128L566 491M121 129Q-5 122 48 57Q84 33 83 75Q78 90 66 77M484 128Q564 134 543 75Q510 32 501 68Q496 89 516 84M119 128H485',O,'#3576ad',7)+
- all(2,i=>o(121+i*362,128,12,R))+swing(211,129,P,0)+swing(391,129,faces[3],1.2)+
- all(5,i=>kid(100+i*98,594+45*Math.sin(i*.93),1.01,i%2?'laugh':'','walk',faces[(i+2)%7]))+
- vegetable(608,541,1,'bean')+all(5,i=>grass(60+i*145,707-i%2*23))+
- e(947,616,242,103,B)+e(947,597,242,103,L)+all(6,i=>g(841+110*(i%3),587+Math.floor(i/3)*63,anim('breathe',1.6,e(0,0,45,12,O,W,4),i)))+
- p('M647 486L749 233M705 490L801 236',O,D,7)+all(7,i=>p('M'+(661+14*i)+' '+(455-i*34)+'h52',O,D,7))+
- p('M717 250C903 90 816 501 1121 487Q1089 581 972 534C823 474 864 233 717 250Z',P)+
- p('M744 248C823 235 855 509 1040 528Q1100 533 1121 487Q1149 578 1023 580C835 573 824 294 744 248Z',G)+
- leaf(765,225,.95,-33)+leaf(765,225,1.1,33)+kid(687,313,.8,'smile','reach',Y)+
- g(804,204,anim('slip',4.2,kid(0,0,1,'laugh','up'),0,'normal'))+kid(850,588,.97,'laugh','up',faces[1])+splash(1070,569)+splash(909,594);
-},
-function afternoon(){
- return fill('#fff7dd')+sun(586,116,1.1)+cloud(765,138)+cloud(193,84)+bug(405,92,.9,true)+
- e(310,415,277,155,B)+e(310,398,268,150,L)+
- all(3,i=>g(142+i*153,249-i%2*40,kid(0,0,.95,i?'smile':'laugh','reach',faces[i])+
- p('M42 0L99-66',O,'#8e642d',5)+p('M99-66L99 '+(i===1?72:160),O,I,1.6)+e(99,166,44,9,O,W,4)+
- g(99,i===1?75:157,anim('rock',.34,p('M-22 0Q-3-29 20-4L38-17V15L20 4Q-3 25-22 0Z',i===1?R:A)+o(-10,-2,2,I)),.87,i===1?82:0)))+
- vegetable(101,465,.8,'bean')+splash(396,377)+
- e(904,399,256,135,'#edb354')+e(904,382,255,136,'#ffe484')+
- all(3,i=>g(820+i*75,421,p('M-45 0L-28-82H28L47 0Q1 11-45 0Z','#e3aa51')+p('M-29-82L0-131L30-82Z',i===1?R:A)+p('M-10 0V-26Q0-46 10-26V0Z','#a36932')+p('M0-130v-37l34 12-34 8',K),i===1?1.19:.79))+
- vegetable(1050,201,.88,'mushroom')+kid(745,311,.89,'','eat',W)+kid(1055,416,.89,'smile','eat',faces[4])+kid(782,466,.76,'laugh','eat',K)+cup(1123,384,1.22,R)+
- schoolLine(584,621,128,1.09)+all(8,i=>grass(88+i*149,708-22*(i%2)))+flower(200,657,.66,K)+flower(263,681,.52);
-},
-function bakery(){
- const bread=(x,y,type)=>g(x,y,type===0?g(0,0,r(-12,-52,24,103,A,12)+all(5,i=>p('M-6 '+(i*15-35)+'l12 8',O,W,3)),1,32):
- type===1?p('M-39 13Q-42-34 1-28Q40-25 39 13L19 0Q1 9-19 0Z',A)+p('M-20-23l5 23M21-22L15 2M-5-26L0 2'):
- r(-40,-20,80,37,K,6)+r(-28,-47,56,29,W,5)+all(5,i=>o(-28+i*14,-15,7,W))+all(3,i=>o(-13+i*13,-48,6,R)),.94);
- return fill('#fff9e6')+r(0,0,1200,71,'#f8d362',0,O)+
- all(3,i=>g(196+403*i,0,r(-188,46,366,320,W,34,'#98693c',3)+
- all(2,j=>g(0,170+j*129,all(4,k=>bread(-146+92*k,0,i===0?0:(i+j)%2+1))+r(-184,i===0?48:25,359,13,Y,6,B)))+
- p('M-189 49Q-76 15 0 47Q74 15 180 51',O,B,5)+all(6,j=>flower(-155+j*60,44,.65,j%2?K:W))))+
- vegetable(594,239,1.01,'onion')+
- g(594,158,p('M-38 35L-42 1C-93-34-52-64-25-49Q0-91 30-47C77-64 89-11 42-1L36 35Z',W)+p('M-36 19h73',O,R,4))+
- r(277,328,640,127,'#fff5d2',16,B,4)+r(260,317,674,22,Y,10)+all(9,i=>flower(303+i*70,390,.83,i%2?K:Y))+
- vegetable(149,358,1.08,'radish')+vegetable(970,310,.83,'banana')+vegetable(1094,396,.87,'corn')+p('M1035 464q-21 28-25-8l41-141',O,I,4)+
- p('M960 306Q1084 140 1184 369Q1151 341 1127 358Q1102 319 1057 338Q1022 294 960 306Z',K)+p('M1081 245Q1038 245 1057 339M1081 245Q1126 305 1127 358')+
- all(5,i=>g(145+i*158,594+Math.sin(i)*33,kid(0,0,1.02,i%2?'laugh':'','school',P,i%2?8:-4)+
- (i%2?r(20,21,87,55,'#ffecb6',4)+p('M64 19v57M20 39h86M64 20C19 0 62-2 64 20C98-15 93 21 64 20',O,R,4):
- g(64,24,bread(0,-13,0)+p('M-27-10l57 1-9 61h-44Z','#ebc28b')+flower(1,22,.58,W),.9))))+
- dad(987,541,1.07,'work');
-},
-function bath(){
- return fill('#e3f5ff')+all(16,i=>p('M'+i*81+' 0v750M0 '+i*69+'h1200',O,W,4))+
- r(745,0,455,750,'#fff1ad',0,O)+curtain(743,0,1.03)+towel(944,60,1.02)+towel(1086,60,.96)+
- p('M64 433V81Q60 21 139 38Q211 40 207 99',O,B,14)+p('M142 130Q211 36 273 130Z',W)+
- all(12,i=>anim('rain',.56,'<path d="M'+(150+i*10)+' 143l'+(i*9-45)+' 275" stroke="'+B+'" stroke-dasharray="12 6" stroke-width="3"/>',i*.2,'normal',true))+
- e(387,439,339,127,B)+e(386,426,318,106,L)+
- g(483,355,p('M-66 70Q-79-8-57-54Q-27-95 5-70C61-92 93-22 65 78Z',P)+g(-7,-14,face('',true),2.02))+
- all(3,i=>kid([178,308,590][i],[415,378,443][i],1.26,i?'laugh':'','up'))+
- p('M49 429C100 556 666 569 725 430L679 612Q648 698 381 698Q126 689 94 613Z','#68bbe7')+
- p('M49 429C100 556 666 569 725 430',O,W,16)+all(8,i=>flower(159+i*65,594+24*Math.sin(i*.43),.76,i%2?W:Y))+
- splash(254,399)+splash(535,453)+
- all(26,i=>g(105+i*24,181+(i*101%346),anim('float',3+i%3,o(0,0,17,'#ffffff42','#6ba6ce')+p('M-10-4q1-7 9-7',O,W,4),i*.57,'normal'),.48+(i%4)*.42))+
- kid(836,386,1.43,'rub','rub')+towel(849,391,1.1)+
- r(1080,353,16,304,B,7)+r(925,642,203,54,B,11)+e(1026,646,102,17,W)+clock(1088,330,12,1.52,B)+
- g(1088,330,anim('step',.7,p('M0 0l12-41',O,R,5)))+kid(1016,570,1.42,'laugh','reach')+towel(975,537,.83);
-},
-function dinner(){
- return fill('#fffbee')+r(0,0,1200,216,'#ffe370',0,O)+all(29,i=>flower(i*43,30,.35,i%2?R:W))+
- g(1,27,meal(true),.95)+pot(1132,291,1.03)+lamp(713,304,.87)+
- r(775,151,299,160,'#ac9bdd',56)+r(792,219,276,83,'#c0b4ea',32)+r(754,190,51,115,'#9a89c5',24)+r(1048,190,51,115,'#9a89c5',24)+
- kid(880,213,1.02,'smile','wave',P,49)+
- piano(912,529,1.12)+music(815,386,B)+music(989,399,R)+
- all(2,i=>g(779+i*129,645,chair(0,0,.99,B)+kid(0,-45,1.19,'laugh','up',P,i?12:-8)));
-},
-function bedtime(){
- return fill(N)+p('M0 409Q602 367 1200 438V750H0Z','#394c68',O)+
- r(26,288,204,235,'#825742',7)+all(3,i=>r(39,302+i*69,177,63,'#956849',9)+p('M51 '+(344+i*69)+'q-2-46 36-28q15 14-2 21q-13 1-6-6m125 13q2-46-36-28q-15 14 2 21q13 1 6-6',O,'#66432c')+o(129,334+i*69,7,Y))+
- r(82,167,87,121,'#3673ae',39)+clock(126,206,8,.95,B)+pot(48,252,.53)+
- g(592,151,r(-159,-103,318,206,'#d9ecff',4,'#e7bf77',10)+p('M-152 0L-88-60L-12-14L35-82L153-21V96H-152Z',W,B)+
- kid(18,-12,.9,'laugh','up',P,26)+p('M-48 15L68 57M-54 26L41 65',O,R,6)+p('M-20-33l-63 41M49-23l-16 48'))+
- r(838,64,138,162,'#ffeabd',4,'#b18c5a',9)+g(907,151,o(0,0,48,G)+g(0,-2,face('smile',true),1.36)+p('M-28 17Q-7 7 0 18Q26 8 31 23Q11 36 0 22Q-14 36-28 17',W))+
- curtain(1195,0,-1.14,G)+lamp(299,502,1.29)+mom(437,432,1.17,'home')+dad(627,426,1.06)+
- kid(752,512,1,'smile','walk')+p('M714 488l-3 40')+
- p('M931 750v-85h57v-66h55v-62h54v-65h56v-65h55v343Z','#0b101e')+
- all(4,i=>kid(868+i*78,631-i*64,1,i%2?'smile':'','walk',P,-8))+
- g(208,654,anim('rock',2,p('M-84 0Q-12 84 97 7',O,'#ebba66',13)+p('M-63 20L-52-37Q0-22 28-46L45-99L57-81Q97-71 81-47L54-49L45 29H22L20 2H-34L-45 25Z','#e7b975')+o(60,-69,4,I)+p('M-32-29Q4 9 24-37Z',R)));
-},
-function asleep(){
- return fill(N)+p('M130-5C154 135 390 55 420 185Q431 250 383 243Q352 235 373 215Q394 206 392 226M279 102C575-75 466 221 612 133Q655 98 619 72Q591 64 588 94Q592 113 605 101M281 101Q158 131 188 260M526 138L478 307',O,'#9ccb63',8)+
- all(6,i=>leaf(177+i*60,[62,93,98,62,51,98][i],1.35,i%2?127:38,P))+
- g(183,255,anim('rock',4,p('M0-8Q-107 137 107 99Q132 199 1 183Q-109 156 0-8Z',G,W,4)+baby(31,100,'sleep')+
- p('M-39 106Q38 177 129 73Q91 199-17 168Z',P,W,3)+sleep(63,74,W)),1.18)+
- g(336,171,anim('step',3.5,p('M0 0v72M-35 75h72',O,W,3)+o(0,102,19,W)+p('M-22 95L-4 62L20 94ZM-16 124H17L29 171H-28Z',R,W)+p('M-16 130L-35 76M15 134L36 75M-10 172l-21 30M10 172l21 30',O,W,6)+g(0,103,face('smile'),.48)))+
- g(478,291,anim('rock',4.9,
- p('M-29-12Q268 136 660 10C647 229 515 328 300 312Q-48 288-29-12Z','#bfe854',W,6)+
- p('M-3 35Q248 175 629 43Q508 301 260 256Q26 233-3 35Z','#fffbd2','#76aa45',3)+
- all(5,i=>g(81+109*i,104+Math.sin(i*.74)*61,kid(0,0,1.49,'sleep','head','#a8d850',i*7-18)+p('M-51 27Q0 41 51 26Q54 60 3 59Q-41 62-51 27Z',W,W)+sleep(26,-68,W)))+
- p('M-31-8C81 249 518 317 659 12Q645 360 272 325Q-7 286-31-8Z','#82c844',W,5)+
- p('M-4 80Q173 366 587 162',O,'#cae95c',8)+leaf(-15,6,1.5,-103)+leaf(-15,6,1.38,114)+leaf(-15,6,1.26,153)));
-},
-function night(){
- return fill(N)+
- g(318,362,p('M-140 218V-107A140 140 0 0 1 140-107V218Z','#1c305d','#6179a4',4)+
- p('M-150 230V-108A150 150 0 0 1 150-108V230ZM-139-92H140M-51-94V217M51-94V217',O,'#556c96',3)+
- all(9,i=>g(0,-107,p('M0 0C72-25 133-27 133 0S72 23 0 0',O,'#6179a4'),1,180+i*22.5))+
- all(7,i=>g(i*41-123,[-13,126,78,-41,143,21,-46][i],anim('twinkle',1.74,star(0,0,i%2?7:13,W),i*.43))))+
- g(811,294,anim('bob',4,o(0,0,164,'#ffdd5c','#ffec9b',4)+p('M-44-117A127 127 0 1 1-96 90Q81 78-44-117Z','#fffbe5','#805c2a',3)+
- p('M37-18q12 15 28 0M46 17q9 10 22 2M23-2l-10 8 11 1',O,I,3)+e(82,3,17,9,K,O)+star(-67,-24,20,W)+star(-85,28,9,W)))+
- music(578,279,W)+music(1013,472,W)+all(22,i=>g(525+i*29,81+i*83%513,anim('twinkle',1.92,o(0,0,2+i%3,'#fff8bf',O),i*.25)))+
- g(808,543,p('M-92-24C-99-49-138-28-140 3C-143 39-102 23-99 0L-120 4M-72-6C-87-8-92 23-76 21Q-60 21-63 2Q-64-5-72-6M-44-8C-62-7-62 22-49 20Q-32 20-35 1Q-36-7-44-8M-5-3C-24-16-36 23-18 19Q0 13-1-34Q-9 9-5 20M21-4L16 21Q25-7 36-4Q42-3 36 21M56-4Q51 7 52 18M58-19v1M87 0C79-12 65 3 67 15Q69 27 87 5L91-4Q84 53 65 41Q53 33 85 25L107 11M114-30L103 23Q123-22 126 2L123 25M155-23Q131 36 153 19M133-6l32-4',O,'#fffbec',5.6)+p('M-163 39Q-82 28 29 39',O,W,2),1.12,-6);
-}];
-function star(x,y,s,c){
- return g(x,y,p('M0-10L3-3L10-2L5 3L6 10L0 6L-7 10L-5 3L-10-2L-3-3Z',c,O),s/10);
-}
-function schoolLine(x,y,dx,s){
- return anim('stroll',6,all(5,i=>g(x+i*dx,y+Math.sin(i*1.4)*21,shade(0,58,42)+kid(0,0,s,i%2?'laugh':'','school',P,i%2?7:-6))));
-}
-function vegetable(x,y,s,type){
- let c=({peanut:'#d49c5f',onion:W,radish:W,banana:Y,corn:Y,eggplant:'#ae83bd',mushroom:'#ffe7ae',pepper:'#68b949',bean:'#96ce45'})[type];
- let body=({
- pepper:'M-46 65C-64 14-83-84-32-70Q0-91 19-70C83-94 53 33 49 55Q48 81 11 68Q-7 87-20 67Q-33 82-46 65Z',
- onion:'M0-87C-14-41-83-24-63 39C-41 94 52 89 63 33C78-21 13-48 0-87Z',
- radish:'M-10 87C8 50-72 29-56-41C-44-92 51-85 53-33Q53 44-10 87Z',
- banana:'M-51-59Q-41-69-31-65Q-1 69 67 5L80 16Q63 106-33 63Q-80 32-51-59Z',
- peanut:'M-48-6C-97-102 76-131 49-14C32 9 94 75 8 85Q-67 99-50 19Z',
- eggplant:'M-36-66C-45-10 12-15-27 25C-114 110 96 114 64 9Q49-38 14-75Z'
- })[type]||'M-47-35C-44-104 59-107 47-38Q34-2 49 36C52 89-39 100-47 44Q-55 25-47-35Z';
- return g(x,y,shade(0,125,67)+p('M-25 52l-11 67M15 61l19 59')+e(-38,121,14,8,c)+e(39,121,13,8,c)+anim('rock',2.5,
- p('M-41 12Q-68 72-78 31M40 22Q67 47 79 9')+o(-78,31,8,c)+o(79,9,8,c)+p(body,c)+
- (type==='corn'?all(7,i=>p('M-42 '+(i*18-50)+'h80M'+(i*12-38)+'-51v103',O,'#bc842a',1.1))+leaf(11,87,1.51,29):'')+
- (type==='mushroom'?p('M-98-48C-66-165 67-166 100-48Q5-15-98-48Z','#ef5446')+all(5,i=>o(-66+i*33,-63-i%2*28,11,W,O)):
- type==='bean'?p('M-99-91Q-60-69-21-90Q34-129 80-51L38-61Q8-35-8-62Q-64-12-99-91Z',G):
- type==='pepper'?p('M-12-72q21-23 13-43l21-2q1 34-12 44Z',D):
- type==='radish'||type==='eggplant'?all(4,i=>leaf(-12,-65,.86,i*39-57,G)):
- type==='peanut'?all(13,i=>o(i*19%74-36,-70+i*11,2.4,'#ac7141',O)):'')+
- g(type==='banana'?-24:0,type==='banana'?29:0,face(''),1.2)),s);
-}
-function piano(x,y,s){
- return g(x,y,p('M-108-9l8 107h9l9-107M85 0l13 99h10l2-112',B)+
- p('M-127-4V-82L85-164Q103-160 78-138L-36-82H129V-2Z',B)+r(-124,-38,250,40,W,4)+
- all(21,i=>g(i*12-119,-37,p('M0 0v36')+(i%7===2||i%7===6?'':r(7,0,7,22,I))))+
- p('M-51-50L-63-119Q-28-131 0-116Q32-133 56-116L60-49Z',W)+
- all(5,i=>p('M-45 '+(i*6-100)+'h92',O,I,1))+all(6,i=>o(i*14-33,-95+i*9%21,3,I)));
-}
-function lamp(x,y,s){
- return g(x,y,anim('breathe',2.8,p('M-38-211L-127 0Q0 23 127 0L37-211Z','#fff6be44',O)+o(0,-211,80,'#ffef9c25',O))+
- e(0,0,45,10,W)+r(-5,-225,10,225,W)+p('M32-212v69')+o(32,-142,5,Y)+
- p('M-69-187Q-38-203-33-253Q0-278 32-253Q39-201 69-187Q52-166 28-186Q0-156-28-186Q-45-165-69-187Z','#fff1a4')+flower(0,-261,.65,K),s);
-}
-function plate(x,y,s,i){
- return g(x,y,e(0,0,44,26,W)+e(0,0,36,20,O,B,1.4)+
- (i%2?p('M-22 7L-20-6Q-32-19 0-16Q34-18 21-6L23 10Z','#ffe3a2','#945938',2.6):all(3,j=>e(j*13-13,j%2*6-4,12,9,W)+o(j*13-13,j%2*6-4,5,Y,O)))+leaf(25,12,.32,39),s);
-}
-function meal(dinner){
- let positions=[[67,371],[179,282],[282,266],[524,302],[562,424]];
- return chair(407,284,.91,dinner?B:G)+dad(407,246,.77,'',true)+positions.map(([x,y],i)=>chair(x,y+36,1,dinner?B:G)+kid(x,y,1.02,i%2?'smile':'','eat')).join('')+
- p('M94 505L83 624M532 505l18 116',O,B,12)+
- (dinner?r(91,325,445,224,W,7,B,5):e(312,436,247,139,B)+e(312,422,247,136,W))+
- positions.map(([x,y],i)=>plate(312+(x-312)*.70,y+78,.84,dinner?2:1)+cup(312+(x-312)*.70+(i===4?-45:40),y+100,.54)).join('')+
- plate(313,459,1.27,2)+cup(411,461,.78,L)+cup(184,475,.8)+plate(376,351,.81,2)+cup(418,365,.52)+g(245,411,leaf(0,0,.65,21)+p('M-20-8L-8-23H9L24-8Q28 19 0 20Q-28 19-20-8Z',L),.71)+
-  chair(100,550,1.01,B)+baby(100,498)+r(55,526,95,16,Y,5)+
- mom(325,588,.84,dinner?'evening':'serve',true);
-}
-// Playback keeps a single media element for the entire book.
-const stage=$('stage'), caption=$('subtitle'), reader=$('reader'), toggle=$('toggle');
-const audio=new Audio();
-audio.preload='auto';
-audio.setAttribute('playsinline','');
-const synth=window.speechSynthesis;
+<div class="app">
+  <header class="topbar">
+    <a class="home-link" href="../">← 返回好好的游戏</a>
+    <div class="page-badge" id="pageBadge">封面</div>
+    <div class="top-actions">
+      <button class="icon-btn" id="bgmBtn" type="button" aria-label="切换背景音乐">♪ 音乐</button>
+    </div>
+  </header>
 
-let index=-1, playing=false, mode='ready', generation=0, timer, deadline, remaining, utterance;
-const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+p(d)+'</svg>';
-$('prev').innerHTML=icon('M7 4v16M19 5l-9 7 9 7Z');
-$('next').innerHTML=icon('M17 4v16M5 5l9 7-9 7Z');
-$('replay').innerHTML=icon('M4 10a8.5 8.5 0 1 1 2 8M3 4v7h7');
-$('dots').innerHTML=all(15,i=>'<button aria-label="第'+(i+1)+'页"></button>');
-function fit(){
- if(index<0){cover();return}
- const style=getComputedStyle(reader);
- const available=reader.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)
-  -$('bar').offsetHeight-caption.offsetHeight-2*(parseFloat(style.rowGap)||6);
- const width=Math.max(1,Math.min(reader.clientWidth,available*1.6));
- stage.style.width=width+'px';
- stage.style.height=width/1.6+'px';
-}
-window.addEventListener('resize',fit);
-if(window.ResizeObserver)new ResizeObserver(fit).observe(main);
-function controls(){
- const done=mode==='done';
- document.body.classList.toggle('paused',!playing&&!done);
- toggle.classList.toggle('done',done);
- toggle.setAttribute('aria-label',done?'再看一遍':playing?'暂停':'播放');
- toggle.innerHTML=done?'再看一遍':playing?icon('M9 5v14m6-14v14'):icon('M6 4l13 8-13 8Z');
- $('prev').disabled=index===0;
- $('next').disabled=index===14;
- $('count').textContent=(index+1)+' / 15';
- Array.from($('dots').children).forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));
- fit();
-}
-function stop(){
- generation++;
- clearTimeout(timer);
- audio.onended=audio.onerror=audio.onplaying=audio.onwaiting=audio.onstalled=null;
- audio.pause();
- if(utterance){utterance.onend=utterance.onerror=null;utterance=null;synth.cancel();if(synth.paused)synth.resume()}
-}
-function after(ms,callback){
- clearTimeout(timer);
- const id=generation;
- remaining=ms;
- deadline=performance.now()+ms;
- timer=setTimeout(()=>{if(id===generation&&playing)callback()},ms);
-}
-function advance(){
- if(index<14)go(index+1,true);
- else{stop();playing=false;mode='done';controls()}
-}
-function finished(){
- stop();
- mode='gap';
- after(1200,advance);
-}
-function readTimer(){
- stop();
- mode='timer';
- after(Math.max(4500,pages[index].text.length*260),finished);
-}
-function speak(){
- stop();
- if(!synth||!window.SpeechSynthesisUtterance||audio.muted||audio.volume===0){readTimer();return}
- mode='speech';
- const id=generation,text=pages[index].text;
- try{
-  const voices=synth.getVoices();
-  const voice=voices.filter(v=>/^zh([-_]CN|[-_]Hans|$)|^cmn/i.test(v.lang)&&v.localService!==false)
-    .sort((a,b)=>Number(/tingting|xiaoxiao|meijia|晓晓|婷婷/i.test(b.name))-Number(/tingting|xiaoxiao|meijia|晓晓|婷婷/i.test(a.name)))[0];
-  if(!voice&&voices.length){readTimer();return}
-  utterance=new SpeechSynthesisUtterance(text);
-  utterance.lang='zh-CN';
-  if(voice)utterance.voice=voice;
-  utterance.rate=index>=12?.72:.84;
-  utterance.pitch=index>=12?.98:1.06;
-  utterance.onend=ev=>{if(id===generation&&playing)ev.elapsedTime>0&&ev.elapsedTime<.4?readTimer():finished()};
-  utterance.onerror=()=>{if(id===generation&&playing)readTimer()};
-  after(Math.max(9000,text.length*650),finished);
-  synth.speak(utterance);
- }catch{readTimer()}
-}
-function narrate(resuming=false){
- const id=generation;
- mode='audio';
- const valid=()=>id===generation&&playing&&mode==='audio';
- const failed=()=>{if(valid())speak()};
- const stalled=()=>{if(valid())after(2800,failed)};
- audio.onended=()=>{if(valid()&&audio.ended)finished()};
- audio.onerror=()=>{if(audio.error)failed()};
- audio.onplaying=()=>{
-  if(!valid())return;
-  const duration=audio.duration-audio.currentTime;
-  after(Number.isFinite(duration)?duration*1000+2800:35000,finished);
- };
- audio.onwaiting=stalled;
- audio.onstalled=()=>{if(audio.readyState<3)stalled()};
- try{
-  if(audio.muted||audio.volume===0){readTimer();return}
-  if(!resuming)audio.src=pages[index].file;
-  stalled();
-  const promise=audio.play();
-  if(promise)promise.catch(failed);
- }catch{failed()}
-}
-function go(i,play=playing){
- if(i<0||i>=pages.length)return;
- stop();
- index=i;playing=play;mode='ready';
- $('cover').hidden=true;
- reader.hidden=false;
- document.body.classList.toggle('night',i>=12);
- document.querySelector('meta[name=theme-color]').content=i>=12?N:'#fffdf4';
- caption.textContent=pages[i].text;
- seed=0;
- while(stage.children.length>1)stage.firstElementChild.remove();
- const outgoing=stage.lastElementChild;
- if(outgoing)outgoing.setAttribute('aria-hidden','true');
- const page='<svg class="page" role="img" aria-label="'+pages[i].text+'" viewBox="0 0 1200 750">'+scenes[i]()+'</svg>';
- stage.insertAdjacentHTML('beforeend',page);
- if(outgoing)setTimeout(()=>outgoing.remove(),720);
- controls();
- if(playing)narrate();
-}
-function pause(){
- if(!playing)return;
- remaining=Math.max(0,deadline-performance.now());
- playing=false;
- if(mode==='speech'&&utterance&&synth.pause){
-  clearTimeout(timer);
-  synth.pause();
- }else stop();
- controls();
-}
-function playPause(){
- if(playing){pause();return}
- if(index<0||mode==='done'){go(0,true);return}
- playing=true;
- controls();
- if(mode==='gap'||mode==='timer')after(remaining,mode==='gap'?advance:finished);
- else if(mode==='speech'&&utterance&&synth.paused){
-  after(remaining,finished);
-  synth.resume();
- }else if(mode==='speech')speak();
- else narrate(mode==='audio');
-}
-function flip(i){
- if(i!==index)go(i,playing||mode==='done');
-}
-$('start').onclick=()=>go(0,true);
-toggle.onclick=playPause;
-$('next').onclick=()=>flip(index+1);
-$('prev').onclick=()=>flip(index-1);
-$('replay').onclick=()=>go(mode==='done'?0:index,true);
-$('sub').onclick=()=>{
- caption.hidden=!caption.hidden;
- $('sub').setAttribute('aria-pressed',String(!caption.hidden));
- fit();
-};
-Array.from($('dots').children).forEach((b,i)=>b.onclick=()=>flip(i));
-window.addEventListener('keydown',ev=>{
- if(ev.altKey||ev.ctrlKey||ev.metaKey)return;
- if(ev.code==='Space'||ev.key===' '){ev.preventDefault();if(!ev.repeat)playPause()}
- if(index<0)return;
- if(ev.key==='ArrowLeft')flip(index-1);
- if(ev.key==='ArrowRight')flip(index+1);
-});
-let touch;
-stage.addEventListener('touchstart',ev=>{touch=ev.touches.length===1?ev.touches[0]:null},{passive:true});
-stage.addEventListener('touchend',ev=>{
- if(!touch)return;
- const dx=ev.changedTouches[0].clientX-touch.clientX,dy=ev.changedTouches[0].clientY-touch.clientY;
- if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.3)flip(index+(dx<0?1:-1));
- touch=null;
-},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+  <main class="stage-wrap">
+    <div class="book-frame" id="bookFrame">
+      <div class="book-caption hidden" id="bookCaption"></div>
+      <canvas id="stage" width="960" height="640"></canvas>
+      <div class="overlay-cta" id="coverCta">
+        <button class="primary-play-btn" id="startBtn" type="button">▶ 开始播放绘本动画</button>
+      </div>
+      <div class="overlay-cta hidden" id="endCta">
+        <button class="primary-play-btn night-btn" id="endReplayBtn" type="button">↻ 再看一遍</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="controls">
+    <div class="btn-row">
+      <button class="ctrl-btn" id="prevBtn" type="button">◀ 上一页</button>
+      <button class="ctrl-btn main-btn" id="playPauseBtn" type="button">▶ 播放</button>
+      <button class="ctrl-btn" id="replayBtn" type="button">↻ 重播本页</button>
+      <button class="ctrl-btn" id="nextBtn" type="button">下一页 ▶</button>
+    </div>
+    <div class="dots-bar" id="dotsBar" role="tablist" aria-label="绘本页码进度"></div>
+  </footer>
+</div>
+<script>
+(() => {
+  'use strict';
+
+  const W = 960, H = 640;
+  const INK = '#28362c';
+  const INK_BLUE = '#2b3847';
+  const PEA_GREEN = '#8ac84b';
+  const PEA_LIGHT = '#b5e275';
+  const PEA_DARK = '#6da833';
+  const COVER_DOTS = ['#6d3c8e', '#3c4e91', '#385ea8', '#3e84b8', '#41a296', '#56b56c', '#82c84a'];
+
+  const SCENES = [
+    { id: 'cover', title: '封面', text: '', night: false, linger: 2200, mood: 'morning' },
+    { id: 'p01', title: '1 / 24', text: '早上好！宝贝们，起床啦——', night: false, linger: 2500, mood: 'morning' },
+    { id: 'p02', title: '2 / 24', text: '听到妈妈的声音，小豆子们起床了。', night: false, linger: 2800, mood: 'morning' },
+    { id: 'p03', title: '3 / 24', text: '先洗脸，后做操，', night: false, linger: 2700, mood: 'morning' },
+    { id: 'p04', title: '4 / 24', text: '再来帮忙做家务。', night: false, linger: 2700, mood: 'morning' },
+    { id: 'p05', title: '5 / 24', text: '早饭香，要吃好，', night: false, linger: 2700, mood: 'morning' },
+    { id: 'p06', title: '6 / 24', text: '吃饱饭，上学校。', night: false, linger: 2600, mood: 'morning' },
+    { id: 'p07', title: '7 / 24', text: '过马路，要小心，', night: false, linger: 2700, mood: 'morning' },
+    { id: 'p08', title: '8 / 24', text: '幼儿园，我来啦。', night: false, linger: 2800, mood: 'morning' },
+    { id: 'p09', title: '9 / 24', text: '幼儿园里朋友多，', night: false, linger: 2800, mood: 'play' },
+    { id: 'p10', title: '10 / 24', text: '老师漂亮又可爱。', night: false, linger: 2800, mood: 'play' },
+    { id: 'p11', title: '11 / 24', text: '高高兴兴吃午饭，', night: false, linger: 2700, mood: 'play' },
+    { id: 'p12', title: '12 / 24', text: '安安静静睡午觉。', night: false, linger: 2800, mood: 'nap' },
+    { id: 'p13', title: '13 / 24', text: '睡醒觉，荡秋千，玩滑水……', night: false, linger: 2900, mood: 'play' },
+    { id: 'p14', title: '14 / 24', text: '傍晚到了，该放学啦。', night: false, linger: 2700, mood: 'play' },
+    { id: 'p15', title: '15 / 24', text: '爸爸来接小豆子们，路上要买好吃的，', night: false, linger: 2800, mood: 'evening' },
+    { id: 'p16', title: '16 / 24', text: '早餐面包样式多，你拿一袋，我拿一盒。', night: false, linger: 2800, mood: 'evening' },
+    { id: 'p17', title: '17 / 24', text: '回到家，先洗澡，', night: false, linger: 2700, mood: 'evening' },
+    { id: 'p18', title: '18 / 24', text: '洗干净，吃晚饭——', night: false, linger: 2600, mood: 'evening' },
+    { id: 'p19', title: '19 / 24', text: '晚饭真好吃，饭后聊聊天，', night: false, linger: 2800, mood: 'evening' },
+    { id: 'p20', title: '20 / 24', text: '开开心心玩一会儿……', night: false, linger: 2800, mood: 'evening' },
+    { id: 'p21', title: '21 / 24', text: '时间到了，该上床睡觉啦。', night: true, linger: 2700, mood: 'night' },
+    { id: 'p22', title: '22 / 24', text: '爸爸妈妈，晚安！', night: true, linger: 2600, mood: 'night' },
+    { id: 'p23', title: '23 / 24', text: '很快，小豆子们睡着了。', night: true, linger: 3100, mood: 'night' },
+    { id: 'p24', title: '24 / 24', text: '呼——呼——呼——呼——', night: true, linger: 3800, mood: 'night' }
+  ];
+
+  // --- Shared Kako Satoshi Drawing Primitives ---
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function fillPaperBg(ctx, topCol, botCol) {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, topCol);
+    g.addColorStop(1, botCol || topCol);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function strokeStyle(ctx, color = INK, width = 2.2) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+  }
+
+  function drawCircle(ctx, x, y, r, fill, stroke = INK, lw = 2.2) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { strokeStyle(ctx, stroke, lw); ctx.stroke(); }
+  }
+
+  function drawEllipse(ctx, x, y, rx, ry, rot, fill, stroke = INK, lw = 2.2) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { strokeStyle(ctx, stroke, lw); ctx.stroke(); }
+  }
+
+  function drawRoundRect(ctx, x, y, w, h, r, fill, stroke = INK, lw = 2.2) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { strokeStyle(ctx, stroke, lw); ctx.stroke(); }
+  }
+
+  function drawClock(ctx, x, y, r, hour, min, sec) {
+    drawCircle(ctx, x, y, r, '#ffffff', INK_BLUE, 2);
+    drawCircle(ctx, x, y, r * 0.85, null, 'rgba(43,56,71,0.18)', 1);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+      const r1 = i % 3 === 0 ? r * 0.68 : r * 0.78;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1);
+      ctx.lineTo(x + Math.cos(a) * r * 0.86, y + Math.sin(a) * r * 0.86);
+      strokeStyle(ctx, INK_BLUE, i % 3 === 0 ? 1.8 : 1.1);
+      ctx.stroke();
+    }
+    const ha = ((hour % 12) + min / 60) * (Math.PI / 6) - Math.PI / 2;
+    const ma = (min + (sec || 0) / 60) * (Math.PI / 30) - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(ha) * r * 0.46, y + Math.sin(ha) * r * 0.46);
+    strokeStyle(ctx, INK_BLUE, 2.4);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(ma) * r * 0.68, y + Math.sin(ma) * r * 0.68);
+    strokeStyle(ctx, INK_BLUE, 1.8);
+    ctx.stroke();
+    drawCircle(ctx, x, y, 2.2, INK_BLUE, null);
+  }
+
+  function drawPolkaCurtain(ctx, x, y, w, h, side, t) {
+    const sway = Math.sin(t * 1.6 + (side === 'left' ? 0 : 1.4)) * 6;
+    ctx.save();
+    ctx.beginPath();
+    if (side === 'left') {
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w, y);
+      ctx.quadraticCurveTo(x + w * 0.75 + sway, y + h * 0.45, x + w * 0.25 + sway * 0.6, y + h * 0.72);
+      ctx.quadraticCurveTo(x + w * 0.55 + sway, y + h * 0.88, x + w * 0.15 + sway, y + h);
+      ctx.lineTo(x, y + h);
+    } else {
+      ctx.moveTo(x + w, y);
+      ctx.lineTo(x, y);
+      ctx.quadraticCurveTo(x + w * 0.25 + sway, y + h * 0.45, x + w * 0.75 + sway * 0.6, y + h * 0.72);
+      ctx.quadraticCurveTo(x + w * 0.45 + sway, y + h * 0.88, x + w * 0.85 + sway, y + h);
+      ctx.lineTo(x + w, y + h);
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#e7f0fa';
+    ctx.fill();
+    strokeStyle(ctx, INK_BLUE, 2);
+    ctx.stroke();
+    ctx.clip();
+    ctx.fillStyle = 'rgba(130, 165, 210, 0.45)';
+    for (let px = x + 10; px < x + w; px += 18) {
+      for (let py = y + 12; py < y + h; py += 18) {
+        ctx.beginPath();
+        ctx.arc(px + ((py / 18) % 2) * 8 + sway * 0.3, py, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // --- Exact Book Characters ---
+  function drawPea(ctx, x, y, r, opts = {}) {
+    const col = opts.color || PEA_GREEN;
+    const facing = opts.facing || 1; // 1 right, -1 left
+    const walk = opts.walk || 0;
+    const armL = opts.armL !== undefined ? opts.armL : -0.4;
+    const armR = opts.armR !== undefined ? opts.armR : 0.4;
+    const noLegs = opts.noLegs || false;
+    const darkBean = col === '#3a2f2a' || col === '#2e2623';
+    const eyeCol = darkBean ? '#f5f2ea' : INK;
+
+    ctx.save();
+    ctx.translate(x, y);
+    if (opts.tilt) ctx.rotate(opts.tilt);
+
+    // Legs
+    if (!noLegs) {
+      const lSwing = Math.sin(walk) * r * 0.42;
+      const rSwing = -Math.sin(walk) * r * 0.42;
+      const legLen = r * 0.65;
+      strokeStyle(ctx, INK, 2);
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.32, r * 0.85);
+      ctx.lineTo(-r * 0.38 + lSwing, r * 0.85 + legLen);
+      ctx.moveTo(r * 0.32, r * 0.85);
+      ctx.lineTo(r * 0.38 + rSwing, r * 0.85 + legLen);
+      ctx.stroke();
+      drawEllipse(ctx, -r * 0.38 + lSwing + facing * 2.5, r * 0.85 + legLen + 1, r * 0.24, r * 0.14, 0, col, INK, 1.7);
+      drawEllipse(ctx, r * 0.38 + rSwing + facing * 2.5, r * 0.85 + legLen + 1, r * 0.24, r * 0.14, 0, col, INK, 1.7);
+    }
+
+    // Arms
+    const armLen = r * 0.72;
+    const lx1 = -r * 0.88, ly1 = r * 0.05;
+    const lx2 = lx1 - Math.cos(armL) * armLen, ly2 = ly1 + Math.sin(armL) * armLen;
+    const rx1 = r * 0.88, ry1 = r * 0.05;
+    const rx2 = rx1 + Math.cos(armR) * armLen, ry2 = ry1 + Math.sin(armR) * armLen;
+    if (!opts.noArms) {
+      strokeStyle(ctx, INK, 2);
+      ctx.beginPath();
+      ctx.moveTo(lx1, ly1); ctx.lineTo(lx2, ly2);
+      ctx.moveTo(rx1, ry1); ctx.lineTo(rx2, ry2);
+      ctx.stroke();
+      drawCircle(ctx, lx2, ly2, r * 0.18, col, INK, 1.6);
+      drawCircle(ctx, rx2, ry2, r * 0.18, col, INK, 1.6);
+    }
+
+    // Pea body with watercolor highlight
+    const rx = opts.oval ? r * 0.88 : r;
+    const ry = opts.oval ? r * 1.12 : r;
+    drawEllipse(ctx, 0, 0, rx, ry, 0, col, INK, 2.2);
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(-rx * 0.26, -ry * 0.28, rx * 0.32, ry * 0.22, -0.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.fill();
+    ctx.restore();
+
+    // Satchel strap & bag
+    if (opts.satchel) {
+      strokeStyle(ctx, '#4f6d9a', 2.4);
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.55, -ry * 0.68);
+      ctx.lineTo(rx * 0.58, ry * 0.58);
+      ctx.stroke();
+      drawRoundRect(ctx, rx * 0.36, ry * 0.32, r * 0.62, r * 0.48, 4, '#f4cf58', INK, 1.7);
+    }
+
+    // Face
+    const ex = facing * r * 0.16;
+    if (opts.sleeping) {
+      strokeStyle(ctx, eyeCol, 1.8);
+      ctx.beginPath();
+      ctx.arc(ex - r * 0.26, -r * 0.08, r * 0.13, 0.15, Math.PI - 0.15);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(ex + r * 0.26, -r * 0.08, r * 0.13, 0.15, Math.PI - 0.15);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(ex, r * 0.2, r * 0.09, 0, Math.PI);
+      ctx.stroke();
+    } else {
+      drawCircle(ctx, ex - r * 0.24, -r * 0.14, Math.max(1.8, r * 0.1), eyeCol, null);
+      drawCircle(ctx, ex + r * 0.24, -r * 0.14, Math.max(1.8, r * 0.1), eyeCol, null);
+      if (opts.yawn) {
+        drawEllipse(ctx, ex, r * 0.22, r * 0.16, r * 0.22, 0, '#f29b9b', eyeCol, 1.6);
+      } else {
+        strokeStyle(ctx, eyeCol, 1.8);
+        ctx.beginPath();
+        ctx.arc(ex, r * 0.12, r * 0.22, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+    }
+
+    // Blue school hat
+    if (opts.hat) {
+      ctx.beginPath();
+      ctx.arc(0, -ry * 0.72, rx * 0.74, Math.PI, 0);
+      ctx.closePath();
+      ctx.fillStyle = '#5c93d6';
+      ctx.fill();
+      strokeStyle(ctx, INK, 1.9);
+      ctx.stroke();
+      drawEllipse(ctx, facing * rx * 0.18, -ry * 0.72, rx * 0.92, ry * 0.2, 0, '#74a8e4', INK, 1.8);
+    }
+
+    ctx.restore();
+    return { lx2: x + lx2, ly2: y + ly2, rx2: x + rx2, ry2: y + ry2 };
+  }
+
+  function drawBabyPea(ctx, x, y, r, opts = {}) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (opts.tilt) ctx.rotate(opts.tilt);
+    // Tiny sprout curl on top
+    strokeStyle(ctx, '#4f8c26', 1.8);
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.95);
+    ctx.bezierCurveTo(-r * 0.3, -r * 1.6, r * 0.55, -r * 1.65, r * 0.25, -r * 1.15);
+    ctx.stroke();
+    drawCircle(ctx, 0, 0, r, '#9cd85c', INK, 1.9);
+    if (opts.sleeping) {
+      strokeStyle(ctx, INK, 1.5);
+      ctx.beginPath();
+      ctx.arc(-r * 0.28, -r * 0.05, r * 0.15, 0.1, Math.PI - 0.1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(r * 0.28, -r * 0.05, r * 0.15, 0.1, Math.PI - 0.1);
+      ctx.stroke();
+    } else {
+      drawCircle(ctx, -r * 0.26, -r * 0.12, 1.7, INK, null);
+      drawCircle(ctx, r * 0.26, -r * 0.12, 1.7, INK, null);
+      strokeStyle(ctx, INK, 1.5);
+      ctx.beginPath();
+      ctx.arc(0, r * 0.14, r * 0.2, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawPeaDad(ctx, x, y, s = 1, opts = {}) {
+    const facing = opts.facing || 1;
+    const walk = opts.walk || 0;
+    const armL = opts.armL !== undefined ? opts.armL : 0.45;
+    const armR = opts.armR !== undefined ? opts.armR : 0.45;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    if (opts.tilt) ctx.rotate(opts.tilt);
+
+    // Legs or striped pajama pants
+    const lSw = Math.sin(walk) * 10;
+    const rSw = -Math.sin(walk) * 10;
+    if (opts.pajamas) {
+      // Blue-and-white striped pajama pants
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(-22, 18);
+      ctx.lineTo(-24 + lSw * 0.6, 56);
+      ctx.lineTo(-4 + lSw * 0.6, 56);
+      ctx.lineTo(0, 32);
+      ctx.lineTo(4 + rSw * 0.6, 56);
+      ctx.lineTo(24 + rSw * 0.6, 56);
+      ctx.lineTo(22, 18);
+      ctx.closePath();
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.clip();
+      ctx.fillStyle = '#5c83c4';
+      for (let sx = -32; sx <= 32; sx += 9) {
+        ctx.fillRect(sx, 14, 4.5, 48);
+      }
+      ctx.restore();
+      ctx.beginPath();
+      ctx.moveTo(-22, 18);
+      ctx.lineTo(-24 + lSw * 0.6, 56);
+      ctx.lineTo(-4 + lSw * 0.6, 56);
+      ctx.lineTo(0, 32);
+      ctx.lineTo(4 + rSw * 0.6, 56);
+      ctx.lineTo(24 + rSw * 0.6, 56);
+      ctx.lineTo(22, 18);
+      ctx.closePath();
+      strokeStyle(ctx, INK, 2.2);
+      ctx.stroke();
+      drawEllipse(ctx, -14 + lSw * 0.6 + facing * 3, 59, 9, 4.5, 0, PEA_GREEN, INK, 1.8);
+      drawEllipse(ctx, 14 + rSw * 0.6 + facing * 3, 59, 9, 4.5, 0, PEA_GREEN, INK, 1.8);
+    } else if (!opts.noLegs) {
+      strokeStyle(ctx, INK, 2.3);
+      ctx.beginPath();
+      ctx.moveTo(-11, 28); ctx.lineTo(-14 + lSw, 58);
+      ctx.moveTo(11, 28); ctx.lineTo(14 + rSw, 58);
+      ctx.stroke();
+      drawEllipse(ctx, -14 + lSw + facing * 4, 60, 10, 5, 0, PEA_GREEN, INK, 1.9);
+      drawEllipse(ctx, 14 + rSw + facing * 4, 60, 10, 5, 0, PEA_GREEN, INK, 1.9);
+    }
+
+    // Arms
+    const lx2 = -24 - Math.cos(armL) * 24, ly2 = -2 + Math.sin(armL) * 24;
+    const rx2 = 24 + Math.cos(armR) * 24, ry2 = -2 + Math.sin(armR) * 24;
+    if (!opts.noArms) {
+      strokeStyle(ctx, INK, 2.3);
+      ctx.beginPath();
+      ctx.moveTo(-22, -2); ctx.lineTo(lx2, ly2);
+      ctx.moveTo(22, -2); ctx.lineTo(rx2, ry2);
+      ctx.stroke();
+      drawCircle(ctx, lx2, ly2, 5.5, PEA_GREEN, INK, 1.8);
+      drawCircle(ctx, rx2, ry2, 5.5, PEA_GREEN, INK, 1.8);
+    }
+
+    // Briefcase if carried
+    if (opts.briefcase) {
+      const bx = facing >= 0 ? rx2 : lx2;
+      const by = (facing >= 0 ? ry2 : ly2) + 12;
+      drawRoundRect(ctx, bx - 14, by - 9, 28, 20, 3, '#2d353b', INK, 2);
+      strokeStyle(ctx, '#2d353b', 2.2);
+      ctx.beginPath();
+      ctx.arc(bx, by - 9, 5, Math.PI, 0);
+      ctx.stroke();
+      drawRoundRect(ctx, bx - 3, by - 2, 6, 4, 1, '#f3d46b', INK, 1.2);
+    }
+
+    // Tall double-lobed peanut/bean silhouette
+    ctx.beginPath();
+    ctx.moveTo(-19, -36);
+    ctx.bezierCurveTo(-22, -56, -2, -62, 0, -50);
+    ctx.bezierCurveTo(2, -62, 22, -56, 19, -36);
+    ctx.bezierCurveTo(27, -20, 29, 10, 22, 26);
+    ctx.bezierCurveTo(16, 36, -16, 36, -22, 26);
+    ctx.bezierCurveTo(-29, 10, -27, -20, -19, -36);
+    ctx.closePath();
+    ctx.fillStyle = '#84c245';
+    ctx.fill();
+    strokeStyle(ctx, INK, 2.3);
+    ctx.stroke();
+
+    // Soft highlight
+    ctx.beginPath();
+    ctx.ellipse(-9, -26, 6, 12, -0.2, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.24)';
+    ctx.fill();
+
+    // Signature round white glasses!
+    const gx = facing * 5;
+    drawCircle(ctx, gx - 9, -24, 8.5, '#ffffff', INK, 2);
+    drawCircle(ctx, gx + 9, -24, 8.5, '#ffffff', INK, 2);
+    strokeStyle(ctx, INK, 1.8);
+    ctx.beginPath();
+    ctx.moveTo(gx - 0.5, -24); ctx.lineTo(gx + 0.5, -24);
+    ctx.stroke();
+    drawCircle(ctx, gx - 8 + facing * 1.5, -24, 2, INK, null);
+    drawCircle(ctx, gx + 10 + facing * 1.5, -24, 2, INK, null);
+
+    // Warm smile
+    strokeStyle(ctx, INK, 1.9);
+    ctx.beginPath();
+    ctx.arc(gx, -11, 6, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawPeaMom(ctx, x, y, s = 1, opts = {}) {
+    const facing = opts.facing || 1;
+    const walk = opts.walk || 0;
+    const armL = opts.armL !== undefined ? opts.armL : 0.4;
+    const armR = opts.armR !== undefined ? opts.armR : -0.35;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    if (opts.tilt) ctx.rotate(opts.tilt);
+
+    // Feet beneath dress
+    const lSw = Math.sin(walk) * 6;
+    const rSw = -Math.sin(walk) * 6;
+    drawEllipse(ctx, -10 + lSw + facing * 3, 55, 9, 4.5, 0, PEA_GREEN, INK, 1.8);
+    drawEllipse(ctx, 10 + rSw + facing * 3, 55, 9, 4.5, 0, PEA_GREEN, INK, 1.8);
+
+    // Back arm
+    const lx2 = -20 - Math.cos(armL) * 20, ly2 = 0 + Math.sin(armL) * 20;
+    const rx2 = 20 + Math.cos(armR) * 20, ry2 = 0 + Math.sin(armR) * 20;
+    if (!opts.noArms) {
+      strokeStyle(ctx, INK, 2.2);
+      ctx.beginPath();
+      ctx.moveTo(-18, -2); ctx.lineTo(lx2, ly2);
+      ctx.moveTo(18, -2); ctx.lineTo(rx2, ry2);
+      ctx.stroke();
+      drawCircle(ctx, lx2, ly2, 5, PEA_GREEN, INK, 1.7);
+      drawCircle(ctx, rx2, ry2, 5, PEA_GREEN, INK, 1.7);
+    }
+
+    // Flowing green dress
+    ctx.beginPath();
+    ctx.moveTo(-15, -16);
+    ctx.lineTo(15, -16);
+    ctx.quadraticCurveTo(22, 18, 28, 50);
+    ctx.quadraticCurveTo(14, 56, 0, 51);
+    ctx.quadraticCurveTo(-14, 56, -28, 50);
+    ctx.quadraticCurveTo(-22, 18, -15, -16);
+    ctx.closePath();
+    ctx.fillStyle = '#80c143';
+    ctx.fill();
+    strokeStyle(ctx, INK, 2.2);
+    ctx.stroke();
+
+    // Subtle dress hem wave
+    strokeStyle(ctx, 'rgba(40,54,44,0.28)', 1.4);
+    ctx.beginPath();
+    ctx.moveTo(-24, 42);
+    for (let dx = -24; dx <= 24; dx += 12) {
+      ctx.quadraticCurveTo(dx + 6, 46, dx + 12, 42);
+    }
+    ctx.stroke();
+
+    // Head
+    drawEllipse(ctx, 0, -28, 17, 19, 0, '#8ac84b', INK, 2.2);
+
+    // Signature white headscarf with dotted trim!
+    ctx.beginPath();
+    if (facing >= 0) {
+      ctx.moveTo(-2, -48);
+      ctx.bezierCurveTo(-22, -48, -26, -20, -20, 6);
+      ctx.quadraticCurveTo(-6, 12, 4, 2);
+      ctx.bezierCurveTo(-6, -12, -8, -32, 6, -45);
+    } else {
+      ctx.moveTo(2, -48);
+      ctx.bezierCurveTo(22, -48, 26, -20, 20, 6);
+      ctx.quadraticCurveTo(6, 12, -4, 2);
+      ctx.bezierCurveTo(6, -12, 8, -32, -6, -45);
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    strokeStyle(ctx, INK, 2);
+    ctx.stroke();
+    // Dotted trim on headscarf
+    ctx.fillStyle = '#7ab83e';
+    for (let i = 0; i < 6; i++) {
+      const dx = facing >= 0 ? lerp(-17, 1, i / 5) : lerp(17, -1, i / 5);
+      const dy = lerp(2, -2, i / 5) + Math.sin(i * 0.9) * 3;
+      ctx.beginPath();
+      ctx.arc(dx, dy, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Gentle face
+    const fx = facing * 6;
+    drawCircle(ctx, fx - 3, -30, 2, INK, null);
+    drawCircle(ctx, fx + 6, -30, 2, INK, null);
+    strokeStyle(ctx, INK, 1.7);
+    ctx.beginPath();
+    ctx.arc(fx + 1.5, -23, 4.5, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.stroke();
+
+    // Holding baby pea optionally
+    if (opts.holdBaby) {
+      const bx = facing * 14, by = 0;
+      drawEllipse(ctx, bx, by + 4, 14, 9, 0.15 * facing, '#f3f7fc', INK, 1.7);
+      drawBabyPea(ctx, bx + facing * 4, by - 3, 8.5, { sleeping: opts.babySleep });
+    }
+
+    ctx.restore();
+  }
+
+  function drawTeacher(ctx, x, y, s = 1, opts = {}) {
+    const col = opts.color || '#c5d664';
+    const armL = opts.armL !== undefined ? opts.armL : -0.4;
+    const armR = opts.armR !== undefined ? opts.armR : 0.4;
+    const walk = opts.walk || 0;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    const lSw = Math.sin(walk) * 8;
+    const rSw = -Math.sin(walk) * 8;
+    strokeStyle(ctx, INK, 2.1);
+    ctx.beginPath();
+    ctx.moveTo(-9, 26); ctx.lineTo(-12 + lSw, 48);
+    ctx.moveTo(9, 26); ctx.lineTo(12 + rSw, 48);
+    ctx.stroke();
+    drawEllipse(ctx, -12 + lSw, 50, 8, 4, 0, col, INK, 1.7);
+    drawEllipse(ctx, 12 + rSw, 50, 8, 4, 0, col, INK, 1.7);
+
+    // Arms
+    const lx2 = -20 - Math.cos(armL) * 20, ly2 = -4 + Math.sin(armL) * 20;
+    const rx2 = 20 + Math.cos(armR) * 20, ry2 = -4 + Math.sin(armR) * 20;
+    strokeStyle(ctx, INK, 2.1);
+    ctx.beginPath();
+    ctx.moveTo(-18, -4); ctx.lineTo(lx2, ly2);
+    ctx.moveTo(18, -4); ctx.lineTo(rx2, ry2);
+    ctx.stroke();
+    drawCircle(ctx, lx2, ly2, 5, col, INK, 1.6);
+    drawCircle(ctx, rx2, ry2, 5, col, INK, 1.6);
+
+    // Bean teacher body
+    drawEllipse(ctx, 0, 0, 21, 31, 0, col, INK, 2.2);
+    // Cute leafy hair wave on top
+    ctx.beginPath();
+    ctx.moveTo(-12, -26);
+    ctx.quadraticCurveTo(4, -40, 26, -24);
+    ctx.quadraticCurveTo(10, -20, -12, -26);
+    ctx.fillStyle = '#90c248';
+    ctx.fill();
+    strokeStyle(ctx, INK, 1.8);
+    ctx.stroke();
+
+    drawCircle(ctx, -6, -10, 2.2, INK, null);
+    drawCircle(ctx, 6, -10, 2.2, INK, null);
+    strokeStyle(ctx, INK, 1.8);
+    ctx.beginPath();
+    ctx.arc(0, -2, 6, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const DIVERSE_BEANS = ['#8ac84b', '#a8744c', '#3a2f2a', '#f2f0e8', '#a34852', '#d2a673', '#7ab83e'];
+
+  // --- Scenes 0 to 12 ---
+  const RENDERERS = {};
+
+  RENDERERS.cover = (ctx, t) => {
+    fillPaperBg(ctx, '#ffffff', '#fafaf6');
+
+    // 6 little ticking clocks across the top
+    const clockTimes = [[7, 0], [8, 15], [10, 0], [12, 30], [15, 0], [20, 0]];
+    for (let i = 0; i < 6; i++) {
+      const cx = 135 + i * 138;
+      const cy = 62;
+      drawClock(ctx, cx, cy, 27, clockTimes[i][0], clockTimes[i][1] + Math.sin(t * 0.8 + i) * 3, t * 6);
+    }
+
+    // Blue pill badge "幼儿园好好玩"
+    drawRoundRect(ctx, W / 2 - 74, 118, 148, 30, 15, '#5b729c', INK_BLUE, 1.8);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 16px "PingFang SC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('幼儿园好好玩', W / 2, 134);
+
+    // Smiling yellow sun radiating softly on the left
+    ctx.save();
+    ctx.translate(185, 255);
+    const pulse = 1 + Math.sin(t * 2.2) * 0.04;
+    ctx.scale(pulse, pulse);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2 + t * 0.18;
+      const r1 = 50, r2 = i % 2 === 0 ? 74 : 64;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+      strokeStyle(ctx, '#f2b830', i % 2 === 0 ? 3.2 : 2.2);
+      ctx.stroke();
+    }
+    drawCircle(ctx, 0, 0, 48, '#f9e36e', '#e0a526', 2.4);
+    drawCircle(ctx, 0, 0, 36, '#fff8e2', '#e8b948', 1.6);
+    // Rosy cheeks & smiling sun face
+    drawCircle(ctx, -15, 4, 5, 'rgba(244, 140, 130, 0.45)', null);
+    drawCircle(ctx, 15, 4, 5, 'rgba(244, 140, 130, 0.45)', null);
+    drawCircle(ctx, -10, -4, 2.6, INK, null);
+    drawCircle(ctx, 10, -4, 2.6, INK, null);
+    strokeStyle(ctx, INK, 2);
+    ctx.beginPath();
+    ctx.arc(0, 3, 8, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+    ctx.restore();
+
+    // Playful green vine flourishes & tiny peas around title
+    ctx.save();
+    strokeStyle(ctx, '#7ab83e', 2.2);
+    ctx.beginPath();
+    ctx.moveTo(300, 326);
+    ctx.bezierCurveTo(360, 345, 430, 315, 490, 336);
+    ctx.stroke();
+    drawPea(ctx, 322, 308 + Math.sin(t * 2.5) * 4, 15, { armL: -0.9, armR: -0.5, walk: t * 3 });
+    drawPea(ctx, 795, 290 + Math.sin(t * 2.5 + 1.4) * 4, 15, { facing: -1, armL: -0.5, armR: -0.9, walk: t * 3 + 1 });
+    ctx.restore();
+
+    // Book title in clean Kako Satoshi airy style
+    ctx.fillStyle = '#25332a';
+    ctx.font = '300 72px "PingFang SC", "Hiragino Sans GB", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('小豆子的', 310, 248);
+    ctx.fillText('一天', 525, 342);
+
+    // Author / translator credits
+    ctx.fillStyle = '#4e5d53';
+    ctx.font = '600 18px "PingFang SC", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('〔日〕加古里子 文 / 图', 730, 412);
+    ctx.fillText('王志庚 译', 730, 440);
+
+    // 7 signature colored dots across the bottom
+    for (let i = 0; i < 7; i++) {
+      const dx = 156 + i * 108;
+      const dy = 576 + Math.sin(t * 2.2 + i * 0.65) * 3.5;
+      drawCircle(ctx, dx, dy, 20, COVER_DOTS[i], INK_BLUE, 2.2);
+    }
+  };
+
+  RENDERERS.p01 = (ctx, t) => {
+    fillPaperBg(ctx, '#d8e6f5', '#e6eff8');
+    // Subtle floor line
+    ctx.fillStyle = '#cedef0';
+    ctx.fillRect(0, 495, W, H - 495);
+    strokeStyle(ctx, 'rgba(43,56,71,0.2)', 1.5);
+    ctx.beginPath(); ctx.moveTo(0, 495); ctx.lineTo(W, 495); ctx.stroke();
+
+    // Fluttering polka-dot curtains on upper right
+    drawPolkaCurtain(ctx, W - 150, 0, 150, 290, 'right', t);
+
+    // Gentle morning sunbeam from right window
+    ctx.save();
+    const g = ctx.createLinearGradient(W, 80, 380, 520);
+    g.addColorStop(0, 'rgba(255, 252, 224, 0.36)');
+    g.addColorStop(1, 'rgba(255, 252, 224, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(W - 90, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 380); ctx.lineTo(360, 540);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Pea Mom walking warmly from left toward center
+    const prog = clamp((t % 12) / 6.5, 0, 1);
+    const momX = lerp(210, 420, Math.min(1, prog * 0.85) + Math.sin(t * 0.6) * 0.04);
+    const momY = 445 + Math.abs(Math.sin(t * 4.2)) * -6;
+    const wave = -0.9 + Math.sin(t * 6.5) * 0.45;
+    drawPeaMom(ctx, momX, momY, 1.35, { facing: 1, walk: t * 4.2, armR: wave, armL: 0.65 });
+
+    // Woven basket with Baby Pea carried by Mom
+    const bx = momX - 30, by = momY + 12 + Math.sin(t * 4.2) * 2;
+    drawBabyPea(ctx, bx + 2, by - 12, 11, { tilt: Math.sin(t * 3) * 0.1 });
+    ctx.beginPath();
+    ctx.moveTo(bx - 24, by - 4);
+    ctx.lineTo(bx + 24, by - 4);
+    ctx.lineTo(bx + 17, by + 20);
+    ctx.lineTo(bx - 17, by + 20);
+    ctx.closePath();
+    ctx.fillStyle = '#e7cf8b';
+    ctx.fill();
+    strokeStyle(ctx, INK, 2);
+    ctx.stroke();
+    // Basket weave lines
+    strokeStyle(ctx, 'rgba(40,54,44,0.35)', 1.2);
+    ctx.beginPath();
+    ctx.moveTo(bx - 19, by + 5); ctx.lineTo(bx + 19, by + 5);
+    ctx.moveTo(bx - 16, by + 13); ctx.lineTo(bx + 16, by + 13);
+    ctx.stroke();
+
+    // Cute bouncing / ringing little alarm clock on the floor (right side)
+    const ring = Math.sin(t * 28);
+    const jump = Math.abs(Math.sin(t * 6.5)) * 10;
+    ctx.save();
+    ctx.translate(725, 536 - jump);
+    ctx.rotate(ring * 0.12);
+    // Bells on top
+    drawCircle(ctx, -18, -26, 9, '#d8e3ee', INK_BLUE, 1.8);
+    drawCircle(ctx, 18, -26, 9, '#d8e3ee', INK_BLUE, 1.8);
+    // Feet
+    strokeStyle(ctx, INK_BLUE, 2.2);
+    ctx.beginPath();
+    ctx.moveTo(-14, 22); ctx.lineTo(-20, 32);
+    ctx.moveTo(14, 22); ctx.lineTo(20, 32);
+    ctx.stroke();
+    drawClock(ctx, 0, 0, 26, 6, 45, t * 12);
+    // Ringing arcs
+    strokeStyle(ctx, INK_BLUE, 1.8);
+    ctx.beginPath();
+    ctx.arc(-28, -32, 10, Math.PI * 0.9, Math.PI * 1.45);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(28, -32, 10, -Math.PI * 0.45, Math.PI * 0.1);
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  RENDERERS.p02 = (ctx, t) => {
+    fillPaperBg(ctx, '#d7e5f5', '#e8f1fa');
+
+    // Polka-dot curtains top left & top right
+    drawPolkaCurtain(ctx, 0, 0, 120, 210, 'left', t);
+    drawPolkaCurtain(ctx, W - 180, 0, 180, 220, 'right', t);
+
+    // Top right: baby pea swaying in green pea-pod hammock hanging from curly vines
+    ctx.save();
+    ctx.translate(825, 90);
+    const sway = Math.sin(t * 2.0) * 0.08;
+    ctx.rotate(sway);
+    strokeStyle(ctx, '#5da334', 2.4);
+    ctx.beginPath();
+    ctx.moveTo(-50, -70); ctx.bezierCurveTo(-45, -35, -62, -10, -56, 30);
+    ctx.moveTo(45, -70); ctx.bezierCurveTo(40, -35, 58, -10, 52, 26);
+    ctx.stroke();
+    // Pea pod hammock
+    ctx.beginPath();
+    ctx.moveTo(-64, 24);
+    ctx.quadraticCurveTo(0, 74, 62, 22);
+    ctx.quadraticCurveTo(0, 44, -64, 24);
+    ctx.fillStyle = '#8ac84b';
+    ctx.fill();
+    strokeStyle(ctx, INK, 2.2);
+    ctx.stroke();
+    drawBabyPea(ctx, 0, 32, 12, { sleeping: true });
+    ctx.restore();
+
+    // Ornate mirror on right wall
+    drawEllipse(ctx, 845, 360, 38, 48, 0, '#f8fbff', INK_BLUE, 2.2);
+    drawEllipse(ctx, 845, 360, 30, 39, 0, '#dcebfa', INK_BLUE, 1.4);
+    // Rocking chair mid-right
+    ctx.save();
+    ctx.translate(865, 250);
+    ctx.rotate(Math.sin(t * 2.2) * 0.08);
+    strokeStyle(ctx, INK_BLUE, 2);
+    ctx.beginPath();
+    ctx.arc(0, 18, 36, 0.25 * Math.PI, 0.75 * Math.PI);
+    ctx.stroke();
+    drawRoundRect(ctx, -20, -6, 38, 12, 4, '#eef4fb', INK_BLUE, 1.8);
+    drawRoundRect(ctx, 8, -32, 10, 28, 4, '#eef4fb', INK_BLUE, 1.8);
+    ctx.restore();
+
+    // Washbasin + towel rack on bottom left
+    drawEllipse(ctx, 175, 455, 54, 18, 0, '#ffffff', INK_BLUE, 2.2);
+    ctx.beginPath();
+    ctx.moveTo(132, 460); ctx.quadraticCurveTo(175, 505, 218, 460);
+    ctx.fillStyle = '#eef5fc'; ctx.fill(); strokeStyle(ctx, INK_BLUE, 2); ctx.stroke();
+    // Faucet
+    strokeStyle(ctx, INK_BLUE, 2.4);
+    ctx.beginPath(); ctx.moveTo(175, 446); ctx.lineTo(175, 412); ctx.quadraticCurveTo(175, 400, 188, 408); ctx.stroke();
+    // Towel
+    drawRoundRect(ctx, 255, 422, 46, 54, 4, '#ffffff', INK_BLUE, 1.9);
+    strokeStyle(ctx, '#7ba4d8', 2);
+    ctx.beginPath(); ctx.moveTo(246, 422); ctx.lineTo(310, 422); ctx.stroke();
+
+    // 5 little peas waking up in center!
+    // 1. Yawning with floating sleep bubbles
+    drawPea(ctx, 185, 210 + Math.sin(t * 2) * 3, 22, { yawn: true, armL: -1.1, armR: -1.1 });
+    for (let i = 0; i < 3; i++) {
+      const by = 175 - ((t * 22 + i * 24) % 55);
+      drawCircle(ctx, 214 + i * 9, by, 3 + i * 1.5, 'rgba(255,255,255,0.75)', INK_BLUE, 1.2);
+    }
+    // 2. Joyfully tossing pajamas in the air!
+    drawPea(ctx, 430, 232 - Math.abs(Math.sin(t * 4.5)) * 14, 22, { armL: -1.3, armR: -1.1, walk: t * 5 });
+    const pjY = 172 - Math.abs(Math.sin(t * 3.2)) * 28;
+    ctx.save();
+    ctx.translate(362, pjY);
+    ctx.rotate(Math.sin(t * 3.2) * 0.45);
+    drawRoundRect(ctx, -20, -14, 40, 28, 7, '#f8fbff', INK_BLUE, 1.8);
+    drawRoundRect(ctx, -30, -12, 14, 12, 4, '#f8fbff', INK_BLUE, 1.6);
+    drawRoundRect(ctx, 16, -12, 14, 12, 4, '#f8fbff', INK_BLUE, 1.6);
+    ctx.restore();
+    // 3. Stretching wide
+    drawPea(ctx, 290, 325 + Math.sin(t * 3) * 4, 23, { armL: -0.9 + Math.sin(t * 3) * 0.3, armR: -0.9 - Math.sin(t * 3) * 0.3 });
+    // 4. Hopping happily
+    drawPea(ctx, 520, 355 - Math.abs(Math.sin(t * 5.2 + 1)) * 18, 23, { walk: t * 6, armL: -0.6, armR: -0.8 });
+    // 5. Rolling/waking pea
+    drawPea(ctx, 645, 275 + Math.sin(t * 3.6 + 2) * 5, 21, { facing: -1, armL: -0.4, armR: -1.0 });
+
+    // Bottom right: Pea Dad (glasses, blue-white striped pajama pants) brushing teeth!
+    const brush = Math.sin(t * 11) * 8;
+    drawPeaDad(ctx, 705, 495, 1.18, { facing: -1, pajamas: true, armL: -0.5 + brush * 0.03, armR: 0.25 });
+    // Toothbrush moving side-to-side
+    strokeStyle(ctx, '#4c80c4', 3);
+    ctx.beginPath();
+    ctx.moveTo(662 + brush, 478); ctx.lineTo(695 + brush, 478);
+    ctx.stroke();
+    drawRoundRect(ctx, 690 + brush, 472, 10, 6, 2, '#ffffff', INK_BLUE, 1.4);
+    // Water cup in Dad's right hand
+    drawRoundRect(ctx, 756, 488, 18, 22, 3, '#eef6ff', INK_BLUE, 1.8);
+  };
+
+  RENDERERS.p03 = (ctx, t) => {
+    fillPaperBg(ctx, '#eef4fa', '#eef4fa');
+    // Soft pale-blue horizontal split band just like the book!
+    ctx.fillStyle = '#c5dcf2';
+    ctx.fillRect(0, 315, W, 92);
+
+    // TOP BAND: 5 little peas doing morning hygiene
+    // 1. Gargling / drinking water
+    drawPea(ctx, 130, 220, 23, { armL: -1.0 + Math.sin(t * 5) * 0.2, armR: 0.4 });
+    drawRoundRect(ctx, 88, 188 + Math.sin(t * 5) * 4, 15, 19, 3, '#ffffff', INK_BLUE, 1.7);
+    // 2. Waiting / rubbing eyes
+    drawPea(ctx, 275, 225, 23, { armL: -0.3, armR: -0.3 + Math.sin(t * 4) * 0.3 });
+    // 3. Splashing face at washbasin
+    drawPea(ctx, 435, 225, 23, { armL: 0.3, armR: 0.3 + Math.sin(t * 8) * 0.25 });
+    drawEllipse(ctx, 485, 245, 28, 10, 0, '#ffffff', INK_BLUE, 1.9);
+    // Water droplets splashing!
+    for (let i = 0; i < 4; i++) {
+      const sp = ((t * 3 + i * 0.25) % 1);
+      drawCircle(ctx, 472 + Math.sin(i * 2.1) * 16 * sp, 236 - Math.sin(sp * Math.PI) * 26, 3, '#72b8f0', null);
+    }
+    // 4. Drying face with towel
+    drawPea(ctx, 610, 225, 23, { armL: -0.6, armR: -0.6 });
+    drawRoundRect(ctx, 622 + Math.sin(t * 6) * 5, 206, 26, 30, 4, '#ffffff', INK_BLUE, 1.8);
+    // 5. Sitting on the little toilet!
+    drawRoundRect(ctx, 792, 248, 38, 22, 6, '#ffffff', INK_BLUE, 2);
+    drawRoundRect(ctx, 798, 268, 26, 18, 4, '#eef4fb', INK_BLUE, 1.8);
+    drawPea(ctx, 811, 234, 21, { noLegs: true, facing: -1, armL: 0.5, armR: 0.5 });
+
+    // BOTTOM BAND: Wall clock showing 7:00 + Pea Dad leading 5 peas in morning exercises!
+    drawClock(ctx, 185, 442, 30, 7, 0, t * 6);
+
+    const ex = Math.sin(t * 4.4);
+    const armAngle = -0.2 - Math.abs(ex) * 1.15;
+    const bend = Math.sin(t * 2.2) * 0.14;
+    // Pea Dad in striped pajama pants leading exercises
+    drawPeaDad(ctx, 130, 545, 1.05, { pajamas: true, armL: armAngle, armR: armAngle, tilt: bend });
+
+    // 5 little peas doing synchronized arm-up / side-bend exercises!
+    for (let i = 0; i < 5; i++) {
+      const px = 290 + i * 130;
+      const py = 548 - Math.abs(Math.sin(t * 4.4 + i * 0.15)) * 12;
+      drawPea(ctx, px, py, 23, {
+        armL: armAngle,
+        armR: armAngle,
+        tilt: bend,
+        walk: ex * 0.6
+      });
+    }
+  };
+
+  RENDERERS.p04 = (ctx, t) => {
+    fillPaperBg(ctx, '#eef4fa', '#eef4fa');
+    // Pale-blue horizontal split band
+    ctx.fillStyle = '#c5dcf2';
+    ctx.fillRect(0, 315, W, 92);
+
+    // TOP BAND:
+    // 1. Watering a potted flower (droplets falling!)
+    drawRoundRect(ctx, 84, 248, 36, 30, 4, '#b8d37b', INK, 1.9);
+    strokeStyle(ctx, '#589c32', 2.4);
+    ctx.beginPath(); ctx.moveTo(102, 248); ctx.lineTo(102, 200); ctx.stroke();
+    drawCircle(ctx, 102, 192, 13, '#d79ce8', INK, 1.8);
+    drawCircle(ctx, 102, 192, 5, '#f6e266', INK, 1.3);
+    drawPea(ctx, 195, 235, 21, { facing: -1, armL: -0.2, armR: 0.4 });
+    // Watering can + droplets
+    drawRoundRect(ctx, 146, 218, 22, 16, 4, '#92c4ee', INK_BLUE, 1.7);
+    for (let i = 0; i < 4; i++) {
+      const dp = (t * 2.6 + i * 0.25) % 1;
+      drawCircle(ctx, 132 - dp * 20, 222 + dp * 30, 2.5, '#6cb4ee', null);
+    }
+
+    // 2. Pea Dad pushing Baby Pea in stroller
+    const stX = 485 + Math.sin(t * 1.6) * 26;
+    drawPeaDad(ctx, stX + 58, 208, 0.85, { facing: -1, walk: t * 3.2, armL: 0.35, armR: 0.35 });
+    // Stroller
+    drawEllipse(ctx, stX, 225, 32, 18, 0, '#dcebfa', INK_BLUE, 2);
+    drawBabyPea(ctx, stX - 8, 214, 10, {});
+    drawCircle(ctx, stX - 18, 250, 9, '#ffffff', INK_BLUE, 1.8);
+    drawCircle(ctx, stX + 18, 250, 9, '#ffffff', INK_BLUE, 1.8);
+
+    // 3. Pea riding tiny tricycle
+    const triX = 415 + Math.sin(t * 2.4) * 35;
+    drawCircle(ctx, triX - 14, 286, 8, '#ffffff', INK_BLUE, 1.8);
+    drawCircle(ctx, triX + 14, 286, 8, '#ffffff', INK_BLUE, 1.8);
+    drawPea(ctx, triX, 260, 17, { walk: t * 6 });
+
+    // 4. Feeding little dog by blue doghouse
+    drawRoundRect(ctx, 795, 225, 86, 56, 6, '#71a2d9', INK_BLUE, 2);
+    ctx.beginPath(); ctx.moveTo(785, 228); ctx.lineTo(838, 194); ctx.lineTo(891, 228); ctx.closePath();
+    ctx.fillStyle = '#f2da63'; ctx.fill(); strokeStyle(ctx, INK_BLUE, 2); ctx.stroke();
+    drawRoundRect(ctx, 822, 244, 30, 37, 14, '#2b3847', null);
+    // Cute little dog
+    drawEllipse(ctx, 765, 264, 16, 10, 0, '#d8b482', INK, 1.8);
+    drawCircle(ctx, 750, 254, 9, '#d8b482', INK, 1.8);
+    drawPea(ctx, 695, 245, 21, { armR: 0.4 + Math.sin(t * 4) * 0.2 });
+
+    // BOTTOM BAND: Sweeping, dustpan, big rake, tossing trash into blue bin!
+    // 1. Sweeping with broom
+    const sw1 = Math.sin(t * 5) * 14;
+    drawPea(ctx, 185, 530, 22, { armL: 0.4, armR: 0.5 });
+    strokeStyle(ctx, '#9c7848', 3);
+    ctx.beginPath(); ctx.moveTo(160, 488); ctx.lineTo(135 + sw1, 578); ctx.stroke();
+    drawEllipse(ctx, 134 + sw1, 582, 16, 7, 0.2, '#e3ca78', INK, 1.7);
+
+    // 2. Holding dustpan
+    drawPea(ctx, 355, 520, 22, { facing: -1, armL: 0.3, armR: 0.3 });
+    drawRoundRect(ctx, 290, 542, 30, 14, 3, '#c8dff4', INK_BLUE, 1.7);
+
+    // 3. Swinging big rake!
+    const rk = Math.sin(t * 3.8) * 0.22;
+    drawPea(ctx, 565, 532, 23, { armR: -0.4 + rk, armL: 0.4 });
+    ctx.save();
+    ctx.translate(602, 535);
+    ctx.rotate(rk);
+    strokeStyle(ctx, '#8b6a3e', 3);
+    ctx.beginPath(); ctx.moveTo(0, 40); ctx.lineTo(8, -72); ctx.stroke();
+    strokeStyle(ctx, INK_BLUE, 2.2);
+    ctx.beginPath(); ctx.moveTo(-18, -72); ctx.lineTo(34, -72); ctx.stroke();
+    for (let i = -14; i <= 30; i += 8) {
+      ctx.beginPath(); ctx.moveTo(i, -72); ctx.lineTo(i, -88); ctx.stroke();
+    }
+    ctx.restore();
+
+    // 4. Tossing trash into blue bin
+    drawPea(ctx, 760, 536, 22, { armR: -0.9 + Math.sin(t * 4.5) * 0.35 });
+    drawRoundRect(ctx, 818, 515, 56, 70, 8, '#5b95d6', INK_BLUE, 2.2);
+    drawEllipse(ctx, 846, 515, 30, 8, 0, '#7eb2ea', INK_BLUE, 2);
+  };
+
+  RENDERERS.p05 = (ctx, t) => {
+    fillPaperBg(ctx, '#c8dff4', '#eef4fa');
+
+    // Tall ornate vintage clock showing 7:30 on top left
+    drawEllipse(ctx, 130, 215, 32, 12, 0, '#f7fbff', INK_BLUE, 2);
+    drawRoundRect(ctx, 120, 152, 20, 62, 6, '#f7fbff', INK_BLUE, 2);
+    drawCircle(ctx, 130, 122, 36, '#f0f7ff', INK_BLUE, 2);
+    drawClock(ctx, 130, 122, 26, 7, 30, t * 6);
+
+    // Blue retro radio emitting tiny floating musical circles!
+    drawRoundRect(ctx, 290, 146, 62, 36, 16, '#84b2e2', INK_BLUE, 2);
+    drawCircle(ctx, 332, 164, 10, '#dcebfa', INK_BLUE, 1.6);
+    for (let i = 0; i < 6; i++) {
+      const rx = 385 + ((i * 75 + t * 32) % 450);
+      const ry = 160 + Math.sin(t * 3 + i) * 9;
+      drawCircle(ctx, rx, ry, 10 + (i % 3) * 4, null, 'rgba(43,56,71,0.38)', 1.5);
+    }
+
+    // Back chairs & 5 little peas + Pea Dad around white-cloth table
+    const backSeats = [
+      { x: 255, y: 315 }, { x: 405, y: 295 }, { x: 555, y: 295 }
+    ];
+    backSeats.forEach((s, i) => {
+      // Curly-backed chair
+      drawEllipse(ctx, s.x, s.y - 26, 32, 42, 0, '#f8fbff', INK_BLUE, 1.9);
+      drawPea(ctx, s.x, s.y + Math.sin(t * 4 + i) * 3, 24, { noLegs: true, armL: 0.4, armR: 0.4 });
+    });
+
+    // Pea Dad with glasses sipping cup on right
+    drawEllipse(ctx, 718, 300, 36, 48, 0, '#f8fbff', INK_BLUE, 1.9);
+    drawPeaDad(ctx, 705, 345, 0.92, { facing: -1, noLegs: true, armL: -0.15 + Math.sin(t * 3) * 0.2 });
+
+    // Side little peas
+    drawPea(ctx, 165, 425 + Math.sin(t * 4 + 3) * 3, 24, { noLegs: true });
+    drawPea(ctx, 815, 445 + Math.sin(t * 4 + 4) * 3, 24, { facing: -1, noLegs: true });
+
+    // White-cloth dining table
+    ctx.beginPath();
+    ctx.moveTo(230, 340); ctx.lineTo(730, 340);
+    ctx.lineTo(800, 520); ctx.lineTo(160, 520);
+    ctx.closePath();
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    strokeStyle(ctx, INK_BLUE, 2.2); ctx.stroke();
+
+    // Plates of toast, fruit bowl & rising steam
+    const plates = [[310, 385], [430, 375], [560, 375], [660, 415], [275, 450], [690, 475]];
+    plates.forEach(([px, py]) => {
+      drawEllipse(ctx, px, py, 26, 13, 0, '#f4f8fc', INK_BLUE, 1.5);
+      drawRoundRect(ctx, px - 12, py - 7, 22, 11, 3, '#f3d48c', '#9c6e32', 1.4);
+    });
+    // Center fruit bowl
+    drawEllipse(ctx, 495, 422, 34, 15, 0, '#e6f0fa', INK_BLUE, 1.8);
+    drawCircle(ctx, 482, 410, 9, '#f2d255', INK, 1.4);
+    drawCircle(ctx, 502, 408, 10, '#e07a5f', INK, 1.4);
+    drawCircle(ctx, 516, 414, 7, '#8ac84b', INK, 1.3);
+    // Rising steam wisps
+    for (let i = 0; i < 3; i++) {
+      const sy = 408 - ((t * 18 + i * 16) % 40);
+      strokeStyle(ctx, 'rgba(130, 165, 200, 0.55)', 1.8);
+      ctx.beginPath();
+      ctx.moveTo(468 + i * 18, sy);
+      ctx.quadraticCurveTo(476 + i * 18, sy - 10, 468 + i * 18, sy - 20);
+      ctx.stroke();
+    }
+
+    // Baby Pea in high chair (front left)
+    strokeStyle(ctx, INK_BLUE, 2);
+    ctx.beginPath();
+    ctx.moveTo(240, 495); ctx.lineTo(225, 588);
+    ctx.moveTo(286, 495); ctx.lineTo(300, 588);
+    ctx.stroke();
+    drawRoundRect(ctx, 236, 488, 54, 16, 6, '#eef5fc', INK_BLUE, 1.8);
+    drawBabyPea(ctx, 263, 474 + Math.sin(t * 5) * 2, 14, {});
+
+    // Pea Mom pouring warm milk/tea from teapot (front center)
+    drawPeaMom(ctx, 535, 538, 1.15, { facing: -1, armL: -0.35 + Math.sin(t * 2.5) * 0.15 });
+    // Teapot
+    drawCircle(ctx, 492, 482, 16, '#ffffff', INK_BLUE, 1.9);
+    strokeStyle(ctx, '#fff2c2', 2.6);
+    ctx.beginPath();
+    ctx.moveTo(476, 480); ctx.quadraticCurveTo(458, 492, 456, 506);
+    ctx.stroke();
+  };
+
+  RENDERERS.p06 = (ctx, t) => {
+    fillPaperBg(ctx, '#d9e8f6', '#eef4fa');
+    // Soft garden path
+    ctx.fillStyle = '#e6eef7';
+    ctx.fillRect(0, 470, W, H - 470);
+    strokeStyle(ctx, 'rgba(43,56,71,0.2)', 1.8);
+    ctx.beginPath(); ctx.moveTo(0, 470); ctx.lineTo(W, 470); ctx.stroke();
+
+    // Whimsical curly streetlamps & potted plants
+    [130, 520, 840].forEach(lx => {
+      strokeStyle(ctx, INK_BLUE, 2.4);
+      ctx.beginPath(); ctx.moveTo(lx, 470); ctx.lineTo(lx, 210);
+      ctx.bezierCurveTo(lx, 170, lx + 46, 170, lx + 46, 205);
+      ctx.stroke();
+      drawCircle(ctx, lx + 46, 218, 15, '#fff6c4', INK_BLUE, 1.8);
+      // Potted plant at base
+      drawRoundRect(ctx, lx - 16, 444, 32, 26, 4, '#c4d88c', INK, 1.8);
+      drawCircle(ctx, lx, 434, 15, '#8ac84b', INK, 1.7);
+    });
+
+    // Pea Mom (holding baby) & Pea Dad (with black briefcase) waving goodbye on the left!
+    const wave = -1.1 + Math.sin(t * 7) * 0.4;
+    drawPeaMom(ctx, 185, 445, 1.25, { facing: 1, holdBaby: true, armR: wave });
+    drawPeaDad(ctx, 290, 440, 1.2, { facing: 1, briefcase: true, armL: wave, armR: 0.6 });
+
+    // 5 little peas in blue school hats & cross-body satchels marching happily off to the right!
+    for (let i = 0; i < 5; i++) {
+      const px = 440 + i * 96 + Math.sin(t * 1.4) * 18;
+      const bounce = Math.abs(Math.sin(t * 6.2 + i * 0.7)) * 10;
+      drawPea(ctx, px, 475 - bounce, 24, {
+        hat: true,
+        satchel: true,
+        walk: t * 6.2 + i * 0.7,
+        armL: Math.sin(t * 6.2 + i) * 0.6,
+        armR: -Math.sin(t * 6.2 + i) * 0.6
+      });
+    }
+  };
+
+  RENDERERS.p07 = (ctx, t) => {
+    fillPaperBg(ctx, '#e2eef8', '#d3e3f2');
+
+    // Diagonal vegetable-town road
+    ctx.beginPath();
+    ctx.moveTo(0, 290); ctx.lineTo(W, 130);
+    ctx.lineTo(W, 330); ctx.lineTo(0, 490);
+    ctx.closePath();
+    ctx.fillStyle = '#c8d6e6'; ctx.fill();
+    strokeStyle(ctx, INK_BLUE, 2); ctx.stroke();
+
+    // Ornate splashing fountain in lower center
+    drawEllipse(ctx, 310, 560, 105, 36, 0, '#9ac6ee', INK_BLUE, 2.2);
+    drawRoundRect(ctx, 296, 445, 28, 110, 8, '#7eb4b0', INK_BLUE, 2);
+    drawEllipse(ctx, 310, 465, 38, 12, 0, '#93c8c3', INK_BLUE, 2);
+    // Fountain water arcs!
+    for (let i = -2; i <= 2; i++) {
+      const sp = (t * 2.4 + Math.abs(i) * 0.2) % 1;
+      const fx = 310 + i * 32 * sp;
+      const fy = 445 - Math.sin(sp * Math.PI) * 55 + sp * 95;
+      drawCircle(ctx, fx, fy, 4, '#ffffff', '#6aa9e0', 1.2);
+    }
+
+    // Green pea-pod car rolling smoothly along the road!
+    const carT = (t * 0.14) % 1;
+    const carX = lerp(-120, W + 120, carT);
+    const carY = lerp(385, 225, carT);
+    ctx.save();
+    ctx.translate(carX, carY);
+    ctx.rotate(-0.16);
+    ctx.beginPath();
+    ctx.moveTo(-68, 8);
+    ctx.quadraticCurveTo(0, -34, 68, 4);
+    ctx.quadraticCurveTo(0, 26, -68, 8);
+    ctx.fillStyle = '#8ac84b'; ctx.fill(); strokeStyle(ctx, INK, 2.2); ctx.stroke();
+    drawPea(ctx, -18, -6, 13, { noLegs: true, noArms: true });
+    drawPea(ctx, 16, -6, 13, { noLegs: true, noArms: true });
+    drawCircle(ctx, -34, 18, 12, '#eef5fc', INK_BLUE, 2);
+    drawCircle(ctx, 34, 18, 12, '#eef5fc', INK_BLUE, 2);
+    ctx.restore();
+
+    // Vegetable citizens strolling past (eggplant in hat, radish)
+    const citX = 630 + Math.sin(t * 1.1) * 45;
+    // Eggplant citizen
+    drawEllipse(ctx, citX, 385, 16, 28, 0.1, '#6c4d96', INK, 2);
+    drawCircle(ctx, citX - 4, 376, 2, '#fff', null);
+    drawCircle(ctx, citX + 4, 376, 2, '#fff', null);
+    drawEllipse(ctx, citX, 356, 20, 6, 0, '#f3d46b', INK, 1.7);
+    // Radish citizen
+    drawEllipse(ctx, 795 - Math.sin(t * 1.2) * 35, 455, 17, 25, 0, '#f6f7f2', INK, 2);
+    drawCircle(ctx, 795 - Math.sin(t * 1.2) * 35, 424, 9, '#7ab83e', INK, 1.6);
+
+    // 5 little peas in blue hats marching neatly in single-file along leafy sidewalk!
+    for (let i = 0; i < 5; i++) {
+      const p = i / 4;
+      const px = 90 + i * 74 + Math.sin(t * 1.5) * 14;
+      const py = 545 - i * 32 - Math.abs(Math.sin(t * 5.8 + i * 0.6)) * 8;
+      drawPea(ctx, px, py, 20, { hat: true, satchel: true, walk: t * 5.8 + i * 0.6 });
+    }
+  };
+
+  RENDERERS.p08 = (ctx, t) => {
+    fillPaperBg(ctx, '#e2eef8', '#d5e4f3');
+
+    // Busy diagonal intersection & zebra crossing
+    ctx.beginPath();
+    ctx.moveTo(0, 200); ctx.lineTo(W, 470);
+    ctx.lineTo(W, 640); ctx.lineTo(0, 400);
+    ctx.closePath();
+    ctx.fillStyle = '#c5d4e5'; ctx.fill();
+    strokeStyle(ctx, INK_BLUE, 2); ctx.stroke();
+
+    // Zebra stripes
+    for (let i = 0; i < 6; i++) {
+      ctx.save();
+      ctx.translate(300 + i * 28, 395 + i * 16);
+      ctx.rotate(0.28);
+      drawRoundRect(ctx, -18, -6, 36, 12, 3, '#ffffff', 'rgba(43,56,71,0.35)', 1.2);
+      ctx.restore();
+    }
+
+    // Kindergarten gate on top right with waving bean friends!
+    drawRoundRect(ctx, 640, 88, 280, 140, 16, '#fff8dc', INK_BLUE, 2.2);
+    strokeStyle(ctx, '#7ab83e', 3);
+    for (let gx = 665; gx <= 895; gx += 28) {
+      ctx.beginPath(); ctx.moveTo(gx, 145); ctx.lineTo(gx, 228); ctx.stroke();
+    }
+    drawPea(ctx, 735, 195, 19, { color: '#a8744c', armL: -1.1 + Math.sin(t * 6) * 0.3 });
+    drawPea(ctx, 795, 198, 19, { color: '#f2f0e8', armR: -1.1 - Math.sin(t * 6) * 0.3 });
+    drawPea(ctx, 855, 195, 19, { color: '#8ac84b', armL: -1.0 });
+
+    // Blinking Pea-Pod Traffic Light!
+    const lightIdx = Math.floor(t * 0.9) % 3; // 0 green, 1 yellow, 2 red
+    strokeStyle(ctx, '#589c32', 5);
+    ctx.beginPath(); ctx.moveTo(430, 380); ctx.lineTo(430, 210); ctx.quadraticCurveTo(430, 190, 455, 196); ctx.stroke();
+    drawEllipse(ctx, 488, 206, 42, 18, 0.12, '#8ac84b', INK, 2.2);
+    drawCircle(ctx, 464, 203, 7, lightIdx === 0 ? '#5ce668' : '#587854', INK, 1.4);
+    drawCircle(ctx, 488, 206, 7, lightIdx === 1 ? '#ffe44d' : '#7a7248', INK, 1.4);
+    drawCircle(ctx, 512, 209, 7, lightIdx === 2 ? '#ff6961' : '#7a4b48', INK, 1.4);
+
+    // Long Pea-Pod Car + Cabbage Bus + Green Scooter gliding smoothly!
+    const m = (t * 0.15) % 1;
+    // Cabbage bus
+    const busX = lerp(980, -140, m);
+    const busY = lerp(555, 290, m);
+    ctx.save();
+    ctx.translate(busX, busY);
+    ctx.rotate(0.28);
+    drawEllipse(ctx, 0, 0, 56, 36, 0, '#d8f0c8', INK, 2.2);
+    drawEllipse(ctx, -18, -6, 18, 24, -0.3, '#b2de96', INK, 1.5);
+    drawEllipse(ctx, 18, -6, 18, 24, 0.3, '#b2de96', INK, 1.5);
+    drawCircle(ctx, -28, 30, 12, '#eef5fc', INK_BLUE, 2);
+    drawCircle(ctx, 28, 30, 12, '#eef5fc', INK_BLUE, 2);
+    ctx.restore();
+
+    // Long pea-pod car
+    const pcX = lerp(-120, 1020, (m + 0.45) % 1);
+    const pcY = lerp(310, 580, (m + 0.45) % 1);
+    ctx.save();
+    ctx.translate(pcX, pcY);
+    ctx.rotate(0.26);
+    ctx.beginPath();
+    ctx.moveTo(-80, 10); ctx.quadraticCurveTo(0, -34, 80, 6); ctx.quadraticCurveTo(0, 26, -80, 10);
+    ctx.fillStyle = '#8ac84b'; ctx.fill(); strokeStyle(ctx, INK, 2.2); ctx.stroke();
+    drawCircle(ctx, -40, 20, 11, '#eef5fc', INK_BLUE, 2);
+    drawCircle(ctx, 40, 20, 11, '#eef5fc', INK_BLUE, 2);
+    ctx.restore();
+
+    // 5 little peas crossing the zebra stripes happily toward the kindergarten gate!
+    for (let i = 0; i < 5; i++) {
+      const px = 190 + i * 56 + Math.sin(t * 1.4) * 18;
+      const py = 465 - i * 32 - Math.abs(Math.sin(t * 6 + i * 0.6)) * 9;
+      drawPea(ctx, px, py, 20, { hat: true, satchel: true, walk: t * 6 + i * 0.6 });
+    }
+  };
+
+  RENDERERS.p09 = (ctx, t) => {
+    fillPaperBg(ctx, '#f2e86d', '#e8f1fa');
+
+    // Circular yellow-and-blue kindergarten hall floor!
+    drawEllipse(ctx, W / 2, 410, 410, 210, 0, '#cde0f5', INK_BLUE, 2);
+    drawEllipse(ctx, W / 2, 410, 280, 140, 0, '#ffffff', INK_BLUE, 1.6);
+    drawEllipse(ctx, W / 2, 410, 210, 105, 0, '#f4e664', INK_BLUE, 1.6);
+    drawEllipse(ctx, W / 2, 410, 120, 60, 0, '#ffffff', INK_BLUE, 1.4);
+
+    // Curved bookshelves / cubbies along back arc
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI + (i / 8) * Math.PI;
+      const bx = W / 2 + Math.cos(a) * 340;
+      const by = 240 + Math.sin(a) * 90;
+      drawRoundRect(ctx, bx - 18, by - 24, 36, 48, 6, '#f8fbff', INK_BLUE, 1.7);
+      drawRoundRect(ctx, bx - 12, by - 14, 24, 8, 2, COVER_DOTS[i % 7], null);
+    }
+
+    // Taller friendly green/yellow bean teacher in the middle!
+    drawTeacher(ctx, W / 2, 375 + Math.sin(t * 3.5) * 4, 1.12, {
+      color: '#c9d964',
+      armL: -0.7 + Math.sin(t * 3.5) * 0.25,
+      armR: -0.7 - Math.sin(t * 3.5) * 0.25
+    });
+
+    // Big joyful circle of diverse little beans holding hands & dancing/rotating gently!
+    const count = 12;
+    const pts = [];
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + t * 0.42;
+      const x = W / 2 + Math.cos(a) * 245;
+      const y = 415 + Math.sin(a) * 112 - Math.abs(Math.sin(t * 4.5 + i)) * 9;
+      pts.push({ x, y, col: DIVERSE_BEANS[i % DIVERSE_BEANS.length], i });
+    }
+    // Draw holding-hands ring
+    strokeStyle(ctx, INK, 2);
+    ctx.beginPath();
+    pts.forEach((p, idx) => {
+      if (idx === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+    ctx.closePath();
+    ctx.stroke();
+
+    // Sort by y so foreground beans overlap cleanly
+    pts.sort((a, b) => a.y - b.y).forEach(p => {
+      drawPea(ctx, p.x, p.y, 19, {
+        color: p.col,
+        noArms: true,
+        walk: t * 4.5 + p.i
+      });
+    });
+  };
+
+  RENDERERS.p10 = (ctx, t) => {
+    fillPaperBg(ctx, '#f2e86d', '#e4effa');
+
+    // Arched windows on top left
+    [110, 250].forEach(wx => {
+      ctx.beginPath();
+      ctx.arc(wx, 150, 48, Math.PI, 0);
+      ctx.lineTo(wx + 48, 220); ctx.lineTo(wx - 48, 220); ctx.closePath();
+      ctx.fillStyle = '#c8dff4'; ctx.fill(); strokeStyle(ctx, INK_BLUE, 2); ctx.stroke();
+    });
+
+    // Rainbow-arched puppet stage on the right!
+    const sx = 680, sy = 315;
+    const archCols = ['#f6b3a8', '#f6e18b', '#a8dc96', '#9bc6ef'];
+    archCols.forEach((c, i) => {
+      ctx.beginPath();
+      ctx.arc(sx, sy, 235 - i * 18, Math.PI, 0);
+      strokeStyle(ctx, c, 15);
+      ctx.stroke();
+    });
+    ctx.beginPath();
+    ctx.arc(sx, sy, 243, Math.PI, 0);
+    strokeStyle(ctx, INK_BLUE, 2); ctx.stroke();
+
+    // Yellow stage platform
+    drawEllipse(ctx, sx, 330, 170, 48, 0, '#f4e374', INK, 2.2);
+
+    // Smiling bean teacher performing with 2 cute swaying hand puppets!
+    const sway = Math.sin(t * 4.2);
+    drawTeacher(ctx, sx, 268, 1.05, { color: '#cad86a', armL: -0.6 + sway * 0.35, armR: -0.6 - sway * 0.35 });
+    // Left puppet (jester hat)
+    ctx.save();
+    ctx.translate(sx - 68, 235 + sway * 10);
+    ctx.rotate(sway * 0.25);
+    drawCircle(ctx, 0, 0, 14, '#f8e6d8', INK, 1.7);
+    ctx.beginPath(); ctx.moveTo(-14, -8); ctx.lineTo(-4, -26); ctx.lineTo(14, -8); ctx.closePath();
+    ctx.fillStyle = '#7ab83e'; ctx.fill(); strokeStyle(ctx, INK, 1.5); ctx.stroke();
+    ctx.restore();
+    // Right puppet (red-cap)
+    ctx.save();
+    ctx.translate(sx + 68, 235 - sway * 10);
+    ctx.rotate(-sway * 0.25);
+    drawCircle(ctx, 0, 0, 14, '#f8e6d8', INK, 1.7);
+    ctx.beginPath(); ctx.moveTo(-12, -8); ctx.lineTo(6, -24); ctx.lineTo(14, -6); ctx.closePath();
+    ctx.fillStyle = '#e06b63'; ctx.fill(); strokeStyle(ctx, INK, 1.5); ctx.stroke();
+    ctx.restore();
+
+    // Diverse little beans sitting & clapping in front of stage!
+    for (let i = 0; i < 8; i++) {
+      const bx = 485 + i * 54;
+      const by = 395 + (i % 2) * 38;
+      const clap = Math.sin(t * 8 + i) * 0.4;
+      drawPea(ctx, bx, by, 20, { color: DIVERSE_BEANS[i % DIVERSE_BEANS.length], armL: -0.4 + clap, armR: -0.4 - clap });
+    }
+
+    // Lower left corner: another bean teacher showing kamishibai story frame to rapt beans!
+    drawEllipse(ctx, 235, 510, 165, 92, 0, '#f4e664', INK_BLUE, 1.8);
+    drawEllipse(ctx, 235, 510, 130, 70, 0, '#ffffff', null);
+    drawRoundRect(ctx, 196, 488, 72, 54, 6, '#c98850', INK, 2);
+    drawRoundRect(ctx, 205, 496, 54, 38, 3, '#fffdf5', INK, 1.5);
+    drawTeacher(ctx, 315, 520, 0.92, { color: '#8ac84b', armL: -0.2 + Math.sin(t * 2.5) * 0.2 });
+    [135, 165, 205, 248].forEach((bx, i) => {
+      drawPea(ctx, bx, 468 + (i % 2) * 10, 17, { color: DIVERSE_BEANS[(i + 2) % DIVERSE_BEANS.length], noLegs: true });
+    });
+  };
+
+  RENDERERS.p11 = (ctx, t) => {
+    fillPaperBg(ctx, '#f7f9fc', '#edf3fa');
+    // Decorative rainbow ribbons across top
+    strokeStyle(ctx, '#5c66a8', 18);
+    ctx.beginPath(); ctx.moveTo(0, 110); ctx.quadraticCurveTo(W / 2, 180, W, 110); ctx.stroke();
+    strokeStyle(ctx, '#8ac84b', 10);
+    ctx.beginPath(); ctx.moveTo(0, 128); ctx.quadraticCurveTo(W / 2, 198, W, 128); ctx.stroke();
+
+    // 4 yellow cloud/donut-shaped kindergarten lunch tables!
+    const tables = [
+      { x: 265, y: 270, rx: 105, ry: 52 },
+      { x: 645, y: 265, rx: 95, ry: 48 },
+      { x: 245, y: 485, rx: 110, ry: 54 },
+      { x: 620, y: 485, rx: 95, ry: 48 }
+    ];
+    tables.forEach((tb, ti) => {
+      drawEllipse(ctx, tb.x, tb.y, tb.rx, tb.ry, 0, '#f2d857', INK, 2.2);
+      drawEllipse(ctx, tb.x, tb.y, tb.rx * 0.28, tb.ry * 0.28, 0, '#edf3fa', INK, 1.8);
+      // Diverse little beans sitting around eating with tiny spoons!
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 + 0.3;
+        const bx = tb.x + Math.cos(a) * (tb.rx + 14);
+        const by = tb.y + Math.sin(a) * (tb.ry + 12);
+        const eat = Math.sin(t * 5.2 + i + ti) * 0.35;
+        drawPea(ctx, bx, by, 18, {
+          color: DIVERSE_BEANS[(i + ti * 2) % DIVERSE_BEANS.length],
+          noLegs: true,
+          armL: -0.2 + eat,
+          armR: 0.3
+        });
+      }
+    });
+
+    // Left teacher carrying bread basket
+    const tx1 = 92 + Math.sin(t * 1.4) * 14;
+    drawTeacher(ctx, tx1, 355, 0.95, { color: '#cad86a', walk: t * 3, armR: 0.2 });
+    drawEllipse(ctx, tx1 + 36, 358, 22, 12, 0, '#e8cd82', INK, 1.8);
+
+    // Right teacher wheeling a steaming soup cart!
+    const cartX = 835 + Math.sin(t * 1.3) * 26;
+    drawTeacher(ctx, cartX + 38, 470, 0.95, { color: '#8ac84b', walk: t * 3, armL: 0.35 });
+    drawRoundRect(ctx, cartX - 30, 455, 58, 38, 6, '#eef5fc', INK_BLUE, 2);
+    drawCircle(ctx, cartX - 18, 502, 8, '#ffffff', INK_BLUE, 1.8);
+    drawCircle(ctx, cartX + 16, 502, 8, '#ffffff', INK_BLUE, 1.8);
+    drawEllipse(ctx, cartX - 1, 446, 22, 14, 0, '#ffffff', INK_BLUE, 2);
+    // Rising soup steam
+    for (let i = 0; i < 3; i++) {
+      const sy = 428 - ((t * 20 + i * 14) % 34);
+      strokeStyle(ctx, 'rgba(130,165,205,0.65)', 1.8);
+      ctx.beginPath(); ctx.moveTo(cartX - 12 + i * 11, sy); ctx.lineTo(cartX - 8 + i * 11, sy - 12); ctx.stroke();
+    }
+  };
+
+  RENDERERS.p12 = (ctx, t) => {
+    // Calm darkened lavender-indigo nap room
+    fillPaperBg(ctx, '#7b87c4', '#6d7ab8');
+
+    // Drawn green curtains on left
+    for (let i = 0; i < 5; i++) {
+      drawRoundRect(ctx, i * 28, 0, 30, 350, 8, i % 2 === 0 ? '#a9d678' : '#96c864', INK, 1.7);
+    }
+
+    // Quiet floor wave & clock past 12:00
+    ctx.beginPath();
+    ctx.moveTo(0, 440); ctx.quadraticCurveTo(220, 420, 380, 520);
+    ctx.quadraticCurveTo(560, 610, W, 520); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+    ctx.fillStyle = '#e7eff8'; ctx.fill();
+    strokeStyle(ctx, '#7ab83e', 10);
+    ctx.beginPath();
+    ctx.moveTo(0, 440); ctx.quadraticCurveTo(220, 420, 380, 520);
+    ctx.quadraticCurveTo(560, 610, W, 520);
+    ctx.stroke();
+    drawClock(ctx, 130, 445, 22, 12, 20, t * 2);
+
+    // Diverse little beans sleeping snugly on mats under patterned blankets!
+    const sleepers = [
+      [255, 210, '#8ac84b'], [465, 195, '#a8744c'], [675, 175, '#3a2f2a'], [835, 155, '#d2a673'],
+      [340, 325, '#f2f0e8'], [535, 315, '#8ac84b'], [745, 290, '#a34852'],
+      [295, 425, '#8ac84b'], [505, 435, '#a8744c'], [715, 415, '#3a2f2a']
+    ];
+    sleepers.forEach(([sx, sy, col], i) => {
+      const breath = Math.sin(t * 1.8 + i * 0.7) * 2.5;
+      // Pillow & sleeping bean head
+      drawRoundRect(ctx, sx - 28, sy - 18, 32, 34, 8, '#ffffff', INK_BLUE, 1.6);
+      drawPea(ctx, sx - 10, sy, 16, { color: col, sleeping: true, noLegs: true, noArms: true });
+      // Patterned/dotted blanket gently rising & falling
+      drawRoundRect(ctx, sx + 2, sy - 20 - breath * 0.5, 62, 42 + breath, 10, i % 2 === 0 ? '#eef5fc' : '#dff0d2', INK_BLUE, 1.8);
+      ctx.fillStyle = i % 2 === 0 ? '#8eb0db' : '#8ac84b';
+      for (let d = 0; d < 4; d++) {
+        ctx.beginPath(); ctx.arc(sx + 16 + d * 12, sy - 4, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx + 16 + d * 12, sy + 10, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+      // Soft floating 'z'
+      if (i % 3 === 0) {
+        const zProg = (t * 0.45 + i * 0.3) % 1;
+        ctx.fillStyle = `rgba(255, 255, 255, ${(1 - zProg) * 0.75})`;
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText('z', sx - 22 + Math.sin(zProg * 5) * 6, sy - 24 - zProg * 36);
+      }
+    });
+
+    // Teacher tiptoeing quietly by
+    const tx = 415 + Math.sin(t * 0.7) * 50;
+    drawTeacher(ctx, tx, 215 + Math.abs(Math.sin(t * 2)) * -4, 0.88, { color: '#9cd06c', walk: t * 2 });
+  };
+
+  // --- Scenes 13 to 24 ---
+  RENDERERS.p13 = (ctx, t) => {
+    fillPaperBg(ctx, '#eef5fc', '#f7fafd');
+
+    // Buzzing bee & floating leafy kite overhead
+    const beeX = 650 + Math.sin(t * 2.5) * 35;
+    const beeY = 128 + Math.cos(t * 4) * 14;
+    drawEllipse(ctx, beeX, beeY, 13, 9, 0, '#f4d35e', INK, 1.8);
+    drawEllipse(ctx, beeX - 4, beeY - 10, 6, 9, -0.4 + Math.sin(t * 25) * 0.25, 'rgba(255,255,255,0.85)', INK, 1.2);
+    drawEllipse(ctx, beeX + 4, beeY - 10, 6, 9, 0.4 - Math.sin(t * 25) * 0.25, 'rgba(255,255,255,0.85)', INK, 1.2);
+
+    // Floating kite
+    const kx = 740 + Math.sin(t * 1.4) * 30;
+    const ky = 275 + Math.cos(t * 1.8) * 14;
+    strokeStyle(ctx, INK_BLUE, 1.4);
+    ctx.beginPath(); ctx.moveTo(kx, ky + 15); ctx.quadraticCurveTo(kx - 45, ky + 65, 585, 385); ctx.stroke();
+    drawEllipse(ctx, kx, ky, 26, 18, -0.3, '#8ac84b', INK, 2);
+
+    // GIANT CURVED PEA-POD SWING on upper left!
+    strokeStyle(ctx, INK_BLUE, 2.4);
+    ctx.beginPath();
+    ctx.moveTo(110, 325); ctx.lineTo(185, 135); ctx.lineTo(420, 135); ctx.lineTo(495, 325);
+    ctx.stroke();
+    const swAng = Math.sin(t * 2.4) * 0.26;
+    ctx.save();
+    ctx.translate(302, 135);
+    ctx.rotate(swAng);
+    strokeStyle(ctx, INK_BLUE, 1.8);
+    ctx.beginPath();
+    ctx.moveTo(-62, 0); ctx.lineTo(-68, 155);
+    ctx.moveTo(62, 0); ctx.lineTo(68, 155);
+    ctx.stroke();
+    // Giant pea-pod seat
+    ctx.beginPath();
+    ctx.moveTo(-98, 145); ctx.quadraticCurveTo(0, 210, 98, 132);
+    ctx.quadraticCurveTo(0, 175, -98, 145);
+    ctx.fillStyle = '#8ac84b'; ctx.fill(); strokeStyle(ctx, INK, 2.2); ctx.stroke();
+    drawPea(ctx, -38, 144, 17, { color: '#8ac84b', noLegs: true, armL: -0.9, armR: -0.7 });
+    drawPea(ctx, 18, 146, 17, { color: '#a34852', noLegs: true, armL: -0.7, armR: -0.9 });
+    ctx.restore();
+
+    // TALL CURVED GREEN SLIDE on lower right!
+    ctx.beginPath();
+    ctx.moveTo(680, 560);
+    ctx.bezierCurveTo(750, 535, 760, 410, 815, 410);
+    ctx.bezierCurveTo(865, 410, 865, 535, 920, 560);
+    ctx.lineTo(860, 560);
+    ctx.bezierCurveTo(835, 485, 835, 455, 815, 455);
+    ctx.bezierCurveTo(795, 455, 785, 535, 735, 560);
+    ctx.closePath();
+    ctx.fillStyle = '#8ac84b'; ctx.fill(); strokeStyle(ctx, INK, 2.2); ctx.stroke();
+
+    // Little bean sliding joyfully down the slide!
+    const sl = (t * 0.55) % 1;
+    const slX = lerp(810, 695, sl);
+    const slY = lerp(420, 548, sl * sl);
+    drawPea(ctx, slX, slY, 18, { color: '#8ac84b', armL: -1.1, armR: -1.1, tilt: -0.35 });
+    drawPea(ctx, 845, 465, 17, { color: '#f2f0e8', noLegs: true });
+
+    // Teacher leading a marching line of beans on lower left!
+    const marchX = (t * 38) % 240;
+    drawTeacher(ctx, 290 + Math.sin(t * 1.4) * 30, 465, 0.95, { color: '#cad86a', walk: t * 5 });
+    for (let i = 0; i < 5; i++) {
+      const mx = 225 - i * 44 + Math.sin(t * 1.4) * 30;
+      const my = 478 - Math.abs(Math.sin(t * 5 + i * 0.6)) * 8;
+      drawPea(ctx, mx, my, 17, { color: DIVERSE_BEANS[i % DIVERSE_BEANS.length], walk: t * 5 + i });
+    }
+  };
+
+  RENDERERS.p14 = (ctx, t) => {
+    fillPaperBg(ctx, '#e6eef8', '#f2efe6');
+
+    // Fluttering butterfly on upper left
+    const bx = 260 + Math.sin(t * 1.8) * 55;
+    const by = 185 + Math.cos(t * 3.2) * 18;
+    const flap = Math.abs(Math.sin(t * 12));
+    drawEllipse(ctx, bx - 12, by - 4, 16 * flap + 4, 12, -0.3, '#f7e4b2', INK, 1.5);
+    drawEllipse(ctx, bx + 12, by - 4, 16 * flap + 4, 12, 0.3, '#f7e4b2', INK, 1.5);
+
+    // Red-spotted mushroom umbrella on upper right!
+    strokeStyle(ctx, '#d4c49c', 12);
+    ctx.beginPath(); ctx.moveTo(815, 345); ctx.lineTo(815, 225); ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(815, 230, 74, Math.PI, 0);
+    ctx.closePath();
+    ctx.fillStyle = '#d9534f'; ctx.fill(); strokeStyle(ctx, INK, 2.2); ctx.stroke();
+    [[780, 200], [815, 182], [852, 202], [800, 214], [835, 215]].forEach(([sx, sy]) => {
+      drawCircle(ctx, sx, sy, 8, '#fff7df', null);
+    });
+    drawEllipse(ctx, 815, 348, 86, 22, 0, '#96c959', INK, 1.8);
+    drawTeacher(ctx, 760, 315, 0.86, { color: '#cad86a', armL: -0.5 });
+
+    // Yellow sandbox where diverse beans build sandcastles!
+    drawEllipse(ctx, 725, 470, 145, 62, 0, '#f3e16b', INK, 2);
+    // Cute sandcastle
+    drawRoundRect(ctx, 705, 442, 40, 28, 4, '#e6c95a', INK, 1.6);
+    drawRoundRect(ctx, 718, 426, 14, 18, 2, '#e6c95a', INK, 1.6);
+    [[645, 462, '#a8744c'], [775, 455, '#3a2f2a'], [742, 495, '#f2f0e8'], [678, 498, '#8ac84b']].forEach(([px, py, col], i) => {
+      drawPea(ctx, px, py + Math.sin(t * 4 + i) * 3, 17, { color: col, noLegs: true, armL: 0.2 + Math.sin(t * 5 + i) * 0.25 });
+    });
+
+    // Round blue wading pool on lower left with rippling water & splashing beans!
+    drawEllipse(ctx, 275, 575, 240, 88, 0, '#9ac6f0', INK_BLUE, 2.4);
+    // Ripples
+    for (let i = 0; i < 3; i++) {
+      const rr = ((t * 28 + i * 32) % 95);
+      ctx.beginPath();
+      ctx.ellipse(275, 570, 35 + rr, 12 + rr * 0.34, 0, 0, Math.PI * 2);
+      strokeStyle(ctx, `rgba(255,255,255,${0.7 - rr / 135})`, 1.8);
+      ctx.stroke();
+    }
+    [[165, 545, '#8ac84b'], [255, 535, '#a34852'], [345, 550, '#8ac84b'], [430, 520, '#f2f0e8']].forEach(([px, py, col], i) => {
+      drawPea(ctx, px, py - Math.abs(Math.sin(t * 5 + i * 1.1)) * 10, 18, {
+        color: col,
+        noLegs: true,
+        armL: -0.6 + Math.sin(t * 7 + i) * 0.4,
+        armR: -0.6 - Math.sin(t * 7 + i) * 0.4
+      });
+    });
+  };
+
+  RENDERERS.p15 = (ctx, t) => {
+    fillPaperBg(ctx, '#f9f3e6', '#edf2fa');
+
+    // Pastel bakery display in upper background
+    drawRoundRect(ctx, 50, 95, 860, 235, 20, '#fffdf7', INK_BLUE, 2);
+    // Cupcake shelves
+    for (let row = 0; row < 2; row++) {
+      const ry = 170 + row * 58;
+      strokeStyle(ctx, '#d4b88c', 3);
+      ctx.beginPath(); ctx.moveTo(95, ry); ctx.lineTo(865, ry); ctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        const cx = 135 + i * 95;
+        if (Math.abs(cx - 670) < 60) continue;
+        drawRoundRect(ctx, cx - 14, ry - 18, 28, 16, 4, '#f4cf7a', INK, 1.5);
+        drawCircle(ctx, cx, ry - 20, 12, i % 2 === 0 ? '#f6b3b8' : '#f8e6a0', INK, 1.5);
+      }
+    }
+
+    // Smiling Onion Chef in chef hat holding pastry bags!
+    const chefX = 670, chefY = 205;
+    drawCircle(ctx, chefX, chefY, 28, '#e3be92', INK, 2);
+    // Chef hat
+    drawRoundRect(ctx, chefX - 22, chefY - 46, 44, 24, 10, '#ffffff', INK_BLUE, 1.8);
+    drawCircle(ctx, chefX - 10, chefY - 50, 12, '#ffffff', INK_BLUE, 1.6);
+    drawCircle(ctx, chefX + 10, chefY - 50, 12, '#ffffff', INK_BLUE, 1.6);
+    drawCircle(ctx, chefX - 7, chefY - 4, 2.2, INK, null);
+    drawCircle(ctx, chefX + 7, chefY - 4, 2.2, INK, null);
+    strokeStyle(ctx, INK, 1.8);
+    ctx.beginPath(); ctx.arc(chefX, chefY + 5, 6, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+    // Pastry bag in chef's hand
+    drawRoundRect(ctx, chefX - 54, chefY + 6 + Math.sin(t * 3) * 3, 24, 30, 3, '#f2d9a0', INK, 1.6);
+
+    // Market sidewalk
+    ctx.fillStyle = '#e7eef8';
+    ctx.fillRect(0, 395, W, H - 395);
+
+    // Pea Dad (glasses) walking hand-in-hand with 5 little peas in blue hats!
+    // One little pea proudly carries Dad's black briefcase!
+    const shift = Math.sin(t * 1.1) * 35;
+    const baseY = 485;
+    // Left 2 peas
+    drawPea(ctx, 185 + shift, baseY - Math.abs(Math.sin(t * 5.5)) * 8, 22, { hat: true, walk: t * 5.5 });
+    drawPea(ctx, 295 + shift, baseY - Math.abs(Math.sin(t * 5.5 + 0.6)) * 8, 22, { hat: true, walk: t * 5.5 + 0.6 });
+    // Pea Dad in center
+    drawPeaDad(ctx, 430 + shift, baseY - 22, 1.15, { facing: 1, walk: t * 5.5, armL: 0.45, armR: 0.45 });
+    // Little pea proudly carrying Dad's black briefcase!
+    const bcX = 550 + shift;
+    drawPea(ctx, bcX, baseY - Math.abs(Math.sin(t * 5.5 + 1.2)) * 8, 22, { hat: true, walk: t * 5.5 + 1.2 });
+    drawRoundRect(ctx, bcX - 15, baseY + 6, 30, 22, 3, '#2d353b', INK, 2);
+    drawRoundRect(ctx, bcX - 3, baseY + 13, 6, 4, 1, '#f3d46b', INK, 1.2);
+    // Right 2 peas
+    drawPea(ctx, 665 + shift, baseY - Math.abs(Math.sin(t * 5.5 + 1.8)) * 8, 22, { hat: true, walk: t * 5.5 + 1.8 });
+    drawPea(ctx, 775 + shift, baseY - Math.abs(Math.sin(t * 5.5 + 2.4)) * 8, 22, { hat: true, walk: t * 5.5 + 2.4 });
+  };
+
+  RENDERERS.p16 = (ctx, t) => {
+    fillPaperBg(ctx, '#f8f2e4', '#e8eef8');
+
+    // Bakery shop awnings & displays across top
+    for (let i = 0; i < 6; i++) {
+      drawRoundRect(ctx, 45 + i * 150, 90, 130, 95, 14, i % 2 === 0 ? '#fff9e6' : '#eef5fc', INK_BLUE, 1.8);
+      drawEllipse(ctx, 110 + i * 150, 148, 36, 16, 0, '#e8be76', INK, 1.5);
+    }
+
+    // Corn, Banana, and Radish shoppers strolling by!
+    const shopShift = Math.sin(t * 1.1) * 40;
+    // Corn shopper
+    drawEllipse(ctx, 695 + shopShift, 285, 18, 34, 0, '#f3d858', INK, 2);
+    drawCircle(ctx, 690 + shopShift, 274, 2, INK, null);
+    drawCircle(ctx, 700 + shopShift, 274, 2, INK, null);
+    // Banana shopper
+    drawEllipse(ctx, 560 - shopShift * 0.7, 295, 14, 30, 0.25, '#fae46b', INK, 2);
+    // Radish shopper with green umbrella
+    drawEllipse(ctx, 815 - shopShift * 0.5, 345, 16, 26, 0, '#f8f9f4', INK, 2);
+    ctx.beginPath(); ctx.arc(815 - shopShift * 0.5, 295, 32, Math.PI, 0); ctx.closePath();
+    ctx.fillStyle = '#8ac84b'; ctx.fill(); strokeStyle(ctx, INK, 1.8); ctx.stroke();
+
+    // Pea Dad & 5 little peas walking happily home carrying paper bakery bags & cake boxes!
+    const walkX = Math.sin(t * 1.2) * 32;
+    drawPeaDad(ctx, 470 + walkX, 490, 1.15, { facing: -1, walk: t * 5.2, armL: 0.4, armR: 0.4 });
+    // Dad's paper bakery bag
+    drawRoundRect(ctx, 412 + walkX, 492, 26, 32, 3, '#f3d89c', INK, 1.8);
+
+    const kids = [
+      { x: 215, y: 470, bag: 'box' },
+      { x: 325, y: 495, bag: 'bag' },
+      { x: 595, y: 495, bag: 'box' },
+      { x: 695, y: 470, bag: 'bag' },
+      { x: 790, y: 520, bag: 'box' }
+    ];
+    kids.forEach((k, i) => {
+      const kx = k.x + walkX;
+      const ky = k.y - Math.abs(Math.sin(t * 5.2 + i * 0.7)) * 8;
+      drawPea(ctx, kx, ky, 21, { hat: true, facing: -1, walk: t * 5.2 + i * 0.7 });
+      if (k.bag === 'box') {
+        drawRoundRect(ctx, kx - 34, ky + 4, 24, 18, 3, '#fff7e0', INK, 1.7);
+        strokeStyle(ctx, '#d96b6b', 1.6);
+        ctx.beginPath(); ctx.moveTo(kx - 22, ky + 4); ctx.lineTo(kx - 22, ky + 22); ctx.stroke();
+      } else {
+        drawRoundRect(ctx, kx - 30, ky + 2, 18, 24, 3, '#eed296', INK, 1.7);
+      }
+    });
+  };
+
+  RENDERERS.p17 = (ctx, t) => {
+    fillPaperBg(ctx, '#eef4fb', '#dfeaf7');
+
+    // Subtle bathroom tile grid
+    strokeStyle(ctx, 'rgba(130, 165, 210, 0.25)', 1);
+    for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 220); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 220; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // Warm yellow bathroom counter / changing area on upper right
+    drawRoundRect(ctx, 560, 155, 340, 160, 14, '#f2e86d', INK_BLUE, 2);
+    // Blue baby scale + Pea Mom weighing Baby Pea!
+    drawCircle(ctx, 645, 215, 24, '#6a96d1', INK_BLUE, 2);
+    drawCircle(ctx, 645, 215, 16, '#ffffff', INK_BLUE, 1.5);
+    strokeStyle(ctx, INK_BLUE, 2);
+    ctx.beginPath(); ctx.moveTo(645, 215); ctx.lineTo(645 + Math.sin(t * 2) * 8, 204); ctx.stroke();
+    drawEllipse(ctx, 695, 278, 36, 12, 0, '#ffffff', INK_BLUE, 1.8);
+    drawBabyPea(ctx, 695, 266 + Math.sin(t * 3) * 2, 13, {});
+    drawPeaMom(ctx, 795, 260, 1.0, { facing: -1, armL: 0.2 });
+
+    // Flower showerhead & little pea showering!
+    strokeStyle(ctx, INK_BLUE, 2.2);
+    ctx.beginPath(); ctx.moveTo(395, 120); ctx.lineTo(395, 175); ctx.stroke();
+    drawEllipse(ctx, 395, 185, 26, 12, 0, '#ffffff', INK_BLUE, 2);
+    // Falling water drops
+    for (let i = 0; i < 10; i++) {
+      const dp = (t * 2.2 + i * 0.13) % 1;
+      const dx = 372 + (i % 5) * 11;
+      const dy = 198 + dp * 125;
+      strokeStyle(ctx, '#73b5ee', 2);
+      ctx.beginPath(); ctx.moveTo(dx, dy); ctx.lineTo(dx, dy + 8); ctx.stroke();
+    }
+    drawPea(ctx, 395, 320 + Math.sin(t * 6) * 4, 22, { armL: -0.9, armR: -0.9 });
+
+    // Sunken round bathtub on lower left with Pea Dad (glasses) & 3 soaking peas!
+    drawEllipse(ctx, 255, 495, 185, 86, 0, '#ffffff', INK_BLUE, 2.4);
+    drawEllipse(ctx, 255, 495, 162, 68, 0, '#b9dcf7', INK_BLUE, 1.8);
+    drawPeaDad(ctx, 275, 470 + Math.sin(t * 2) * 3, 1.0, { facing: -1, noLegs: true, armL: 0.3, armR: 0.3 });
+    drawPea(ctx, 155, 488 + Math.sin(t * 3) * 3, 21, { noLegs: true, armL: -0.6, armR: -0.4 });
+    drawPea(ctx, 210, 520 + Math.sin(t * 3 + 1) * 3, 20, { noLegs: true });
+    drawPea(ctx, 345, 515 + Math.sin(t * 3 + 2) * 3, 20, { facing: -1, noLegs: true });
+
+    // 5th pea drying off on right with towel
+    drawPea(ctx, 535, 475, 22, { facing: -1, walk: t * 3 });
+
+    // Floating iridescent soap bubbles rising!
+    for (let i = 0; i < 9; i++) {
+      const bp = (t * 0.32 + i * 0.14) % 1;
+      const bx = 135 + i * 42 + Math.sin(t * 2.5 + i) * 14;
+      const by = 480 - bp * 320;
+      const br = 7 + (i % 4) * 4;
+      drawCircle(ctx, bx, by, br, 'rgba(235, 248, 255, 0.55)', 'rgba(130, 178, 232, 0.85)', 1.5);
+      drawCircle(ctx, bx - br * 0.3, by - br * 0.3, br * 0.22, '#ffffff', null);
+    }
+  };
+
+  RENDERERS.p18 = (ctx, t) => {
+    fillPaperBg(ctx, '#f2e86d', '#eef3fa');
+    // Warm yellow top wall band with cute red-centered dots
+    ctx.fillStyle = '#f4e664';
+    ctx.fillRect(0, 0, W, 195);
+    for (let x = 40; x < W; x += 65) {
+      drawCircle(ctx, x, 130, 6, '#e27d60', null);
+      drawCircle(ctx, x, 130, 2.2, '#fff9db', null);
+    }
+
+    // Dining room floor
+    ctx.fillStyle = '#eef4fa';
+    ctx.fillRect(0, 195, W, H - 195);
+
+    // Clean, shiny little peas bouncing eagerly on BLUE CROWN-BACKED CHAIRS!
+    const chairPeas = [[585, 310], [675, 280], [775, 305], [845, 395], [765, 480]];
+    chairPeas.forEach(([cx, cy], i) => {
+      // Blue crown-backed chair
+      ctx.beginPath();
+      ctx.moveTo(cx - 26, cy + 10);
+      ctx.lineTo(cx - 32, cy - 40);
+      ctx.lineTo(cx - 12, cy - 22);
+      ctx.lineTo(cx, cy - 46);
+      ctx.lineTo(cx + 12, cy - 22);
+      ctx.lineTo(cx + 32, cy - 40);
+      ctx.lineTo(cx + 26, cy + 10);
+      ctx.closePath();
+      ctx.fillStyle = '#4f86c6'; ctx.fill(); strokeStyle(ctx, INK_BLUE, 1.9); ctx.stroke();
+      const hop = Math.abs(Math.sin(t * 5.2 + i * 0.7)) * 7;
+      drawPea(ctx, cx, cy - hop, 21, { noLegs: true, facing: -1, armL: -0.7, armR: -0.7 });
+    });
+
+    // Set dinner table on right
+    ctx.beginPath();
+    ctx.moveTo(570, 325); ctx.lineTo(920, 325); ctx.lineTo(920, 560); ctx.lineTo(520, 560); ctx.closePath();
+    ctx.fillStyle = '#ffffff'; ctx.fill(); strokeStyle(ctx, INK_BLUE, 2.2); ctx.stroke();
+    [[630, 385], [730, 385], [830, 385], [680, 470], [780, 470]].forEach(([px, py]) => {
+      drawEllipse(ctx, px, py, 26, 14, 0, '#f4f8fc', INK_BLUE, 1.5);
+    });
+
+    // Pea Mom walking in from left carrying a big steaming soup tureen!
+    const momX = 245 + Math.sin(t * 1.4) * 35;
+    drawPeaMom(ctx, momX, 465 + Math.abs(Math.sin(t * 4.2)) * -5, 1.25, { facing: 1, walk: t * 4.2, armR: 0.15 });
+    drawEllipse(ctx, momX + 66, 452, 34, 20, 0, '#ffffff', INK_BLUE, 2.1);
+    drawEllipse(ctx, momX + 66, 444, 28, 10, 0, '#f5c07a', INK, 1.5);
+    // Rising soup steam!
+    for (let i = 0; i < 4; i++) {
+      const sy = 432 - ((t * 24 + i * 15) % 45);
+      strokeStyle(ctx, 'rgba(130,165,205,0.65)', 2);
+      ctx.beginPath();
+      ctx.moveTo(momX + 48 + i * 12, sy);
+      ctx.quadraticCurveTo(momX + 55 + i * 12, sy - 10, momX + 48 + i * 12, sy - 20);
+      ctx.stroke();
+    }
+  };
+
+  RENDERERS.p19 = (ctx, t) => {
+    fillPaperBg(ctx, '#eef4fa', '#e5eef8');
+    // Yellow top wall band with red-centered dots
+    ctx.fillStyle = '#f4e664';
+    ctx.fillRect(0, 0, W, 165);
+    for (let x = 35; x < W; x += 62) {
+      drawCircle(ctx, x, 128, 5.5, '#e27d60', null);
+      drawCircle(ctx, x, 128, 2, '#fff9db', null);
+    }
+
+    // Cute round retro TV on upper right showing "7:30" & dancing sprouts!
+    drawRoundRect(ctx, 760, 120, 130, 155, 42, '#dce8f6', INK_BLUE, 2.2);
+    drawEllipse(ctx, 825, 182, 48, 42, 0, '#b5df96', INK_BLUE, 1.8);
+    // Dancing sprouts on TV screen!
+    const sp = Math.sin(t * 6) * 6;
+    strokeStyle(ctx, '#4b8a29', 2.2);
+    ctx.beginPath(); ctx.moveTo(806, 206); ctx.lineTo(806 + sp, 174); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(842, 206); ctx.lineTo(842 - sp, 174); ctx.stroke();
+    drawCircle(ctx, 806 + sp, 170, 5, '#8ac84b', INK, 1.2);
+    drawCircle(ctx, 842 - sp, 170, 5, '#8ac84b', INK, 1.2);
+    ctx.fillStyle = '#28362c';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('7:30', 825, 214);
+    drawCircle(ctx, 800, 245, 5, '#ffffff', INK_BLUE, 1.4);
+    drawCircle(ctx, 825, 245, 5, '#ffffff', INK_BLUE, 1.4);
+    drawCircle(ctx, 850, 245, 5, '#ffffff', INK_BLUE, 1.4);
+
+    // Dad (glasses) & pea seated at back of white-cloth table on blue crown chairs
+    drawPeaDad(ctx, 270, 240 + Math.sin(t * 3) * 3, 0.98, { facing: 1, noLegs: true, armR: 0.25 + Math.sin(t * 4) * 0.15 });
+    // Crown chair behind pea
+    ctx.beginPath();
+    ctx.moveTo(425, 260); ctx.lineTo(418, 212); ctx.lineTo(445, 232); ctx.lineTo(460, 205); ctx.lineTo(475, 232); ctx.lineTo(502, 212); ctx.lineTo(495, 260);
+    ctx.closePath(); ctx.fillStyle = '#4f86c6'; ctx.fill(); strokeStyle(ctx, INK_BLUE, 1.8); ctx.stroke();
+    drawPea(ctx, 460, 255 + Math.sin(t * 3.5 + 1) * 3, 24, { noLegs: true });
+
+    // White-cloth dinner table with big platter of food
+    ctx.beginPath();
+    ctx.moveTo(110, 265); ctx.lineTo(615, 265); ctx.lineTo(555, 520); ctx.lineTo(95, 520); ctx.closePath();
+    ctx.fillStyle = '#ffffff'; ctx.fill(); strokeStyle(ctx, INK_BLUE, 2.2); ctx.stroke();
+    // Big center platter of colorful dishes
+    drawEllipse(ctx, 300, 390, 74, 38, 0, '#f8fbff', INK_BLUE, 1.9);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2;
+      drawCircle(ctx, 300 + Math.cos(a) * 36, 390 + Math.sin(a) * 18, 9, i % 2 === 0 ? '#f4c762' : '#e07a5f', INK, 1.3);
+    }
+    // Peas on blue crown chairs along right & Mom on left chatting warmly
+    drawPea(ctx, 595, 360 + Math.sin(t * 3.2 + 2) * 3, 23, { facing: -1, noLegs: true });
+    drawPea(ctx, 550, 468 + Math.sin(t * 3.2 + 3) * 3, 23, { facing: -1, noLegs: true });
+    drawPeaMom(ctx, 160, 465, 1.0, { facing: 1, armR: -0.2 + Math.sin(t * 3) * 0.15 });
+
+    // Side table with cupcakes on lower right!
+    drawRoundRect(ctx, 685, 420, 180, 145, 10, '#ffffff', INK_BLUE, 2);
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 3; c++) {
+        drawCircle(ctx, 730 + c * 44, 465 + r * 52, 12, r === 0 ? '#f5b8b8' : '#f6dc7a', INK, 1.5);
+      }
+    }
+
+    // Retro green rotary phone on bottom left!
+    drawRoundRect(ctx, 190, 560, 72, 46, 10, '#8ac84b', INK, 2);
+    drawCircle(ctx, 226, 586, 13, '#ffffff', INK, 1.6);
+    drawRoundRect(ctx, 180, 546, 92, 16, 8, '#9cd85c', INK, 1.9);
+  };
+
+  RENDERERS.p20 = (ctx, t) => {
+    fillPaperBg(ctx, '#f6f2e8', '#e6edf8');
+    // Cozy warm wall band
+    ctx.fillStyle = '#f3e78a';
+    ctx.fillRect(0, 0, W, 155);
+
+    // BLUE GRAND PIANO on the left!
+    ctx.beginPath();
+    ctx.moveTo(90, 290);
+    ctx.bezierCurveTo(90, 185, 295, 175, 345, 245);
+    ctx.bezierCurveTo(395, 310, 425, 320, 425, 385);
+    ctx.lineTo(90, 385);
+    ctx.closePath();
+    ctx.fillStyle = '#5f90cf'; ctx.fill(); strokeStyle(ctx, INK_BLUE, 2.3); ctx.stroke();
+    // Piano keyboard
+    drawRoundRect(ctx, 110, 355, 295, 30, 4, '#ffffff', INK_BLUE, 1.9);
+    for (let kx = 128; kx < 395; kx += 18) {
+      ctx.fillStyle = '#2b3847';
+      ctx.fillRect(kx, 355, 8, 17);
+    }
+    // Piano legs
+    strokeStyle(ctx, '#4772ad', 8);
+    ctx.beginPath();
+    ctx.moveTo(120, 388); ctx.lineTo(120, 495);
+    ctx.moveTo(395, 388); ctx.lineTo(395, 495);
+    ctx.stroke();
+
+    // Pea Dad playing the blue grand piano + little pea sitting happily beside him!
+    const playBob = Math.sin(t * 7) * 4;
+    drawPeaDad(ctx, 255, 430 + playBob * 0.5, 1.05, { facing: 1, armL: -0.3 + playBob * 0.04, armR: -0.3 - playBob * 0.04 });
+    drawPea(ctx, 350, 450 - Math.abs(playBob), 22, { facing: -1, armL: -0.6, armR: -0.3 });
+
+    // Floating musical notes drifting up from piano!
+    const notes = ['♪', '♫', '♩', '♪', '♫'];
+    for (let i = 0; i < 5; i++) {
+      const np = (t * 0.38 + i * 0.21) % 1;
+      const nx = 185 + i * 52 + Math.sin(t * 3 + i) * 16;
+      const ny = 310 - np * 210;
+      ctx.fillStyle = `rgba(66, 98, 158, ${1 - np})`;
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText(notes[i], nx, ny);
+    }
+
+    // Soft PURPLE SOFA on the right with Pea Mom cuddling Baby Pea!
+    drawRoundRect(ctx, 540, 290, 355, 145, 28, '#9a84c4', INK_BLUE, 2.2);
+    drawRoundRect(ctx, 520, 355, 48, 95, 18, '#856eb3', INK_BLUE, 2);
+    drawRoundRect(ctx, 868, 355, 48, 95, 18, '#856eb3', INK_BLUE, 2);
+    drawRoundRect(ctx, 558, 385, 318, 66, 16, '#b09bd8', INK_BLUE, 2);
+    drawPeaMom(ctx, 735, 365 + Math.sin(t * 2) * 2, 1.05, { facing: -1, holdBaby: true, babySleep: true, armL: 0.3 });
+
+    // Other 4 little peas playing & swaying to the music on the carpet!
+    [[485, 535], [595, 548], [715, 538], [825, 545]].forEach(([px, py], i) => {
+      const sway = Math.sin(t * 4.5 + i * 0.9);
+      drawPea(ctx, px, py - Math.abs(sway) * 8, 22, {
+        tilt: sway * 0.14,
+        walk: t * 4.5 + i,
+        armL: -0.7 + sway * 0.3,
+        armR: -0.7 - sway * 0.3
+      });
+    });
+  };
+
+  RENDERERS.p21 = (ctx, t) => {
+    // Deep indigo night hallway
+    fillPaperBg(ctx, '#283677', '#202c65');
+    // Night hallway floor
+    ctx.fillStyle = '#4e5f8f';
+    ctx.fillRect(0, 445, W, H - 445);
+
+    // Tall clock on cabinet (left)
+    drawRoundRect(ctx, 78, 265, 110, 180, 6, '#5c4e46', '#1b2247', 2);
+    drawClock(ctx, 134, 195, 30, 8, 30, t * 4);
+
+    // Framed skiing painting on right wall!
+    drawRoundRect(ctx, 640, 145, 220, 135, 6, '#d9c78a', '#1b2247', 2.2);
+    drawRoundRect(ctx, 654, 159, 192, 107, 2, '#d8e8f8', '#1b2247', 1.5);
+    // Snowy slope + little green skier
+    ctx.beginPath(); ctx.moveTo(654, 215); ctx.lineTo(846, 266); ctx.lineTo(654, 266); ctx.closePath();
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    drawPea(ctx, 745, 215, 10, { tilt: 0.3, noLegs: true });
+
+    // Gramophone on bottom left
+    drawRoundRect(ctx, 90, 520, 74, 48, 6, '#6e5242', '#1b2247', 2);
+    ctx.beginPath(); ctx.moveTo(135, 520); ctx.lineTo(175, 455); ctx.lineTo(125, 465); ctx.closePath();
+    ctx.fillStyle = '#d4c8a0', ctx.fill(); strokeStyle(ctx, '#1b2247', 1.8); ctx.stroke();
+
+    // Warm glowing floor lamp & soft light cone!
+    ctx.save();
+    const cone = ctx.createLinearGradient(340, 235, 340, 515);
+    cone.addColorStop(0, 'rgba(255, 248, 210, 0.52)');
+    cone.addColorStop(1, 'rgba(255, 248, 210, 0.04)');
+    ctx.fillStyle = cone;
+    ctx.beginPath();
+    ctx.moveTo(295, 235); ctx.lineTo(385, 235); ctx.lineTo(480, 515); ctx.lineTo(200, 515);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    // Lamp stand & shade
+    strokeStyle(ctx, '#eef4ff', 3);
+    ctx.beginPath(); ctx.moveTo(340, 240); ctx.lineTo(340, 485); ctx.stroke();
+    drawEllipse(ctx, 340, 486, 36, 9, 0, '#dbe6f8', '#1b2247', 1.8);
+    ctx.beginPath(); ctx.moveTo(305, 195); ctx.lineTo(375, 195); ctx.lineTo(405, 255); ctx.lineTo(275, 255); ctx.closePath();
+    ctx.fillStyle = '#fff9e6'; ctx.fill(); strokeStyle(ctx, '#1b2247', 2); ctx.stroke();
+
+    // Pea Mom (carrying baby pea) & Pea Dad (holding a little pea's hand) walking gently toward bedroom!
+    const step = Math.sin(t * 1.1) * 32;
+    drawPeaMom(ctx, 490 + step, 425 + Math.abs(Math.sin(t * 3.4)) * -4, 1.25, { facing: 1, holdBaby: true, babySleep: true, walk: t * 3.4 });
+    drawPeaDad(ctx, 640 + step, 415 + Math.abs(Math.sin(t * 3.4 + 0.5)) * -4, 1.22, { facing: 1, walk: t * 3.4 + 0.5, armR: 0.55 });
+    drawPea(ctx, 735 + step, 460 - Math.abs(Math.sin(t * 3.4 + 1)) * 5, 21, { walk: t * 3.4 + 1 });
+  };
+
+  RENDERERS.p22 = (ctx, t) => {
+    fillPaperBg(ctx, '#283677', '#202c65');
+    ctx.fillStyle = '#4e5f8f';
+    ctx.fillRect(0, 435, W, H - 435);
+
+    // Framed paintings on wall
+    drawRoundRect(ctx, 90, 145, 130, 165, 6, '#d9c78a', '#1b2247', 2);
+    drawRoundRect(ctx, 102, 157, 106, 141, 2, '#d6e2f2', '#1b2247', 1.4);
+    drawRoundRect(ctx, 295, 210, 230, 110, 6, '#e2e9f8', '#1b2247', 2);
+    drawRoundRect(ctx, 305, 220, 210, 90, 2, '#cde0f5', '#1b2247', 1.3);
+    // Trees in painting
+    [350, 405, 465].forEach(tx => {
+      strokeStyle(ctx, '#7a5c44', 3); ctx.beginPath(); ctx.moveTo(tx, 295); ctx.lineTo(tx, 265); ctx.stroke();
+      drawCircle(ctx, tx, 255, 18, '#7ab83e', null);
+    });
+
+    // Stairs on the right
+    for (let i = 0; i < 5; i++) {
+      drawRoundRect(ctx, 770 + i * 32, 330 + i * 34, 190, 36, 2, i % 2 === 0 ? '#eef4ff' : '#2c3a6e', '#1b2247', 1.8);
+    }
+
+    // Wooden easel on bottom left & rocking horse in lower center
+    strokeStyle(ctx, '#b89464', 4);
+    ctx.beginPath(); ctx.moveTo(115, 595); ctx.lineTo(145, 460); ctx.lineTo(175, 595); ctx.stroke();
+    drawRoundRect(ctx, 100, 495, 92, 68, 4, '#f8f5e8', '#1b2247', 1.8);
+    // Rocking horse
+    ctx.save();
+    ctx.translate(520, 560);
+    ctx.rotate(Math.sin(t * 2.2) * 0.12);
+    strokeStyle(ctx, '#d4b483', 3);
+    ctx.beginPath(); ctx.arc(0, -10, 46, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+    drawEllipse(ctx, 0, -2, 24, 14, 0, '#e8dcc6', '#1b2247', 1.8);
+    drawCircle(ctx, 22, -20, 11, '#e8dcc6', '#1b2247', 1.8);
+    ctx.restore();
+
+    // 5 little peas marching happily toward the bedroom waving goodnight to Mom & Dad!
+    const wv = -1.15 + Math.sin(t * 7) * 0.45;
+    for (let i = 0; i < 5; i++) {
+      const px = 210 + i * 112 + Math.sin(t * 1.2) * 18;
+      const py = 425 - Math.abs(Math.sin(t * 5 + i * 0.6)) * 7;
+      drawPea(ctx, px, py, 24, {
+        walk: t * 5 + i * 0.6,
+        armL: wv,
+        armR: -0.3 + Math.sin(t * 5 + i) * 0.2
+      });
+    }
+  };
+
+  RENDERERS.p23 = (ctx, t) => {
+    // Deep velvety night-blue background
+    fillPaperBg(ctx, '#243273', '#1c2761');
+
+    // Soft twinkling background stars
+    for (let i = 0; i < 24; i++) {
+      const sx = (i * 137 + 45) % W;
+      const sy = (i * 89 + 30) % (H - 80);
+      const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.2 + i * 1.7));
+      drawCircle(ctx, sx, sy, 1.5 + (i % 2), `rgba(255, 248, 200, ${a})`, null);
+    }
+
+    // Gentle lullaby sway for the hanging green pea-pod cradle!
+    const sway = Math.sin(t * 1.35) * 0.055;
+    ctx.save();
+    ctx.translate(480, 175);
+    ctx.rotate(sway);
+
+    // Soft moonlight halo behind pea pod
+    const glow = ctx.createRadialGradient(35, 220, 20, 35, 220, 230);
+    glow.addColorStop(0, 'rgba(182, 234, 128, 0.28)');
+    glow.addColorStop(1, 'rgba(182, 234, 128, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(35, 220, 230, 0, Math.PI * 2); ctx.fill();
+
+    // Curling green vine stem
+    strokeStyle(ctx, '#a4e065', 5);
+    ctx.beginPath();
+    ctx.moveTo(-45, 0);
+    ctx.bezierCurveTo(-15, -35, 15, 20, -10, 48);
+    ctx.bezierCurveTo(-30, 72, -10, 110, 15, 125);
+    ctx.stroke();
+    // Side vine curl holding tiny doll!
+    strokeStyle(ctx, '#a4e065', 3.5);
+    ctx.beginPath();
+    ctx.moveTo(-25, 65);
+    ctx.bezierCurveTo(-75, 55, -105, 85, -135, 110);
+    ctx.stroke();
+    // Tiny hanging doll swaying
+    ctx.save();
+    ctx.translate(-135, 126);
+    ctx.rotate(Math.sin(t * 2.1) * 0.14);
+    drawCircle(ctx, 0, 0, 10, '#f8e6d8', INK, 1.5);
+    ctx.beginPath(); ctx.moveTo(-9, 8); ctx.lineTo(9, 8); ctx.lineTo(13, 28); ctx.lineTo(-13, 28); ctx.closePath();
+    ctx.fillStyle = '#e06b6b'; ctx.fill(); strokeStyle(ctx, INK, 1.4); ctx.stroke();
+    ctx.restore();
+
+    // Glowing GREEN PEA POD cradling all 5 sleeping little peas snugly side-by-side!
+    ctx.beginPath();
+    ctx.moveTo(-125, 185);
+    ctx.bezierCurveTo(-80, 145, 10, 120, 45, 165);
+    ctx.bezierCurveTo(105, 235, 215, 255, 260, 215);
+    ctx.bezierCurveTo(235, 315, 75, 345, -35, 290);
+    ctx.bezierCurveTo(-95, 258, -135, 220, -125, 185);
+    ctx.closePath();
+    ctx.fillStyle = '#96d652'; ctx.fill();
+    strokeStyle(ctx, '#ffffff', 4.5); ctx.stroke();
+    strokeStyle(ctx, INK, 2.2); ctx.stroke();
+
+    // Inner cozy pod cradle
+    ctx.beginPath();
+    ctx.moveTo(-92, 196);
+    ctx.bezierCurveTo(-25, 262, 125, 282, 225, 236);
+    ctx.bezierCurveTo(165, 305, 25, 312, -75, 252);
+    ctx.closePath();
+    ctx.fillStyle = '#e6f6c8'; ctx.fill();
+
+    // 5 little peas tucked snugly side-by-side with peaceful closed eyes!
+    const podPeas = [[-52, 206], [-8, 226], [42, 240], [94, 248], [146, 246]];
+    podPeas.forEach(([px, py], i) => {
+      const br = Math.sin(t * 1.6 + i * 0.4) * 1.5;
+      drawPea(ctx, px, py + br, 23, { sleeping: true, noLegs: true, noArms: true });
+    });
+
+    // Tiny mini-pea-pod beside it cradling Baby Pea!
+    ctx.save();
+    ctx.translate(-210, 275 + Math.sin(t * 1.6 + 1) * 4);
+    ctx.rotate(-0.18 + Math.sin(t * 1.35) * 0.05);
+    ctx.beginPath();
+    ctx.moveTo(-62, -6); ctx.quadraticCurveTo(0, 48, 66, -12);
+    ctx.quadraticCurveTo(0, 18, -62, -6);
+    ctx.fillStyle = '#96d652'; ctx.fill();
+    strokeStyle(ctx, '#ffffff', 3.5); ctx.stroke();
+    strokeStyle(ctx, INK, 1.8); ctx.stroke();
+    drawBabyPea(ctx, 2, -2, 15, { sleeping: true });
+    ctx.restore();
+
+    ctx.restore();
+  };
+
+  RENDERERS.p24 = (ctx, t) => {
+    // Deep starry night blue
+    fillPaperBg(ctx, '#202c66', '#162052');
+
+    // Gentle twinkling stars across the night sky
+    for (let i = 0; i < 36; i++) {
+      const sx = (i * 151 + 29) % W;
+      const sy = (i * 97 + 44) % H;
+      const a = 0.2 + 0.7 * (0.5 + 0.5 * Math.sin(t * 2.1 + i * 1.3));
+      drawCircle(ctx, sx, sy, 1.4 + (i % 3) * 0.7, `rgba(255, 248, 200, ${a})`, null);
+    }
+
+    // Gentle breathing ripples radiating softly in the night
+    for (let i = 0; i < 4; i++) {
+      const rp = (t * 0.22 + i * 0.25) % 1;
+      const rad = 45 + rp * 260;
+      ctx.beginPath();
+      ctx.arc(345, 330, rad, 0, Math.PI * 2);
+      strokeStyle(ctx, `rgba(165, 195, 255, ${(1 - rp) * 0.16})`, 2);
+      ctx.stroke();
+    }
+
+    // Soft golden crescent moon on upper left
+    ctx.save();
+    ctx.translate(235, 235);
+    ctx.rotate(Math.sin(t * 0.8) * 0.06);
+    drawCircle(ctx, 0, 0, 44, '#f8df7c', null);
+    drawCircle(ctx, 16, -8, 38, '#1e2a62', null);
+    ctx.restore();
+
+    // Arched night window on the right showing twinkling stars!
+    const wx = 720, wy = 235;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(wx, wy, 72, Math.PI, 0);
+    ctx.lineTo(wx + 72, wy + 225);
+    ctx.lineTo(wx - 72, wy + 225);
+    ctx.closePath();
+    ctx.fillStyle = '#3d4f9c'; ctx.fill();
+    strokeStyle(ctx, '#8aa0e6', 2.4); ctx.stroke();
+    // Window mullions
+    strokeStyle(ctx, '#202c66', 3.5);
+    ctx.beginPath();
+    ctx.moveTo(wx, wy - 72); ctx.lineTo(wx, wy + 225);
+    ctx.moveTo(wx - 72, wy + 45); ctx.lineTo(wx + 72, wy + 45);
+    ctx.moveTo(wx - 72, wy + 135); ctx.lineTo(wx + 72, wy + 135);
+    ctx.stroke();
+    // Bright twinkling stars inside window
+    [[wx - 34, wy + 86], [wx + 32, wy + 68], [wx - 28, wy + 178], [wx + 24, wy + 162]].forEach(([sx, sy], i) => {
+      const sc = 0.75 + 0.35 * Math.sin(t * 3 + i * 1.4);
+      drawCircle(ctx, sx, sy, 4 * sc, '#fff7cc', null);
+    });
+    ctx.restore();
+
+    // Soft "晚安，小豆子们" closing typography
+    ctx.fillStyle = '#f5f7ff';
+    ctx.font = '300 48px "PingFang SC", "Hiragino Sans GB", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('晚安，小豆子们', 355, 345 + Math.sin(t * 1.4) * 3);
+    ctx.fillStyle = 'rgba(210, 224, 255, 0.72)';
+    ctx.font = '500 18px "PingFang SC", sans-serif';
+    ctx.fillText('《小豆子的一天》 · 完', 355, 405);
+  };
+
+  // --- Gentle WebAudio Music-Box BGM ---
+  class MusicBoxBGM {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.timer = null;
+      this.step = 0;
+      this.mood = 'morning';
+    }
+    unlock() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      this.startLoop();
+    }
+    setMood(m) {
+      this.mood = m || 'morning';
+    }
+    toggle() {
+      this.enabled = !this.enabled;
+      if (this.enabled) this.unlock();
+      return this.enabled;
+    }
+    playNote(freq, dur, vol) {
+      if (!this.ctx || !this.enabled || this.ctx.state !== 'running') return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = this.mood === 'night' || this.mood === 'nap' ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
+    }
+    startLoop() {
+      if (this.timer) return;
+      const scales = {
+        morning: [523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33],
+        play:    [587.33, 659.25, 783.99, 880.00, 1046.50, 880.00, 783.99, 659.25],
+        nap:     [392.00, 440.00, 523.25, 440.00, 392.00, 329.63, 392.00, 0],
+        evening: [440.00, 523.25, 587.33, 659.25, 587.33, 523.25, 440.00, 392.00],
+        night:   [329.63, 392.00, 440.00, 392.00, 329.63, 293.66, 329.63, 0]
+      };
+      const tick = () => {
+        const seq = scales[this.mood] || scales.morning;
+        const f = seq[this.step % seq.length];
+        this.step++;
+        if (f > 0 && state.playing && this.enabled) {
+          const vol = (this.mood === 'night' || this.mood === 'nap') ? 0.022 : 0.026;
+          this.playNote(f, 0.85, vol);
+        }
+        const interval = (this.mood === 'night' || this.mood === 'nap') ? 920 : 580;
+        this.timer = setTimeout(tick, interval);
+      };
+      this.timer = setTimeout(tick, 400);
+    }
+  }
+
+  // --- Player State & DOM ---
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const captionEl = document.getElementById('bookCaption');
+  const pageBadge = document.getElementById('pageBadge');
+  const coverCta = document.getElementById('coverCta');
+  const endCta = document.getElementById('endCta');
+  const startBtn = document.getElementById('startBtn');
+  const endReplayBtn = document.getElementById('endReplayBtn');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const replayBtn = document.getElementById('replayBtn');
+  const bgmBtn = document.getElementById('bgmBtn');
+  const dotsBar = document.getElementById('dotsBar');
+
+  const bgm = new MusicBoxBGM();
+  const narrationAudio = new Audio();
+  narrationAudio.preload = 'auto';
+  narrationAudio.setAttribute('playsinline', '');
+
+  const state = {
+    index: 0,
+    prevIndex: -1,
+    transitionAlpha: 1,
+    playing: false,
+    unlocked: false,
+    sceneStartMs: performance.now(),
+    advanceTimer: null,
+    audioStartTimer: null,
+    visited: new Set([0])
+  };
+
+  // Build bottom colored progress dots (inspired by the book's 7 cover dots!)
+  const dotButtons = [];
+  SCENES.forEach((sc, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot-btn';
+    b.style.backgroundColor = COVER_DOTS[idx % COVER_DOTS.length];
+    b.title = sc.title + (sc.text ? ' · ' + sc.text : '');
+    b.setAttribute('aria-label', sc.title);
+    b.addEventListener('click', () => {
+      unlockAudio();
+      goToScene(idx, state.playing);
+    });
+    dotsBar.appendChild(b);
+    dotButtons.push(b);
+  });
+
+  function clearTimers() {
+    if (state.advanceTimer) { clearTimeout(state.advanceTimer); state.advanceTimer = null; }
+    if (state.audioStartTimer) { clearTimeout(state.audioStartTimer); state.audioStartTimer = null; }
+  }
+
+  function unlockAudio() {
+    if (!state.unlocked) {
+      state.unlocked = true;
+      bgm.unlock();
+    } else if (bgm.enabled) {
+      bgm.unlock();
+    }
+  }
+
+  function updateUI() {
+    const sc = SCENES[state.index];
+    document.body.classList.toggle('night-mode', sc.night);
+    pageBadge.textContent = sc.title;
+    if (sc.text) {
+      captionEl.textContent = sc.text;
+      captionEl.classList.remove('hidden');
+      captionEl.classList.toggle('night', sc.night);
+    } else {
+      captionEl.classList.add('hidden');
+    }
+    coverCta.classList.toggle('hidden', state.index !== 0 || state.playing);
+    endCta.classList.toggle('hidden', !(state.index === SCENES.length - 1 && !state.playing));
+
+    prevBtn.disabled = state.index === 0;
+    nextBtn.disabled = state.index === SCENES.length - 1;
+    playPauseBtn.textContent = state.playing ? '❚❚ 暂停' : '▶ 播放';
+    bgmBtn.classList.toggle('muted', !bgm.enabled);
+    bgmBtn.textContent = bgm.enabled ? '♪ 音乐' : '♪ 静音';
+
+    dotButtons.forEach((b, i) => {
+      b.classList.toggle('active', i === state.index);
+      b.classList.toggle('visited', state.visited.has(i));
+    });
+  }
+
+  function scheduleAdvance(delayMs) {
+    if (!state.playing) return;
+    if (state.advanceTimer) clearTimeout(state.advanceTimer);
+    state.advanceTimer = setTimeout(() => {
+      if (!state.playing) return;
+      if (state.index < SCENES.length - 1) {
+        goToScene(state.index + 1, true);
+      } else {
+        state.playing = false;
+        updateUI();
+      }
+    }, delayMs);
+  }
+
+  function playCurrentNarration() {
+    clearTimers();
+    const sc = SCENES[state.index];
+    narrationAudio.pause();
+    narrationAudio.onended = null;
+    narrationAudio.onerror = null;
+
+    if (!state.playing) return;
+
+    const audioUrl = 'audio/' + sc.id + '.mp3';
+    narrationAudio.src = audioUrl;
+    narrationAudio.currentTime = 0;
+
+    let handled = false;
+    const onDone = () => {
+      if (handled) return;
+      handled = true;
+      scheduleAdvance(sc.linger);
+    };
+
+    narrationAudio.onended = onDone;
+    narrationAudio.onerror = () => {
+      if (handled) return;
+      handled = true;
+      scheduleAdvance(sc.linger + 2400);
+    };
+
+    state.audioStartTimer = setTimeout(() => {
+      if (!state.playing) return;
+      const p = narrationAudio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          // Fallback auto-advance if mobile webview temporarily blocks audio
+          onDone();
+        });
+      }
+    }, 320);
+
+    // Safety ceiling so a page never stalls
+    state.advanceTimer = setTimeout(onDone, 12000);
+  }
+
+  function goToScene(idx, autoPlay) {
+    const nextIdx = clamp(idx, 0, SCENES.length - 1);
+    clearTimers();
+    narrationAudio.pause();
+    state.prevIndex = state.index;
+    state.index = nextIdx;
+    state.visited.add(nextIdx);
+    state.transitionAlpha = 0;
+    state.sceneStartMs = performance.now();
+    bgm.setMood(SCENES[nextIdx].mood);
+    if (typeof autoPlay === 'boolean') state.playing = autoPlay;
+    updateUI();
+    if (state.playing) playCurrentNarration();
+  }
+
+  function togglePlay() {
+    unlockAudio();
+    if (state.playing) {
+      state.playing = false;
+      clearTimers();
+      narrationAudio.pause();
+      updateUI();
+    } else {
+      state.playing = true;
+      if (state.index === SCENES.length - 1) {
+        goToScene(0, true);
+      } else {
+        updateUI();
+        playCurrentNarration();
+      }
+    }
+  }
+
+  startBtn.addEventListener('click', () => {
+    unlockAudio();
+    state.playing = true;
+    updateUI();
+    playCurrentNarration();
+  });
+  endReplayBtn.addEventListener('click', () => {
+    unlockAudio();
+    goToScene(0, true);
+  });
+  playPauseBtn.addEventListener('click', togglePlay);
+  prevBtn.addEventListener('click', () => {
+    unlockAudio();
+    if (state.index > 0) goToScene(state.index - 1, state.playing);
+  });
+  nextBtn.addEventListener('click', () => {
+    unlockAudio();
+    if (state.index < SCENES.length - 1) goToScene(state.index + 1, state.playing);
+  });
+  replayBtn.addEventListener('click', () => {
+    unlockAudio();
+    goToScene(state.index, true);
+  });
+  bgmBtn.addEventListener('click', () => {
+    bgm.toggle();
+    updateUI();
+  });
+
+  // Keyboard support on desktop
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.code === 'ArrowRight') { unlockAudio(); if (state.index < SCENES.length - 1) goToScene(state.index + 1, state.playing); }
+    else if (e.code === 'ArrowLeft') { unlockAudio(); if (state.index > 0) goToScene(state.index - 1, state.playing); }
+  });
+
+  // High-DPI Canvas Resize
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const cw = Math.max(1, Math.round(rect.width * dpr));
+    const ch = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== cw || canvas.height !== ch) {
+      canvas.width = cw;
+      canvas.height = ch;
+    }
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  // Continuous 60fps Animation Loop
+  let lastFrame = performance.now();
+  function renderLoop(now) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    lastFrame = now;
+    resizeCanvas();
+
+    if (state.transitionAlpha < 1) {
+      state.transitionAlpha = Math.min(1, state.transitionAlpha + dt * 2.8);
+    }
+
+    const t = (now - state.sceneStartMs) / 1000;
+    const scaleX = canvas.width / W;
+    const scaleY = canvas.height / H;
+
+    ctx.save();
+    ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+
+    // Smooth crossfade from previous page if transitioning
+    if (state.transitionAlpha < 1 && state.prevIndex >= 0 && state.prevIndex !== state.index) {
+      const prevId = SCENES[state.prevIndex].id;
+      if (RENDERERS[prevId]) {
+        RENDERERS[prevId](ctx, t + 1.5);
+      }
+      ctx.globalAlpha = state.transitionAlpha;
+    }
+
+    const curId = SCENES[state.index].id;
+    if (RENDERERS[curId]) {
+      RENDERERS[curId](ctx, t);
+    }
+    ctx.restore();
+
+    requestAnimationFrame(renderLoop);
+  }
+
+  updateUI();
+  resizeCanvas();
+  requestAnimationFrame(renderLoop);
+})();
 </script>
 </body>
 </html>
