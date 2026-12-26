@@ -2568,6 +2568,16 @@
   const narrationAudio = new Audio();
   narrationAudio.preload = 'auto';
   narrationAudio.setAttribute('playsinline', '');
+  narrationAudio.setAttribute('webkit-playsinline', '');
+  const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+  let narrationGain = null;
+  let currentNarrationSrc = null;
+  let narrationToken = 0;
+  let audioBufferUnlocked = false;
+  let fallbackAudioUnlocked = false;
+  const rawAudioCache = new Map();
+  const decodedAudioCache = new Map();
 
   const state = {
     index: 0,
@@ -2603,14 +2613,125 @@
     if (state.audioStartTimer) { clearTimeout(state.audioStartTimer); state.audioStartTimer = null; }
   }
 
-  function unlockAudio() {
-    if (!state.unlocked) {
-      state.unlocked = true;
-      bgm.unlock();
-    } else if (bgm.enabled) {
-      bgm.unlock();
+  function stopNarrationPlayback() {
+    narrationToken++;
+    if (currentNarrationSrc) {
+      try { currentNarrationSrc.onended = null; } catch (e) {}
+      try { currentNarrationSrc.stop(); } catch (e) {}
+      try { currentNarrationSrc.disconnect(); } catch (e) {}
+      currentNarrationSrc = null;
+    }
+    try {
+      narrationAudio.onended = null;
+      narrationAudio.onerror = null;
+      narrationAudio.pause();
+    } catch (e) {}
+  }
+
+  function setIosPlayback() {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+        navigator.audioSession.type = 'playback';
+      }
+    } catch (e) {}
+  }
+
+  function fetchRawSceneAudio(sc) {
+    if (!rawAudioCache.has(sc.id)) {
+      const url = 'audio/' + sc.id + '.mp3';
+      const p = fetch(url)
+        .then(r => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.arrayBuffer();
+        })
+        .catch(err => {
+          rawAudioCache.delete(sc.id);
+          throw err;
+        });
+      rawAudioCache.set(sc.id, p);
+    }
+    return rawAudioCache.get(sc.id);
+  }
+
+  function decodeCompat(audioCtxObj, ab) {
+    const copy = ab.slice(0);
+    return new Promise((resolve, reject) => {
+      try {
+        const res = audioCtxObj.decodeAudioData(copy, resolve, reject);
+        if (res && typeof res.then === 'function') res.then(resolve, reject);
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  function getDecodedSceneAudio(sc) {
+    if (!bgm.ctx) return Promise.reject(new Error('no AudioContext'));
+    if (!decodedAudioCache.has(sc.id)) {
+      const p = fetchRawSceneAudio(sc)
+        .then(ab => decodeCompat(bgm.ctx, ab))
+        .catch(err => {
+          decodedAudioCache.delete(sc.id);
+          throw err;
+        });
+      decodedAudioCache.set(sc.id, p);
+    }
+    return decodedAudioCache.get(sc.id);
+  }
+
+  function preloadNextScenes(idx) {
+    for (let k = 1; k <= 3; k++) {
+      if (idx + k < SCENES.length) {
+        const nextSc = SCENES[idx + k];
+        if (bgm.ctx) getDecodedSceneAudio(nextSc).catch(() => {});
+        else fetchRawSceneAudio(nextSc).catch(() => {});
+      }
     }
   }
+
+  // Warm first 4 scenes immediately on page load
+  for (let i = 0; i < Math.min(4, SCENES.length); i++) {
+    fetchRawSceneAudio(SCENES[i]).catch(() => {});
+  }
+
+  function unlockAudio() {
+    setIosPlayback();
+    state.unlocked = true;
+    bgm.unlock();
+    if (bgm.ctx) {
+      if (!narrationGain) {
+        narrationGain = bgm.ctx.createGain();
+        narrationGain.gain.value = 1.0;
+        narrationGain.connect(bgm.ctx.destination);
+      }
+      if (!audioBufferUnlocked) {
+        audioBufferUnlocked = true;
+        try {
+          const b = bgm.ctx.createBuffer(1, 1, 22050);
+          const s = bgm.ctx.createBufferSource();
+          s.buffer = b;
+          s.connect(bgm.ctx.destination);
+          s.start(0);
+        } catch (e) {}
+      }
+    }
+    if (!fallbackAudioUnlocked) {
+      fallbackAudioUnlocked = true;
+      try {
+        narrationAudio.src = SILENT_WAV;
+        const p = narrationAudio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => { try { narrationAudio.pause(); } catch (e) {} }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && state.playing && bgm.ctx && bgm.ctx.state === 'suspended') {
+      bgm.ctx.resume().catch(() => {});
+    }
+  });
 
   function updateUI() {
     const sc = SCENES[state.index];
@@ -2654,50 +2775,66 @@
 
   function playCurrentNarration() {
     clearTimers();
-    const sc = SCENES[state.index];
-    narrationAudio.pause();
-    narrationAudio.onended = null;
-    narrationAudio.onerror = null;
-
+    stopNarrationPlayback();
     if (!state.playing) return;
 
-    const audioUrl = 'audio/' + sc.id + '.mp3';
-    narrationAudio.src = audioUrl;
-    narrationAudio.currentTime = 0;
+    const sc = SCENES[state.index];
+    const myToken = narrationToken;
+    preloadNextScenes(state.index);
 
     let handled = false;
     const onDone = () => {
-      if (handled) return;
+      if (handled || myToken !== narrationToken) return;
       handled = true;
       scheduleAdvance(sc.linger);
     };
 
-    narrationAudio.onended = onDone;
-    narrationAudio.onerror = () => {
-      if (handled) return;
-      handled = true;
-      scheduleAdvance(sc.linger + 2400);
-    };
-
-    state.audioStartTimer = setTimeout(() => {
-      if (!state.playing) return;
+    const playFallback = () => {
+      if (myToken !== narrationToken || !state.playing) return;
+      narrationAudio.src = 'audio/' + sc.id + '.mp3';
+      narrationAudio.currentTime = 0;
+      narrationAudio.onended = onDone;
+      narrationAudio.onerror = () => {
+        if (handled || myToken !== narrationToken) return;
+        handled = true;
+        scheduleAdvance(sc.linger + 2400);
+      };
       const p = narrationAudio.play();
       if (p && typeof p.catch === 'function') {
-        p.catch(() => {
-          // Fallback auto-advance if mobile webview temporarily blocks audio
-          onDone();
-        });
+        p.catch(() => { onDone(); });
       }
-    }, 320);
+    };
 
     // Safety ceiling so a page never stalls
-    state.advanceTimer = setTimeout(onDone, 12000);
+    state.advanceTimer = setTimeout(onDone, 14000);
+
+    if (bgm.ctx && narrationGain) {
+      if (bgm.ctx.state === 'suspended') bgm.ctx.resume().catch(() => {});
+      getDecodedSceneAudio(sc)
+        .then(buf => {
+          if (myToken !== narrationToken || !state.playing) return;
+          const src = bgm.ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(narrationGain);
+          src.onended = () => {
+            if (currentNarrationSrc === src) currentNarrationSrc = null;
+            onDone();
+          };
+          currentNarrationSrc = src;
+          src.start(0);
+        })
+        .catch(() => {
+          playFallback();
+        });
+    } else {
+      playFallback();
+    }
   }
 
   function goToScene(idx, autoPlay) {
     const nextIdx = clamp(idx, 0, SCENES.length - 1);
     clearTimers();
-    narrationAudio.pause();
+    stopNarrationPlayback();
     state.prevIndex = state.index;
     state.index = nextIdx;
     state.visited.add(nextIdx);
@@ -2714,7 +2851,7 @@
     if (state.playing) {
       state.playing = false;
       clearTimers();
-      narrationAudio.pause();
+      stopNarrationPlayback();
       updateUI();
     } else {
       state.playing = true;

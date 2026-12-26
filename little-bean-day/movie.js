@@ -1,10 +1,10 @@
-// Continuous 60fps animated picture-book cinema engine + gentle procedural Web Audio score
+// Continuous 60fps animated picture-book cinema engine + Web Audio narration & gentle BGM
 (function () {
   const W = 1000;
   const H = 720;
   const CROSSFADE_SEC = 0.65;
 
-  // Exact ffprobe durations (seconds) + natural visual breathing holds (1.4s - 1.8s; 3.2s on p24 ending card)
+  // Exact ffprobe durations (seconds) + natural visual breathing holds (1.4s - 1.8s; 3.6s on p24 ending card)
   const SCENE_PLAN = [
     { id: "cover", audioDur: 3.072, hold: 1.40, mood: "morning", display: "幼儿园好好玩 · 小豆子的一天" },
     { id: "p01",   audioDur: 3.432, hold: 1.50, mood: "morning", display: "早上好！宝贝们，起床啦——" },
@@ -33,13 +33,24 @@
     { id: "p24",   audioDur: 4.416, hold: 3.60, mood: "lullaby",      display: "呼——呼——呼——呼——" }
   ];
 
-  // Build cumulative timeline
+  // Build cumulative timeline with explicit audio file paths ready immediately
   let totalDuration = 0;
   const TIMELINE = SCENE_PLAN.map((s, idx) => {
     const dur = s.audioDur + s.hold;
     const start = totalDuration;
     totalDuration += dur;
-    return Object.assign({}, s, { index: idx, dur, start, end: totalDuration, file: "audio/" + s.id + ".mp3" });
+    return {
+      index: idx,
+      id: s.id,
+      audioDur: s.audioDur,
+      hold: s.hold,
+      dur: dur,
+      start: start,
+      end: totalDuration,
+      mood: s.mood,
+      display: s.display,
+      file: "audio/" + s.id + ".mp3"
+    };
   });
 
   // Load narration.json to guarantee 100% synced display text
@@ -51,8 +62,8 @@
       list.forEach(item => { byId[item.id] = item; });
       TIMELINE.forEach(s => {
         if (byId[s.id]) {
-          s.display = byId[s.id].display;
-          s.file = byId[s.id].file;
+          if (byId[s.id].display) s.display = byId[s.id].display;
+          if (byId[s.id].file) s.file = byId[s.id].file;
         }
       });
     })
@@ -98,15 +109,30 @@
   let coverIdleTime = 0;
   let muted = false;
   let lastAudioSceneIdx = -1;
-  let currentAudio = null;
-  const audioCache = new Map();
   let dimTimer = null;
 
-  // Gentle procedural Web Audio BGM (music-box + warm pad)
+  // Bulletproof Web Audio engine (single unlocked AudioContext for BOTH BGM and all 25 narration clips)
+  // + single unlocked <audio> fallback for environments where decodeAudioData is unavailable.
   let audioCtx = null;
   let bgmGain = null;
+  let narrationGain = null;
   let bgmNextNoteTime = 0;
   let bgmStep = 0;
+  let audioUnlocked = false;
+
+  let currentBufferSource = null;
+  let narrationToken = 0;
+  const rawBufferCache = new Map();     // id -> Promise<ArrayBuffer>
+  const decodedBufferCache = new Map(); // id -> Promise<AudioBuffer>
+  const playedScenes = [];
+
+  // Single reusable fallback <audio> element (never create per-scene Audio elements)
+  const fallbackAudio = new Audio();
+  fallbackAudio.preload = "auto";
+  fallbackAudio.setAttribute("playsinline", "");
+  fallbackAudio.setAttribute("webkit-playsinline", "");
+  let fallbackUnlocked = false;
+  const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
   const MOOD_SCALES = {
     morning:      { notes: [523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 880.00, 783.99], tempo: 0.48, vol: 0.065 },
@@ -117,22 +143,125 @@
     lullaby:      { notes: [392.00, 440.00, 523.25, 440.00, 392.00, 329.63, 392.00, 329.63], tempo: 0.96, vol: 0.032 }
   };
 
+  function setIosPlayback() {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (e) {}
+  }
+
   function ensureAudioCtx() {
-    if (audioCtx) {
-      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-      return;
-    }
+    setIosPlayback();
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    audioCtx = new AC();
-    bgmGain = audioCtx.createGain();
-    bgmGain.gain.value = muted ? 0 : 0.06;
-    bgmGain.connect(audioCtx.destination);
-    bgmNextNoteTime = audioCtx.currentTime + 0.1;
+    if (AC) {
+      if (!audioCtx) {
+        audioCtx = new AC();
+        bgmGain = audioCtx.createGain();
+        bgmGain.gain.value = muted ? 0 : 0.06;
+        bgmGain.connect(audioCtx.destination);
+        narrationGain = audioCtx.createGain();
+        narrationGain.gain.value = muted ? 0 : 1.0;
+        narrationGain.connect(audioCtx.destination);
+        bgmNextNoteTime = audioCtx.currentTime + 0.1;
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      if (!audioUnlocked) {
+        audioUnlocked = true;
+        try {
+          const silentBuf = audioCtx.createBuffer(1, 1, 22050);
+          const s = audioCtx.createBufferSource();
+          s.buffer = silentBuf;
+          s.connect(audioCtx.destination);
+          s.start(0);
+        } catch (e) {}
+      }
+    }
+    if (!fallbackUnlocked) {
+      fallbackUnlocked = true;
+      try {
+        fallbackAudio.src = SILENT_WAV;
+        const p = fallbackAudio.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => { try { fallbackAudio.pause(); } catch (e) {} }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && mode === "playing" && audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+  });
+
+  function fetchRawAudio(scene) {
+    if (!rawBufferCache.has(scene.id)) {
+      const p = fetch(scene.file)
+        .then(res => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.arrayBuffer();
+        })
+        .catch(err => {
+          rawBufferCache.delete(scene.id);
+          throw err;
+        });
+      rawBufferCache.set(scene.id, p);
+    }
+    return rawBufferCache.get(scene.id);
+  }
+
+  function decodeAudioDataCompat(ctxObj, arrayBuf) {
+    const copy = arrayBuf.slice(0);
+    return new Promise((resolve, reject) => {
+      try {
+        const res = ctxObj.decodeAudioData(copy, resolve, reject);
+        if (res && typeof res.then === "function") {
+          res.then(resolve, reject);
+        }
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  function getDecodedBuffer(scene) {
+    if (!audioCtx) return Promise.reject(new Error("no AudioContext"));
+    if (!decodedBufferCache.has(scene.id)) {
+      const p = fetchRawAudio(scene)
+        .then(ab => decodeAudioDataCompat(audioCtx, ab))
+        .catch(err => {
+          decodedBufferCache.delete(scene.id);
+          throw err;
+        });
+      decodedBufferCache.set(scene.id, p);
+    }
+    return decodedBufferCache.get(scene.id);
+  }
+
+  function preloadAhead(idx) {
+    for (let k = 1; k <= 3; k++) {
+      if (idx + k < TIMELINE.length) {
+        const nextScene = TIMELINE[idx + k];
+        if (audioCtx) {
+          getDecodedBuffer(nextScene).catch(() => {});
+        } else {
+          fetchRawAudio(nextScene).catch(() => {});
+        }
+      }
+    }
+  }
+
+  // Warm the first 4 clips' raw bytes immediately on page load so start is instant
+  for (let i = 0; i < Math.min(4, TIMELINE.length); i++) {
+    fetchRawAudio(TIMELINE[i]).catch(() => {});
   }
 
   function scheduleBgm(mood, fadeFactor) {
     if (!audioCtx || !bgmGain || mode !== "playing" || muted) return;
+    if (audioCtx.state !== "running") return;
     const cfg = MOOD_SCALES[mood] || MOOD_SCALES.morning;
     const now = audioCtx.currentTime;
     if (bgmNextNoteTime < now - 0.5) bgmNextNoteTime = now + 0.05;
@@ -159,43 +288,68 @@
     }
   }
 
-  function getAudioEl(scene) {
-    if (!audioCache.has(scene.id)) {
-      const a = new Audio();
-      a.preload = "auto";
-      a.src = scene.file;
-      audioCache.set(scene.id, a);
-    }
-    return audioCache.get(scene.id);
-  }
-
-  function preloadNext(idx) {
-    if (idx + 1 < TIMELINE.length) {
-      const a = getAudioEl(TIMELINE[idx + 1]);
-      if (a.readyState === 0) a.load();
-    }
-  }
-
   function stopNarration() {
-    if (currentAudio) {
-      try { currentAudio.pause(); } catch (e) {}
-      currentAudio = null;
+    narrationToken++;
+    if (currentBufferSource) {
+      try { currentBufferSource.stop(); } catch (e) {}
+      try { currentBufferSource.disconnect(); } catch (e) {}
+      currentBufferSource = null;
     }
+    try { fallbackAudio.pause(); } catch (e) {}
+  }
+
+  function playViaFallback(scene, offsetSec) {
+    if (muted || mode !== "playing") return;
+    try {
+      fallbackAudio.pause();
+      fallbackAudio.src = scene.file;
+      fallbackAudio.muted = muted;
+      fallbackAudio.volume = 1.0;
+      fallbackAudio.currentTime = Math.max(0, Math.min(offsetSec || 0, Math.max(0, scene.audioDur - 0.1)));
+      const p = fallbackAudio.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } catch (e) {}
   }
 
   function triggerNarrationForScene(scene, offsetInScene) {
     if (muted || mode !== "playing") return;
     stopNarration();
-    const a = getAudioEl(scene);
-    a.muted = muted;
-    a.volume = 1.0;
-    try {
-      a.currentTime = Math.min(Math.max(0, offsetInScene || 0), Math.max(0, scene.audioDur - 0.1));
-      const prom = a.play();
-      if (prom && typeof prom.catch === "function") prom.catch(() => {});
-      currentAudio = a;
-    } catch (e) {}
-    preloadNext(scene.index);
+    const myToken = narrationToken;
+    const requestedOffset = Math.max(0, offsetInScene || 0);
+    preloadAhead(scene.index);
+
+    if (!audioCtx) {
+      playViaFallback(scene, requestedOffset);
+      return;
+    }
+
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+
+    getDecodedBuffer(scene)
+      .then(buffer => {
+        if (myToken !== narrationToken || mode !== "playing" || muted) return;
+        // If narration just started near scene entry, play from 0 so first syllable isn't clipped
+        const liveOffset = Math.max(0, movieTime - scene.start);
+        const startOffset = requestedOffset < 0.25 && liveOffset < 0.85 ? 0 : Math.min(liveOffset, Math.max(0, buffer.duration - 0.08));
+        if (startOffset >= buffer.duration - 0.05) return;
+
+        const src = audioCtx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(narrationGain);
+        src.onended = () => {
+          if (currentBufferSource === src) currentBufferSource = null;
+        };
+        currentBufferSource = src;
+        playedScenes.push({ id: scene.id, index: scene.index, t: Number(movieTime.toFixed(2)), engine: "webaudio" });
+        src.start(0, startOffset);
+      })
+      .catch(() => {
+        if (myToken !== narrationToken || mode !== "playing" || muted) return;
+        playedScenes.push({ id: scene.id, index: scene.index, t: Number(movieTime.toFixed(2)), engine: "fallback" });
+        playViaFallback(scene, requestedOffset);
+      });
   }
 
   function getSceneAt(t) {
@@ -242,8 +396,9 @@
     ensureAudioCtx();
     mode = "playing";
     movieTime = 0;
-    lastAudioSceneIdx = -1;
+    lastAudioSceneIdx = 0;
     lastFrameTs = performance.now();
+    triggerNarrationForScene(TIMELINE[0], 0);
     resetDimTimer();
     updateUI();
   }
@@ -255,13 +410,14 @@
     }
     if (mode === "playing") {
       mode = "paused";
-      if (currentAudio) { try { currentAudio.pause(); } catch (e) {} }
+      stopNarration();
       playerBar.classList.remove("dimmed");
     } else {
       ensureAudioCtx();
       mode = "playing";
       lastFrameTs = performance.now();
       const s = getSceneAt(movieTime);
+      lastAudioSceneIdx = s.index;
       const localT = movieTime - s.start;
       if (!muted && localT < s.audioDur - 0.15) {
         triggerNarrationForScene(s, localT);
@@ -272,6 +428,7 @@
   }
 
   function seekToTime(targetSec) {
+    ensureAudioCtx();
     movieTime = Math.max(0, Math.min(totalDuration - 0.01, targetSec));
     if (mode === "cover" || mode === "ended") {
       mode = "paused";
@@ -357,13 +514,9 @@
           lastAudioSceneIdx = scene.index;
           triggerNarrationForScene(scene, movieTime - scene.start);
         }
-        // Fade out BGM gently on p24 ending card
-        let fade = 1;
-        if (scene.id === "p24") {
-          const p24Progress = (movieTime - scene.start) / scene.dur;
-          fade = Math.max(0, 1 - Math.max(0, (p24Progress - 0.35) / 0.65));
-        }
-        scheduleBgm(scene.mood, fade);
+        const rem = totalDuration - movieTime;
+        const fadeFactor = rem < 4.5 ? Math.max(0.02, rem / 4.5) : 1;
+        scheduleBgm(scene.mood, fadeFactor);
         updateUI();
       }
     }
@@ -378,9 +531,13 @@
   playPauseBtn.addEventListener("click", togglePlayPause);
   restartBtn.addEventListener("click", startMovie);
   soundBtn.addEventListener("click", () => {
+    ensureAudioCtx();
     muted = !muted;
     if (bgmGain && audioCtx) {
       bgmGain.gain.setTargetAtTime(muted ? 0 : 0.06, audioCtx.currentTime, 0.08);
+    }
+    if (narrationGain && audioCtx) {
+      narrationGain.gain.setTargetAtTime(muted ? 0 : 1.0, audioCtx.currentTime, 0.05);
     }
     if (muted) {
       stopNarration();
@@ -409,7 +566,10 @@
       totalDuration,
       sceneId: getSceneAt(movieTime).id,
       sceneIndex: getSceneAt(movieTime).index,
-      sceneCount: TIMELINE.length
+      sceneCount: TIMELINE.length,
+      audioCtxState: audioCtx ? audioCtx.state : "none",
+      playedCount: playedScenes.length,
+      playedScenes: playedScenes.slice(-10)
     }),
     seekToScene: (id, progress) => {
       const s = TIMELINE.find(x => x.id === id);
