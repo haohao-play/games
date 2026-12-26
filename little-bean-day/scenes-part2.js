@@ -2000,162 +2000,759 @@
     D.drawCaption(ctx, text, W);
   };
 
-  // p20: 开开心心玩一会儿…… (Faithful to original book: blue grand piano with 2 little peas playing on stools on left, purple sofa with 2 little peas lounging + floor lamp & potted plant on right, Mom & Dad watching warmly from bottom-left!)
-// p20: 开开心心玩一会儿……
+  // p20: 开开心心玩一会儿……
   SCENES.p20 = function (ctx, t, p, W, H, text) {
-    D.fillPaper(ctx, W, H, "#d8e0dc", "#ccd6d2");
-
-    // Top: PURPLE-BLUE DIAMOND-PATTERNED CURTAIN / WALLPAPER with scalloped hem & tassel cords!
+    const ink = "#3a4d60";
     ctx.save();
-    ctx.fillStyle = "#6c72b8";
-    ctx.fillRect(0, 0, W, 242);
-    ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 1.5;
-    for (let k = -6; k <= 26; k++) {
-      ctx.beginPath(); ctx.moveTo(k * 48, 0); ctx.lineTo(k * 48 + 242, 242); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(k * 48 + 242, 0); ctx.lineTo(k * 48, 242); ctx.stroke();
-    }
-    // Scalloped hem
-    ctx.fillStyle = "#6c72b8"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    for (let sx = 0; sx < W; sx += 40) {
-      ctx.beginPath(); ctx.arc(sx + 20, 242, 20, 0, Math.PI); ctx.fill(); ctx.stroke();
-    }
-    // Tassel cords on left
-    ctx.strokeStyle = "#f4cf44"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(42, 0); ctx.quadraticCurveTo(54, 140, 38, 225); ctx.stroke();
-    ctx.fillStyle = "#f4cf44"; ctx.beginPath(); ctx.ellipse(38, 232, 7, 12, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
 
-    // === UPPER-LEFT: Blue grand piano (open lid) + sheet music + 2 little green beans on round white stools playing duet! ===
+    // Floor: warm soft sage-grey
+    ctx.fillStyle = "#cdd4cb";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(255,255,255,0.05)";
+    for (let i = 0; i < 40; i++) {
+      const x = (i * 97) % W;
+      const y = 280 + (i * 53) % 420;
+      ctx.beginPath(); ctx.ellipse(x, y, 18, 6, 0.3, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Upper curtain: purple-blue diamond lattice with dots
     ctx.save();
-    ctx.translate(225, 315);
-    ctx.strokeStyle = INK; ctx.lineWidth = 2.1;
-    // Piano legs
-    ctx.fillStyle = "#486eb4";
-    ctx.fillRect(-102, 26, 12, 62); ctx.strokeRect(-102, 26, 12, 62);
-    ctx.fillRect(88, 26, 12, 62); ctx.strokeRect(88, 26, 12, 62);
-    ctx.fillRect(-8, 26, 12, 56); ctx.strokeRect(-8, 26, 12, 56);
-    // Grand piano curved blue body
-    ctx.fillStyle = "#5a84cc";
     ctx.beginPath();
-    ctx.moveTo(-115, 28); ctx.lineTo(-115, -24); ctx.bezierCurveTo(-115, -86, 20, -90, 56, -46);
-    ctx.quadraticCurveTo(106, -34, 115, 28); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // Open lid propped up
-    ctx.fillStyle = "#3c5e9e";
-    ctx.beginPath(); ctx.moveTo(-105, -26); ctx.lineTo(-76, -112); ctx.lineTo(54, -84); ctx.lineTo(28, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
-    // White keyboard & black keys
-    ctx.fillStyle = "#ffffff";
-    D.roundRect(ctx, -98, 12, 196, 18, 3); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = INK;
-    for (let k = -86; k <= 82; k += 18) ctx.fillRect(k, 12, 7, 10);
-    // Open sheet music stand
-    ctx.fillStyle = "#ffffff";
-    D.roundRect(ctx, -28, -22, 56, 30, 3); ctx.fill(); ctx.stroke();
-    // 2 round white piano stools + 2 beans playing duet!
-    for (const [sx, idx] of [[-46, 0], [42, 1]]) {
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.ellipse(sx, 78, 20, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(sx - 10, 84); ctx.lineTo(sx - 12, 104); ctx.moveTo(sx + 10, 84); ctx.lineTo(sx + 12, 104); ctx.stroke();
-      D.drawPea(ctx, sx, 56 - Math.abs(Math.sin(t * 7 + idx)) * 4, 19, {
-        noLegs: true, noShadow: true,
-        armL: -0.7 + Math.sin(t * 9 + idx) * 0.25,
-        armR: -0.7 - Math.sin(t * 9 + idx) * 0.25
-      });
+    ctx.moveTo(0, 0);
+    ctx.lineTo(W, 0);
+    ctx.lineTo(W, 292);
+    for (let x = W; x >= 0; x -= 36) {
+      ctx.quadraticCurveTo(x - 18, 314, x - 36, 292);
+    }
+    ctx.closePath();
+    ctx.fillStyle = "#7d84c4";
+    ctx.fill();
+
+    ctx.save();
+    ctx.clip();
+    const step = 46;
+    ctx.strokeStyle = "#4d5698";
+    ctx.lineWidth = 1.6;
+    for (let k = -8; k <= 30; k++) {
+      ctx.beginPath(); ctx.moveTo(k * step, 0); ctx.lineTo(k * step + 340, 340); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(k * step + 340, 0); ctx.lineTo(k * step, 340); ctx.stroke();
+    }
+    // dots inside diamonds: diamond centers are offset
+    ctx.fillStyle = "#5c66aa";
+    for (let row = 0; row < 9; row++) {
+      for (let col = -2; col < 26; col++) {
+        const x = col * step + (row % 2) * (step / 2) + 8;
+        const y = row * (step / 2) + 16;
+        ctx.beginPath(); ctx.arc(x, y, 2.3, 0, Math.PI * 2); ctx.fill();
+      }
     }
     ctx.restore();
+    // scalloped hem outline
+    ctx.strokeStyle = "#4a548f";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(0, 292);
+    for (let x = 0; x < W; x += 36) {
+      ctx.quadraticCurveTo(x + 18, 314, x + 36, 292);
+    }
+    ctx.stroke();
 
-    // === CENTER-RIGHT: Ornate curly white floor lamp casting warm light cone onto purple striped chaise with 2 lounging beans! ===
-    ctx.save();
-    ctx.translate(585, 345);
-    // Warm light cone
-    const cone = ctx.createRadialGradient(0, -58, 10, 20, 35, 165);
-    cone.addColorStop(0, "rgba(255, 240, 170, 0.55)");
-    cone.addColorStop(1, "rgba(255, 240, 170, 0)");
-    ctx.fillStyle = cone;
-    ctx.beginPath(); ctx.moveTo(-26, -58); ctx.lineTo(26, -58); ctx.lineTo(135, 130); ctx.lineTo(-105, 130); ctx.closePath(); ctx.fill();
-    // Curly white stand
-    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(0, 95); ctx.lineTo(0, -55); ctx.stroke();
-    ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(0, 95); ctx.lineTo(0, -55); ctx.moveTo(-22, 95); ctx.quadraticCurveTo(0, 76, 22, 95); ctx.stroke();
-    // Pink-lined white bell shade
-    ctx.fillStyle = "#fce0e8";
-    ctx.beginPath(); ctx.moveTo(-28, -55); ctx.quadraticCurveTo(0, -104, 28, -55); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // two white/silver hanging curtain tassel cords, far upper-left
+    function tassel(x, sway) {
+      ctx.strokeStyle = "#f4f7fb";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.quadraticCurveTo(x + 4 + sway, 90, x - 2 + sway, 168);
+      ctx.stroke();
+      ctx.strokeStyle = "#d5dde6";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x + 1, 0);
+      ctx.quadraticCurveTo(x + 5 + sway, 90, x - 1 + sway, 168);
+      ctx.stroke();
+      // tassel head
+      ctx.fillStyle = "#f7f9fc";
+      ctx.strokeStyle = "#c5d0da";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(x - 2 + sway, 176, 5, 8, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#eef2f6";
+      ctx.lineWidth = 1.1;
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo(x - 2 + sway, 182);
+        ctx.lineTo(x - 2 + sway + i * 2.2, 198);
+        ctx.stroke();
+      }
+    }
+    const sw = Math.sin(t * 1.6) * 2;
+    tassel(46, sw);
+    tassel(68, sw * 0.7);
     ctx.restore();
 
-    // Purple striped chaise/sofa with 2 little green beans lounging!
+    // ===== Cobalt grand piano =====
     ctx.save();
-    ctx.translate(685, 428);
-    ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.fillStyle = "#9682c8";
-    D.roundRect(ctx, -98, -28, 196, 62, 18); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#b4a4dc";
-    for (let sx = -76; sx <= 76; sx += 26) ctx.fillRect(sx, -24, 10, 54);
-    ctx.strokeRect(-98, -28, 196, 62);
-    D.drawPea(ctx, -36, -6, 18, { rot: -0.25, noLegs: true, noShadow: true });
-    D.drawPea(ctx, 42, -8, 18, { rot: 0.2, noLegs: true, noShadow: true });
-    ctx.restore();
+    ctx.translate(250, 300);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.8;
 
-    // === FAR RIGHT: White-and-green tall pedestal stand with potted pineapple plant! ===
-    ctx.save();
-    ctx.translate(902, 415);
-    ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    // Tall white pedestal stand
-    ctx.fillStyle = "#ffffff";
-    D.roundRect(ctx, -28, 12, 56, 12, 4); ctx.fill(); ctx.stroke();
-    ctx.fillRect(-10, 24, 20, 78); ctx.strokeRect(-10, 24, 20, 78);
-    ctx.fillStyle = "#7cc440";
-    D.roundRect(ctx, -24, 96, 48, 12, 4); ctx.fill(); ctx.stroke();
-    // Pot + spiky pineapple plant!
-    ctx.fillStyle = "#d89448";
-    ctx.beginPath(); ctx.moveTo(-22, -22); ctx.lineTo(-16, 12); ctx.lineTo(16, 12); ctx.lineTo(22, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Spiky green leaves
-    ctx.fillStyle = "#6cb23c";
-    for (const ang of [-0.7, -0.35, 0, 0.35, 0.7]) {
-      ctx.save(); ctx.translate(0, -24); ctx.rotate(ang);
-      ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(0, -54); ctx.lineTo(5, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // raised curved lid
+    ctx.fillStyle = "#1f78c8";
+    ctx.beginPath();
+    ctx.moveTo(-158, -22);
+    ctx.lineTo(-118, -168);
+    ctx.quadraticCurveTo(-70, -186, -18, -150);
+    ctx.quadraticCurveTo(28, -118, 46, -62);
+    ctx.quadraticCurveTo(20, -36, -30, -22);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#1568b4";
+    ctx.beginPath();
+    ctx.moveTo(-140, -30);
+    ctx.lineTo(-108, -150);
+    ctx.quadraticCurveTo(-62, -162, -28, -132);
+    ctx.quadraticCurveTo(8, -100, 18, -58);
+    ctx.quadraticCurveTo(-20, -36, -70, -28);
+    ctx.closePath();
+    ctx.fill();
+
+    // body
+    ctx.fillStyle = "#1e7ccc";
+    ctx.beginPath();
+    ctx.moveTo(-168, 18);
+    ctx.lineTo(-168, -18);
+    ctx.bezierCurveTo(-160, -48, -90, -58, -20, -46);
+    ctx.bezierCurveTo(40, -36, 120, -28, 168, -8);
+    ctx.quadraticCurveTo(186, 6, 170, 22);
+    ctx.lineTo(-150, 28);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // cheek scroll arms
+    ctx.fillStyle = "#1a72c0";
+    ctx.beginPath();
+    ctx.moveTo(-168, -8);
+    ctx.quadraticCurveTo(-196, -16, -188, 8);
+    ctx.quadraticCurveTo(-182, 22, -166, 14);
+    ctx.quadraticCurveTo(-176, 4, -168, -2);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(-184, 2, 8, 0.4, Math.PI * 1.6);
+    ctx.stroke();
+
+    // keyboard
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(-150, 8, 300, 22);
+    ctx.strokeRect(-150, 8, 300, 22);
+    ctx.fillStyle = "#1c2834";
+    for (let k = -140; k < 140; k += 16) {
+      if (((k + 140) / 16) % 7 === 2 || ((k + 140) / 16) % 7 === 6) continue;
+      ctx.fillRect(k, 8, 6, 13);
+    }
+
+    // scrolled legs
+    function scrollLeg(x, dir) {
+      ctx.fillStyle = "#1b74c2";
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(x - 8, 30);
+      ctx.bezierCurveTo(x - 10 * dir, 62, x - 34 * dir, 70, x - 36 * dir, 92);
+      ctx.bezierCurveTo(x - 38 * dir, 112, x - 10 * dir, 116, x - 4 * dir, 100);
+      ctx.bezierCurveTo(x + 2 * dir, 86, x - 16 * dir, 82, x - 14 * dir, 96);
+      ctx.bezierCurveTo(x + 8 * dir, 78, x + 10, 52, x + 8, 30);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+    scrollLeg(-132, 1);
+    scrollLeg(138, -1);
+
+    // center fluted pedal column
+    ctx.fillStyle = "#1a70bc";
+    ctx.beginPath();
+    ctx.moveTo(-16, 30);
+    ctx.lineTo(-14, 86);
+    ctx.quadraticCurveTo(0, 96, 14, 86);
+    ctx.lineTo(16, 30);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#0f5a9e";
+    ctx.lineWidth = 1.2;
+    for (const fx of [-8, -3, 3, 8]) {
+      ctx.beginPath(); ctx.moveTo(fx, 34); ctx.lineTo(fx * 0.85, 84); ctx.stroke();
+    }
+    // pedals
+    ctx.fillStyle = "#d7b24a";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.ellipse(-8, 90, 6, 3, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(8, 90, 6, 3, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // sheet music
+    ctx.fillStyle = "#fbfcfe";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-62, -18);
+    ctx.quadraticCurveTo(-34, -30, -2, -18);
+    ctx.lineTo(-2, 16);
+    ctx.quadraticCurveTo(-34, 6, -62, 16);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-2, -18);
+    ctx.quadraticCurveTo(30, -30, 62, -18);
+    ctx.lineTo(62, 16);
+    ctx.quadraticCurveTo(30, 6, -2, 16);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#8aa0b0";
+    ctx.lineWidth = 1;
+    for (let r = 0; r < 5; r++) {
+      ctx.beginPath(); ctx.moveTo(-54, -12 + r * 4.2); ctx.lineTo(-10, -8 + r * 4.2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(8, -8 + r * 4.2); ctx.lineTo(54, -12 + r * 4.2); ctx.stroke();
+    }
+    // green treble clef
+    ctx.strokeStyle = "#5ea33a";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-42, 6);
+    ctx.bezierCurveTo(-50, -2, -46, -16, -38, -12);
+    ctx.bezierCurveTo(-30, -8, -36, 4, -44, 2);
+    ctx.bezierCurveTo(-52, 0, -40, -18, -36, -16);
+    ctx.stroke();
+    // green bass clef
+    ctx.beginPath();
+    ctx.arc(28, -6, 6, -0.6, Math.PI * 1.2);
+    ctx.stroke();
+    ctx.fillStyle = "#5ea33a";
+    ctx.beginPath(); ctx.arc(38, -8, 1.5, 0, Math.PI * 2); ctx.arc(38, -2, 1.5, 0, Math.PI * 2); ctx.fill();
+
+    // stools and beans from behind
+    function stool(sx) {
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6;
+      ctx.fillStyle = "#f7f9fb";
+      ctx.beginPath(); ctx.ellipse(sx, 108, 16, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(sx - 3, 62);
+      ctx.lineTo(sx - 2.5, 104);
+      ctx.lineTo(sx + 2.5, 104);
+      ctx.lineTo(sx + 3, 62);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(sx, 60, 20, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    function backBean(sx, phase) {
+      const tap = Math.sin(t * 8 + phase) * 2;
+      ctx.save();
+      ctx.translate(sx, 28);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6;
+      // arms reaching forward to keys (up in screen, away from viewer)
+      ctx.strokeStyle = "#6aaa34";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-16, 8);
+      ctx.quadraticCurveTo(-22, -6 + tap, -14, -16 + tap);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(16, 8);
+      ctx.quadraticCurveTo(22, -6 - tap, 12, -16 - tap);
+      ctx.stroke();
+      ctx.fillStyle = "#8fca45";
+      ctx.beginPath(); ctx.arc(-14, -17 + tap, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(12, -17 - tap, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // round back of head/body, no face
+      ctx.fillStyle = "#8fca45";
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath(); ctx.ellipse(0, 6, 22, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.18)";
+      ctx.beginPath(); ctx.ellipse(-6, -2, 7, 5, -0.4, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
-    // Golden pineapple fruit in center
-    ctx.fillStyle = "#f2b838";
-    ctx.beginPath(); ctx.ellipse(0, -34, 14, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    stool(-52);
+    stool(48);
+    backBean(-52, 0);
+    backBean(48, 1.3);
     ctx.restore();
 
-    // === BOTTOM-LEFT: Purple tufted sofa (seen from behind) with Mom & Dad sitting cozily side-by-side! ===
+    // ===== floor lamp =====
     ctx.save();
-    ctx.translate(215, 575);
-    // Mom & Dad sitting on sofa
-    D.drawMom(ctx, -38, -28, 0.95, { dir: 1, apron: false, headscarf: true, noLegs: true, noShadow: true });
-    D.drawDad(ctx, 42, -32, 0.95, { dir: -1, noLegs: true, noShadow: true });
-    // Purple tufted sofa back in foreground
-    ctx.fillStyle = "#7e68b4"; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
-    D.roundRect(ctx, -126, -12, 252, 86, 22); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#9882cc";
-    for (const tx of [-78, -26, 26, 78]) {
-      ctx.beginPath(); ctx.arc(tx, 22, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.translate(640, 250);
+    // warm light cone
+    const cone = ctx.createLinearGradient(0, -20, -40, 220);
+    cone.addColorStop(0, "rgba(255, 244, 200, 0.42)");
+    cone.addColorStop(1, "rgba(255, 244, 200, 0)");
+    ctx.fillStyle = cone;
+    ctx.beginPath();
+    ctx.moveTo(-28, -8);
+    ctx.lineTo(8, 6);
+    ctx.lineTo(70, 250);
+    ctx.lineTo(-150, 250);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "#eef1f6";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(6, 210);
+    ctx.bezierCurveTo(2, 140, 10, 80, 4, 20);
+    ctx.stroke();
+    ctx.strokeStyle = "#c9c3de";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(6, 210);
+    ctx.bezierCurveTo(2, 140, 10, 80, 4, 20);
+    ctx.stroke();
+    // spiral vine loops along stem
+    ctx.strokeStyle = "#f7f8fc";
+    ctx.lineWidth = 2.2;
+    for (let i = 0; i < 5; i++) {
+      const y = 40 + i * 30;
+      ctx.beginPath();
+      ctx.arc(6 + (i % 2 ? 8 : -8), y, 9, 0.2, Math.PI * 1.7);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "#d5d0e6";
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 5; i++) {
+      const y = 40 + i * 30;
+      ctx.beginPath();
+      ctx.arc(6 + (i % 2 ? 8 : -8), y, 9, 0.2, Math.PI * 1.7);
+      ctx.stroke();
+    }
+    // ornate curled top branches
+    ctx.strokeStyle = "#f4f6fb";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(4, 18);
+    ctx.bezierCurveTo(18, -10, 48, -6, 42, 16);
+    ctx.bezierCurveTo(38, 30, 22, 24, 28, 12);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(8, 8);
+    ctx.bezierCurveTo(30, -28, 62, -8, 50, 18);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, 10);
+    ctx.bezierCurveTo(-16, -16, -8, -36, 10, -28);
+    ctx.stroke();
+
+    // drooping tulip shade angled left
+    ctx.save();
+    ctx.translate(-36, -18);
+    ctx.rotate(-0.7);
+    ctx.fillStyle = "#f7f8fc";
+    ctx.strokeStyle = "#b7b3d0";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-6, -36);
+    ctx.quadraticCurveTo(-48, -18, -42, 22);
+    ctx.quadraticCurveTo(-10, 42, 28, 18);
+    ctx.quadraticCurveTo(36, -16, 10, -38);
+    ctx.quadraticCurveTo(2, -46, -6, -36);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // pink blush interior
+    ctx.fillStyle = "#f4b7c8";
+    ctx.beginPath();
+    ctx.moveTo(-38, 16);
+    ctx.quadraticCurveTo(-8, 40, 24, 14);
+    ctx.quadraticCurveTo(-6, 26, -38, 16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    // base
+    ctx.strokeStyle = "#d5d0e4";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-10, 212);
+    ctx.quadraticCurveTo(6, 202, 22, 212);
+    ctx.stroke();
+    ctx.restore();
+
+    // ===== pineapple pedestal far right =====
+    ctx.save();
+    ctx.translate(900, 300);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    // flared bowl
+    ctx.fillStyle = "#f7faf8";
+    ctx.beginPath();
+    ctx.moveTo(-36, -8);
+    ctx.quadraticCurveTo(-40, 16, -16, 22);
+    ctx.lineTo(16, 22);
+    ctx.quadraticCurveTo(40, 16, 36, -8);
+    ctx.quadraticCurveTo(0, 4, -36, -8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, -8, 36, 10, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#eef4f2";
+    ctx.fill(); ctx.stroke();
+    // stem with chevron
+    ctx.fillStyle = "#f8fbf9";
+    ctx.beginPath();
+    ctx.moveTo(-12, 22);
+    ctx.lineTo(-10, 118);
+    ctx.lineTo(10, 118);
+    ctx.lineTo(12, 22);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#7fb56a";
+    ctx.lineWidth = 1.5;
+    for (let y = 32; y < 112; y += 14) {
+      ctx.beginPath();
+      ctx.moveTo(-9, y);
+      ctx.lineTo(0, y + 7);
+      ctx.lineTo(9, y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-9, y + 6);
+      ctx.lineTo(0, y + 13);
+      ctx.lineTo(9, y + 6);
+      ctx.stroke();
+    }
+    // green base
+    ctx.fillStyle = "#8fca62";
+    ctx.strokeStyle = ink;
+    ctx.beginPath();
+    ctx.ellipse(0, 122, 16, 6, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // pineapple fruit
+    ctx.fillStyle = "#d2b07a";
+    ctx.beginPath();
+    ctx.ellipse(0, -36, 24, 30, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#a88858";
+    ctx.lineWidth = 1.1;
+    for (let i = -3; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * 7 - 16, -58);
+      ctx.lineTo(i * 7 + 16, -14);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(i * 7 + 16, -58);
+      ctx.lineTo(i * 7 - 16, -14);
+      ctx.stroke();
+    }
+    // dark teal spiky crown
+    ctx.fillStyle = "#2f7d78";
+    ctx.strokeStyle = "#245e5c";
+    ctx.lineWidth = 1.3;
+    const spikes = [-1.15, -0.8, -0.45, -0.15, 0.15, 0.45, 0.8, 1.15, -0.6, 0.55];
+    for (let i = 0; i < spikes.length; i++) {
+      const a = spikes[i];
+      const len = 34 + (i % 3) * 8;
+      ctx.save();
+      ctx.translate(0, -62);
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.moveTo(-4, 0);
+      ctx.quadraticCurveTo(-2, -len * 0.6, 0, -len);
+      ctx.quadraticCurveTo(3, -len * 0.55, 4, 0);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
     }
     ctx.restore();
 
-    // === BOTTOM-CENTER-RIGHT: Baby Bean & 5th little green bean playing with wheeled robot toy & colorful caterpillar beads! ===
-    D.drawBaby(ctx, 522, 588, 1.05, {});
-    D.drawPea(ctx, 642, 578 - Math.abs(Math.sin(t * 5)) * 5, 19, { dir: -1, armL: 0.4, armR: -0.4 });
-    // Wheeled robot/tricycle toy
+    // ===== angled striped purple couch =====
     ctx.save();
-    ctx.translate(580, 598);
-    ctx.fillStyle = "#e85c52"; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
-    D.roundRect(ctx, -18, -22, 36, 26, 6); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#fce058"; ctx.beginPath(); ctx.arc(0, -10, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#485868"; ctx.beginPath(); ctx.arc(-12, 8, 7, 0, Math.PI * 2); ctx.arc(12, 8, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    // Colorful caterpillar beads string
-    const beadCols = ["#e85c52", "#f4cf44", "#7cc440", "#5488c4", "#a86cc4"];
-    for (let b = 0; b < 5; b++) {
-      ctx.fillStyle = beadCols[b]; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(698 + b * 17, 616 + Math.sin(t * 4 + b) * 3, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.translate(735, 455);
+    ctx.rotate(0.58);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.8;
+    // body
+    ctx.fillStyle = "#b7a6d6";
+    ctx.beginPath();
+    ctx.moveTo(-78, -36);
+    ctx.quadraticCurveTo(-96, -8, -86, 28);
+    ctx.quadraticCurveTo(-70, 52, -20, 48);
+    ctx.quadraticCurveTo(40, 56, 86, 34);
+    ctx.quadraticCurveTo(104, 8, 88, -22);
+    ctx.quadraticCurveTo(60, -52, 10, -46);
+    ctx.quadraticCurveTo(-40, -54, -78, -36);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // rib stripes
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = "#9584be";
+    ctx.lineWidth = 1.3;
+    for (let i = -90; i <= 100; i += 7) {
+      ctx.beginPath();
+      ctx.moveTo(i, -60);
+      ctx.quadraticCurveTo(i + 8, 0, i - 4, 64);
+      ctx.stroke();
     }
+    ctx.restore();
+    // scalloped bolsters
+    ctx.strokeStyle = "#8d7cb6";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-70, -28);
+    ctx.quadraticCurveTo(-30, -46, 16, -36);
+    ctx.quadraticCurveTo(52, -28, 78, -16);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-74, 24);
+    ctx.quadraticCurveTo(-20, 46, 40, 38);
+    ctx.quadraticCurveTo(70, 32, 84, 18);
+    ctx.stroke();
+
+    function loungeBean(x, y, rot, ph) {
+      const br = Math.sin(t * 2.4 + ph) * 1.5;
+      ctx.save();
+      ctx.translate(x, y + br);
+      ctx.rotate(rot);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      ctx.fillStyle = "#8fca45";
+      ctx.beginPath(); ctx.ellipse(0, 0, 22, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // relaxed arms and legs
+      ctx.strokeStyle = "#6aaa34";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(-16, 4); ctx.quadraticCurveTo(-28, 8, -30, 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(14, 6); ctx.quadraticCurveTo(26, 12, 30, 4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-8, 14); ctx.lineTo(-14, 24); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(8, 14); ctx.lineTo(16, 24); ctx.stroke();
+      ctx.fillStyle = "#8fca45";
+      ctx.beginPath(); ctx.arc(-31, -1, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(31, 3, 3, 0, Math.PI * 2); ctx.fill();
+      // smile, eyes closed-ish happy
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(-6, -2, 3.2, 0.2, Math.PI - 0.2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(6, -2, 3.2, 0.2, Math.PI - 0.2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 4, 4, 0.2, Math.PI - 0.2); ctx.stroke();
+      ctx.restore();
+    }
+    loungeBean(-18, -16, -0.15, 0);
+    loungeBean(28, 16, 0.1, 1.4);
+    ctx.restore();
+
+    // ===== bottom-left sofa from behind =====
+    ctx.save();
+    // mom and dad behind sofa, drawn first so sofa covers lower bodies
+    // Mom left, wavy top
+    ctx.save();
+    ctx.translate(118, 548);
+    const mw = Math.sin(t * 4.2) * 0.25;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.7;
+    ctx.fillStyle = "#86c448";
+    ctx.beginPath();
+    ctx.moveTo(-22, 28);
+    ctx.bezierCurveTo(-28, -6, -18, -28, -8, -22);
+    ctx.quadraticCurveTo(-2, -40, 8, -24);
+    ctx.quadraticCurveTo(18, -38, 22, -16);
+    ctx.quadraticCurveTo(28, 4, 20, 30);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // waving right arm
+    ctx.strokeStyle = "#6aaa34";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(18, -2);
+    ctx.quadraticCurveTo(34, -16, 30, -34 + mw * 10);
+    ctx.stroke();
+    ctx.fillStyle = "#8fca45";
+    ctx.beginPath(); ctx.arc(30, -36 + mw * 10, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Dad right, taller, notched top, glasses peeking left
+    ctx.save();
+    ctx.translate(214, 530);
+    const dw = Math.sin(t * 4.2 + 1) * 0.25;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.7;
+    ctx.fillStyle = "#7fbe42";
+    ctx.beginPath();
+    ctx.moveTo(-26, 46);
+    ctx.lineTo(-28, -28);
+    ctx.quadraticCurveTo(-26, -48, -10, -46);
+    ctx.quadraticCurveTo(-2, -40, 2, -48);
+    ctx.quadraticCurveTo(16, -54, 26, -36);
+    ctx.quadraticCurveTo(32, -10, 26, 46);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // glasses peeking on left side
+    ctx.strokeStyle = "#2c3e4e";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(-30, -18, 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-24, -18); ctx.lineTo(-20, -16); ctx.stroke();
+    // waving right arm
+    ctx.strokeStyle = "#6aaa34";
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(24, -6);
+    ctx.quadraticCurveTo(42, -22, 40, -44 + dw * 10);
+    ctx.stroke();
+    ctx.fillStyle = "#86c448";
+    ctx.beginPath(); ctx.arc(40, -46 + dw * 10, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // tufted sofa back
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.fillStyle = "#8d78be";
+    ctx.beginPath();
+    ctx.moveTo(0, 590);
+    ctx.lineTo(0, 700);
+    ctx.lineTo(360, 700);
+    ctx.lineTo(368, 640);
+    ctx.quadraticCurveTo(372, 600, 340, 592);
+    ctx.quadraticCurveTo(300, 578, 250, 586);
+    ctx.quadraticCurveTo(160, 572, 70, 586);
+    ctx.quadraticCurveTo(20, 590, 0, 590);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // rounded right armrest
+    ctx.fillStyle = "#9a86c8";
+    ctx.beginPath();
+    ctx.ellipse(348, 628, 22, 34, 0.15, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // tuft buttons
+    ctx.fillStyle = "#7462a6";
+    ctx.strokeStyle = "#5e508c";
+    ctx.lineWidth = 1.2;
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 6; col++) {
+        const x = 36 + col * 50 + (row % 2) * 18;
+        const y = 612 + row * 28;
+        if (x > 330) continue;
+        ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "rgba(90, 74, 140, 0.55)";
+        ctx.beginPath();
+        ctx.moveTo(x - 16, y - 10); ctx.lineTo(x, y); ctx.lineTo(x + 16, y - 10);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x - 16, y + 10); ctx.lineTo(x, y); ctx.lineTo(x + 16, y + 10);
+        ctx.stroke();
+        ctx.strokeStyle = "#5e508c";
+      }
+    }
+    ctx.restore();
+
+    // ===== baby + toy + 5th bean =====
+    // baby
+    ctx.save();
+    ctx.translate(500, 628);
+    const bw = Math.sin(t * 5) * 3;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.fillStyle = "#d5dc62";
+    ctx.beginPath(); ctx.ellipse(0, 0, 16, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // curly sprout
+    ctx.strokeStyle = "#8aaa3a";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, -16);
+    ctx.bezierCurveTo(2, -26, 12, -28, 10, -20);
+    ctx.bezierCurveTo(8, -14, 2, -18, 6, -22);
+    ctx.stroke();
+    // face
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.arc(-5, -2, 1.5, 0, Math.PI * 2); ctx.arc(5, -2, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = ink;
+    ctx.beginPath(); ctx.arc(0, 3, 3.4, 0.2, Math.PI - 0.2); ctx.stroke();
+    // waving little hands
+    ctx.strokeStyle = "#b7c24e";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-12, 2); ctx.lineTo(-22, -6 + bw); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(12, 2); ctx.lineTo(22, -4 - bw); ctx.stroke();
+    ctx.fillStyle = "#d5dc62";
+    ctx.beginPath(); ctx.arc(-23, -7 + bw, 2.8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(23, -5 - bw, 2.8, 0, Math.PI * 2); ctx.fill();
+    // sitting feet
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-6, 14); ctx.lineTo(-12, 22); ctx.moveTo(6, 14); ctx.lineTo(12, 22); ctx.stroke();
+    ctx.restore();
+
+    // beaded caterpillar below baby
+    const beads = ["#6aa4d8", "#8fca55", "#f7f8f4", "#f2d24e", "#f0a0b8", "#8fca55"];
+    for (let i = 0; i < beads.length; i++) {
+      ctx.fillStyle = beads[i];
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(468 + i * 13, 678 + Math.sin(i * 0.9) * 3, 6, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // wheeled toy
+    ctx.save();
+    ctx.translate(575, 640);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.fillStyle = "#f7fafc";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 16, 14, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#d6e6f4";
+    ctx.beginPath(); ctx.ellipse(0, 2, 10, 8, 0, 0, Math.PI * 2); ctx.fill();
+    // pink cap
+    ctx.fillStyle = "#f0a0b8";
+    ctx.beginPath();
+    ctx.ellipse(0, -14, 12, 6, 0, Math.PI, 0);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-12, -14); ctx.quadraticCurveTo(0, -10, 13, -14); ctx.stroke();
+    // blue-rimmed wheels
+    for (const wx of [-10, 10]) {
+      ctx.fillStyle = "#f4f8fb";
+      ctx.strokeStyle = "#4e86c4";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(wx, 14, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#8eb6dc";
+      ctx.beginPath(); ctx.arc(wx, 14, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // 5th little bean sitting facing left
+    ctx.save();
+    ctx.translate(655, 632);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.fillStyle = "#86c448";
+    ctx.beginPath(); ctx.ellipse(0, 0, 20, 19, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // face toward left
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.arc(-8, -3, 1.6, 0, Math.PI * 2); ctx.arc(1, -3, 1.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.arc(-4, 4, 4.2, 0.15, Math.PI - 0.1);
+    ctx.fillStyle = "#e07a7a";
+    ctx.fill();
+    // reaching hand toward toy
+    const rh = Math.sin(t * 4.5) * 2;
+    ctx.strokeStyle = "#6aaa34";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-16, 4);
+    ctx.quadraticCurveTo(-30, 6 + rh, -40, 2 + rh);
+    ctx.stroke();
+    ctx.fillStyle = "#8fca45";
+    ctx.beginPath(); ctx.arc(-42, 1 + rh, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(14, 6); ctx.lineTo(24, 12); ctx.stroke();
+    // sitting legs
+    ctx.beginPath(); ctx.moveTo(-6, 16); ctx.lineTo(-14, 26); ctx.moveTo(8, 16); ctx.lineTo(16, 26); ctx.stroke();
+    ctx.restore();
 
     D.drawCaption(ctx, text, W);
+    ctx.restore();
   };
+
 
   // p21: 时间到了，该上床睡觉啦。
   SCENES.p21 = function (ctx, t, p, W, H, text) {

@@ -1316,384 +1316,2176 @@
 
   // p07: 过马路，要小心，
   SCENES.p07 = function (ctx, t, p, W, H, text) {
-    D.fillPaper(ctx, W, H, "#f8fafd", "#e0ecfa");
-
-    // Diagonal light-blue main road (lower-left to upper-right)
+    const ink = "#3a4d60";
+    const bob = (ph, amp) => Math.sin(t * 5.2 + ph) * amp;
     ctx.save();
-    ctx.fillStyle = "#cde0f6";
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    D.fillPaper(ctx, W, H, "#f4f6f3", "#eef3f6");
+
+    function wheel(x, y, r, fill, rim) {
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = rim || "#f7fbfe";
+      ctx.beginPath(); ctx.arc(x, y, r * 0.42, 0, Math.PI * 2); ctx.fill();
+    }
+    function dotHand(x, y, r, col) {
+      ctx.fillStyle = col;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    function face(x, y, s, opt) {
+      const o = opt || {};
+      ctx.fillStyle = ink;
+      ctx.beginPath(); ctx.arc(x - 4.2 * s, y, 1.7 * s, 0, Math.PI * 2); ctx.arc(x + 4.2 * s, y, 1.7 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.4 * s;
+      if (o.frown) {
+        ctx.beginPath();
+        ctx.moveTo(x - 7 * s, y - 5.2 * s); ctx.lineTo(x - 2 * s, y - 3.2 * s);
+        ctx.moveTo(x + 7 * s, y - 5.2 * s); ctx.lineTo(x + 2 * s, y - 3.2 * s);
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y + 7.5 * s, 3.4 * s, Math.PI + 0.35, -0.35); ctx.stroke();
+      } else if (o.serious) {
+        ctx.beginPath(); ctx.moveTo(x - 3.2 * s, y + 5.2 * s); ctx.lineTo(x + 3.2 * s, y + 5.2 * s); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(x, y + 2.2 * s, 3.6 * s, 0.25, Math.PI - 0.25); ctx.stroke();
+      }
+    }
+
+    // ===== Main diagonal blue-grey road =====
+    ctx.fillStyle = "#c5d5e0";
     ctx.beginPath();
-    ctx.moveTo(0, 380); ctx.lineTo(1000, 95); ctx.lineTo(1000, 325); ctx.lineTo(0, 610); ctx.closePath();
+    ctx.moveTo(0, 268);
+    ctx.lineTo(1000, 48);
+    ctx.lineTo(1000, 268);
+    ctx.lineTo(0, 548);
+    ctx.closePath();
     ctx.fill();
-    // Dashed center lane
-    ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 3; ctx.setLineDash([16, 14]);
-    ctx.beginPath(); ctx.moveTo(0, 495); ctx.lineTo(1000, 210); ctx.stroke();
-    ctx.setLineDash([]);
-    // White scalloped sidewalk along bottom of road
-    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    // soft road wash
+    ctx.fillStyle = "rgba(255,255,255,0.10)";
     ctx.beginPath();
-    ctx.moveTo(0, 610); ctx.lineTo(1000, 325); ctx.lineTo(1000, 378); ctx.lineTo(0, 663); ctx.closePath();
+    ctx.moveTo(0, 300); ctx.lineTo(1000, 80); ctx.lineTo(1000, 150); ctx.lineTo(0, 370); ctx.closePath();
+    ctx.fill();
+
+    // ===== Top-left curving white elevated road, no pillars =====
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 150);
+    ctx.bezierCurveTo(160, 142, 320, 112, 470, 48);
+    ctx.bezierCurveTo(540, 16, 590, -8, 640, -30);
+    ctx.lineTo(710, -30);
+    ctx.bezierCurveTo(650, 16, 590, 52, 510, 92);
+    ctx.bezierCurveTo(340, 168, 170, 214, 0, 246);
+    ctx.closePath();
+    ctx.fillStyle = "#fbfcfe";
+    ctx.fill();
+    ctx.strokeStyle = "#7f97ab";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    // inner lane lines following the curve
+    ctx.strokeStyle = "#9eb3c4";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(0, 186);
+    ctx.bezierCurveTo(180, 168, 360, 134, 530, 78);
+    ctx.bezierCurveTo(610, 48, 670, 22, 725, -8);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, 210);
+    ctx.bezierCurveTo(175, 194, 350, 162, 520, 108);
+    ctx.bezierCurveTo(600, 78, 655, 52, 700, 22);
+    ctx.stroke();
+    // pale blue-grey underside shading
+    ctx.strokeStyle = "rgba(150, 176, 196, 0.85)";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, 224);
+    ctx.bezierCurveTo(180, 196, 360, 156, 540, 94);
+    ctx.bezierCurveTo(620, 66, 680, 38, 735, 4);
+    ctx.stroke();
+    ctx.restore();
+
+    // White pea-pod bus on the overpass
+    const busDrift = (p - 0.45) * 28;
+    ctx.save();
+    ctx.translate(188 + busDrift, 168 - busDrift * 0.28);
+    ctx.rotate(-0.30);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.8;
+    // pod body with pointed curved ends
+    ctx.fillStyle = "#f8fbfd";
+    ctx.beginPath();
+    ctx.moveTo(-92, 10);
+    ctx.quadraticCurveTo(-78, -8, -62, -18);
+    ctx.quadraticCurveTo(-20, -36, 28, -30);
+    ctx.quadraticCurveTo(70, -26, 96, -6);
+    ctx.quadraticCurveTo(78, 8, 62, 16);
+    ctx.quadraticCurveTo(10, 28, -40, 22);
+    ctx.quadraticCurveTo(-78, 20, -92, 10);
+    ctx.closePath();
     ctx.fill(); ctx.stroke();
-    for (let i = 0; i < 20; i++) {
-      const f = i / 19;
-      const sx = f * 980 + 10, sy = 636 - f * 285;
-      ctx.beginPath(); ctx.arc(sx, sy, 14, 0, Math.PI); ctx.stroke();
+    // pointed tail flick
+    ctx.beginPath();
+    ctx.moveTo(-88, 8);
+    ctx.quadraticCurveTo(-108, 16, -100, 2);
+    ctx.quadraticCurveTo(-96, -4, -84, -2);
+    ctx.stroke();
+    // curly vine + two leaves on top
+    ctx.strokeStyle = "#5ea33a";
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(-28, -30);
+    ctx.bezierCurveTo(-48, -48, -78, -46, -70, -30);
+    ctx.bezierCurveTo(-64, -20, -50, -26, -54, -36);
+    ctx.stroke();
+    ctx.fillStyle = "#7dbe45";
+    ctx.strokeStyle = "#4e8e32";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-8, -32);
+    ctx.quadraticCurveTo(2, -52, 16, -46);
+    ctx.quadraticCurveTo(8, -34, -8, -32);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(62, -22);
+    ctx.quadraticCurveTo(78, -48, 92, -28);
+    ctx.quadraticCurveTo(78, -16, 62, -22);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // three round windows
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    const wins = [[-48, -4, 15], [2, -8, 17], [48, -6, 14]];
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = i === 1 ? "#e7f3ea" : "#eef6fb";
+      ctx.beginPath(); ctx.arc(wins[i][0], wins[i][1], wins[i][2], 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    // green bean with round glasses waving from middle window
+    ctx.fillStyle = "#8fca45";
+    ctx.beginPath(); ctx.ellipse(2, -6, 12, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#2c3e4e";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(-3, -8, 4.2, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(6.5, -8, 4.2, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(1.2, -8); ctx.lineTo(2.4, -8); ctx.stroke();
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.arc(-3, -8, 1.3, 0, Math.PI * 2); ctx.arc(6.5, -8, 1.3, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(2, -2, 3.2, 0.2, Math.PI - 0.2); ctx.stroke();
+    // waving arm
+    const wave = Math.sin(t * 6) * 0.35;
+    ctx.strokeStyle = "#6aaa34";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(12, -4);
+    ctx.quadraticCurveTo(20, -16 + wave * 6, 18, -26 + wave * 4);
+    ctx.stroke();
+    dotHand(18, -27 + wave * 4, 2.6, "#8fca45");
+    // two small white wheels
+    wheel(-46, 22, 7.5, "#f4f8fb", "#d5e2ec");
+    wheel(40, 18, 7.5, "#f4f8fb", "#d5e2ec");
+    ctx.restore();
+
+    // Green-and-white right-pointing arrow sign ahead of the bus
+    ctx.save();
+    ctx.translate(530, 108);
+    ctx.scale(1.35, 1.35);
+    ctx.rotate(-0.18);
+    ctx.fillStyle = "#f7fbfd";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(-4, 8, 8, 36);
+    ctx.strokeRect(-4, 8, 8, 36);
+    ctx.beginPath();
+    ctx.moveTo(-34, -8);
+    ctx.lineTo(18, -16);
+    ctx.lineTo(18, -24);
+    ctx.lineTo(46, -6);
+    ctx.lineTo(18, 12);
+    ctx.lineTo(18, 4);
+    ctx.lineTo(-34, 12);
+    ctx.closePath();
+    ctx.fillStyle = "#ffffff";
+    ctx.fill(); ctx.stroke();
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = "#6fbf3c";
+    ctx.fillRect(-36, -26, 22, 42);
+    ctx.beginPath();
+    ctx.moveTo(16, -28); ctx.lineTo(50, -6); ctx.lineTo(16, 16); ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = ink;
+    ctx.stroke();
+    ctx.restore();
+
+    // ===== vehicles on main road =====
+    const drift = (p - 0.45) * 36;
+
+    // Green pea-pod car, lower-left lane, facing right
+    ctx.save();
+    ctx.translate(175 + drift, 455 - drift * 0.26);
+    ctx.rotate(-0.22);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.9;
+    ctx.fillStyle = "#86c43e";
+    ctx.beginPath();
+    ctx.moveTo(-118, 6);
+    ctx.quadraticCurveTo(-132, -10, -112, -22);
+    ctx.quadraticCurveTo(-96, -8, -78, -16);
+    ctx.quadraticCurveTo(-30, -48, 40, -40);
+    ctx.quadraticCurveTo(96, -32, 118, -4);
+    ctx.quadraticCurveTo(96, 22, 40, 28);
+    ctx.quadraticCurveTo(-30, 32, -86, 20);
+    ctx.quadraticCurveTo(-112, 16, -118, 6);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // upturned tail leaf
+    ctx.fillStyle = "#6fb334";
+    ctx.beginPath();
+    ctx.moveTo(-108, -8);
+    ctx.quadraticCurveTo(-138, -28, -124, -40);
+    ctx.quadraticCurveTo(-108, -28, -96, -18);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // two windows
+    ctx.fillStyle = "#eaf6e4";
+    ctx.beginPath(); ctx.ellipse(-28, -16, 26, 16, -0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(36, -14, 24, 15, 0.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // smiling pale bean driver in front (right) window
+    ctx.fillStyle = "#f3efd2";
+    ctx.beginPath(); ctx.ellipse(34, -12, 13, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    face(34, -14, 0.85, {});
+    // pale passenger hint in rear window
+    ctx.fillStyle = "#f6f3dc";
+    ctx.beginPath(); ctx.arc(-30, -14, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    face(-30, -15, 0.7, {});
+    wheel(-52, 26, 11, "#7dbe3c", "#f4f8fb");
+    wheel(58, 22, 11, "#7dbe3c", "#f4f8fb");
+    ctx.restore();
+
+    // Yellow-bean biker on green leaf scooter, middle of road
+    ctx.save();
+    ctx.translate(455 + drift * 0.7, 348 - drift * 0.18);
+    ctx.rotate(-0.18);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.7;
+    // leafy scooter body
+    ctx.fillStyle = "#7cbc3c";
+    ctx.beginPath();
+    ctx.moveTo(-46, 16);
+    ctx.quadraticCurveTo(-30, 4, -8, 8);
+    ctx.quadraticCurveTo(16, 2, 40, 10);
+    ctx.quadraticCurveTo(52, 16, 42, 24);
+    ctx.quadraticCurveTo(0, 32, -40, 26);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // leaf tail
+    ctx.fillStyle = "#6aaf32";
+    ctx.beginPath();
+    ctx.moveTo(-40, 10);
+    ctx.quadraticCurveTo(-62, -6, -48, -16);
+    ctx.quadraticCurveTo(-36, -4, -28, 6);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // front leaf nose
+    ctx.beginPath();
+    ctx.moveTo(34, 8);
+    ctx.quadraticCurveTo(58, -2, 50, 16);
+    ctx.quadraticCurveTo(42, 14, 34, 12);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // handlebar stem
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(28, 8); ctx.lineTo(36, -16); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(28, -16); ctx.lineTo(46, -14); ctx.stroke();
+    // white-rimmed wheels
+    wheel(-28, 28, 13, "#f7fbfe", "#d7e3ec");
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(-28, 28, 8, 0, Math.PI * 2); ctx.stroke();
+    wheel(30, 26, 13, "#f7fbfe", "#d7e3ec");
+    ctx.beginPath(); ctx.arc(30, 26, 8, 0, Math.PI * 2); ctx.stroke();
+    // yellow bean rider
+    ctx.fillStyle = "#f0dc6a";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.ellipse(-2, -18, 20, 22, -0.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    face(-1, -18, 1.05, { frown: true });
+    // green peaked cap
+    ctx.fillStyle = "#6fb536";
+    ctx.beginPath();
+    ctx.ellipse(-2, -38, 20, 8, -0.08, Math.PI, 0);
+    ctx.quadraticCurveTo(22, -34, 26, -30);
+    ctx.quadraticCurveTo(4, -32, -22, -32);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(8, -36);
+    ctx.quadraticCurveTo(28, -34, 32, -28);
+    ctx.quadraticCurveTo(18, -30, 6, -32);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // arms gripping handlebars
+    ctx.strokeStyle = "#d8c24e";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(12, -12); ctx.quadraticCurveTo(26, -10, 36, -14); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-8, -8); ctx.quadraticCurveTo(12, -2, 32, -12); ctx.stroke();
+    dotHand(37, -14, 3.2, "#f0dc6a");
+    ctx.restore();
+
+    // Light-blue & white car, upper-right of road, sprout nose on front-left
+    ctx.save();
+    ctx.translate(690 + drift * 0.45, 214 - drift * 0.12);
+    ctx.rotate(-0.16);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.8;
+    ctx.fillStyle = "#9ec8ea";
+    ctx.beginPath();
+    ctx.moveTo(-78, 8);
+    ctx.quadraticCurveTo(-70, -16, -36, -22);
+    ctx.quadraticCurveTo(10, -30, 52, -18);
+    ctx.quadraticCurveTo(84, -8, 78, 12);
+    ctx.quadraticCurveTo(40, 28, -10, 26);
+    ctx.quadraticCurveTo(-56, 26, -78, 8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // white roof / windows
+    ctx.fillStyle = "#f7fbfe";
+    ctx.beginPath();
+    ctx.moveTo(-40, -16);
+    ctx.quadraticCurveTo(-28, -42, 8, -44);
+    ctx.quadraticCurveTo(40, -42, 48, -16);
+    ctx.quadraticCurveTo(6, -8, -40, -16);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#8fb4cc";
+    ctx.beginPath(); ctx.moveTo(4, -42); ctx.lineTo(2, -12); ctx.stroke();
+    // green leafy sprout nose on front-left
+    ctx.fillStyle = "#7dbe40";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-70, -2);
+    ctx.quadraticCurveTo(-96, -18, -86, -34);
+    ctx.quadraticCurveTo(-74, -18, -62, -10);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-74, 2);
+    ctx.quadraticCurveTo(-100, 4, -92, -10);
+    ctx.quadraticCurveTo(-80, -2, -70, 2);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    wheel(-40, 24, 12, "#6fbf38", "#eaf6d8");
+    wheel(42, 22, 12, "#6fbf38", "#eaf6d8");
+    ctx.restore();
+
+    // Yellow car peeking from behind the booth (drawn before booth)
+    ctx.save();
+    ctx.translate(930, 268);
+    ctx.rotate(-0.12);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.7;
+    ctx.fillStyle = "#f2d24e";
+    ctx.beginPath();
+    ctx.moveTo(-46, 6);
+    ctx.quadraticCurveTo(-40, -16, -8, -20);
+    ctx.quadraticCurveTo(28, -22, 50, -4);
+    ctx.quadraticCurveTo(46, 16, 8, 20);
+    ctx.quadraticCurveTo(-30, 20, -46, 6);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f8f6ea";
+    ctx.beginPath();
+    ctx.moveTo(-22, -16);
+    ctx.quadraticCurveTo(-12, -36, 12, -34);
+    ctx.quadraticCurveTo(30, -30, 28, -14);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    wheel(-22, 18, 9, "#f4f7f2", "#d5e0e6");
+    wheel(26, 16, 9, "#e8dcc0", "#f7f4ea");
+    ctx.restore();
+
+    // ===== Curved white sidewalk with blue scallop arcs =====
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 548);
+    ctx.lineTo(760, 332);
+    ctx.quadraticCurveTo(900, 292, 1000, 286);
+    ctx.lineTo(1000, 372);
+    ctx.quadraticCurveTo(900, 378, 790, 412);
+    ctx.lineTo(0, 628);
+    ctx.closePath();
+    ctx.fillStyle = "#fbfcfb";
+    ctx.fill();
+    ctx.strokeStyle = "#8eabc0";
+    ctx.lineWidth = 1.7;
+    ctx.stroke();
+    // scallop arcs
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = "#b7cfe0";
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = "#a9c6da";
+    ctx.lineWidth = 1.7;
+    for (let i = 0; i < 15; i++) {
+      const f = i / 14;
+      const x = 18 + f * 960;
+      const y = 592 - f * 248;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(-0.28);
+      ctx.beginPath();
+      ctx.arc(0, 0, 24, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(18, -10, 18, Math.PI * 1.05, Math.PI * 1.9);
+      ctx.stroke();
+      ctx.restore();
     }
     ctx.restore();
+    ctx.restore();
 
-    // Top-left: white elevated track with white pea-pod bus carrying Dad Bean (glasses, waving) + green arrow sign!
+    // Green traffic police booth
     ctx.save();
-    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(0, 175); ctx.lineTo(360, 118); ctx.lineTo(360, 152); ctx.lineTo(0, 209); ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Support pillars
-    ctx.fillStyle = "#dce8f6";
-    ctx.fillRect(68, 198, 18, 86); ctx.strokeRect(68, 198, 18, 86);
-    ctx.fillRect(245, 170, 18, 80); ctx.strokeRect(245, 170, 18, 80);
-    // White pea-pod bus with Dad waving
-    const bx = 115 + p * 105, by = 138 - p * 16;
-    ctx.save();
-    ctx.translate(bx, by); ctx.rotate(-0.155);
-    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(0, 0, 56, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#dceeff";
-    D.roundRect(ctx, -38, -14, 76, 16, 6); ctx.fill(); ctx.stroke();
-    // Tiny Dad waving in window
-    ctx.fillStyle = "#84c442";
-    ctx.beginPath(); ctx.arc(6, -6, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(3, -7, 3, 0, Math.PI * 2); ctx.arc(9, -7, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#485868";
-    ctx.beginPath(); ctx.arc(-30, 18, 8, 0, Math.PI * 2); ctx.arc(30, 18, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.restore();
-    // Green arrow sign
-    ctx.fillStyle = "#7ec440"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(318, 108); ctx.lineTo(356, 102); ctx.lineTo(352, 92); ctx.lineTo(378, 106); ctx.lineTo(356, 124); ctx.lineTo(358, 114); ctx.lineTo(318, 120); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.restore();
-
-    // Vehicles on main diagonal road
-    const carShift = p * 55;
-    // 1. Green pea-pod car (left-mid)
-    ctx.save(); ctx.translate(160 + carShift, 412 - carShift * 0.28); ctx.rotate(-0.27);
-    drawPeaCar(ctx, 0, 0, 0.9, 1);
-    ctx.restore();
-
-    // 2. Blue-and-white car with green wheels
-    ctx.save(); ctx.translate(340 + carShift * 0.8, 362 - carShift * 0.23); ctx.rotate(-0.27);
-    ctx.fillStyle = "#6ca4e2"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    D.roundRect(ctx, -38, -16, 76, 26, 10); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(0, -14, 22, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#7ec440";
-    ctx.beginPath(); ctx.arc(-22, 12, 9, 0, Math.PI * 2); ctx.arc(22, 12, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.restore();
-
-    // 3. Yellow bean in green cap riding green leafy scooter
-    ctx.save(); ctx.translate(478 + carShift * 0.7, 326 - carShift * 0.2); ctx.rotate(-0.27);
-    ctx.fillStyle = "#7ec440"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.ellipse(0, 8, 22, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(14, 6); ctx.lineTo(18, -14); ctx.stroke();
-    ctx.fillStyle = "#485868";
-    ctx.beginPath(); ctx.arc(-14, 15, 6, 0, Math.PI * 2); ctx.arc(14, 15, 6, 0, Math.PI * 2); ctx.fill();
-    D.drawPea(ctx, -2, -10, 12, { color: "#f6d84e", cap: true, capColor: "#62aa36", noShadow: true, noLegs: true });
-    ctx.restore();
-
-    // 4. Yellow car on upper-right road
-    ctx.save(); ctx.translate(825 - carShift * 0.6, 212 + carShift * 0.17); ctx.rotate(-0.27);
-    ctx.fillStyle = "#f4cf46"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    D.roundRect(ctx, -36, -14, 72, 24, 10); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#e8f4fe";
-    ctx.beginPath(); ctx.arc(0, -12, 18, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#485868";
-    ctx.beginPath(); ctx.arc(-20, 12, 8, 0, Math.PI * 2); ctx.arc(20, 12, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.restore();
-
-    // Tall green pod-shaped traffic police booth (two-eyed clock top + Bean Traffic Policeman!)
-    ctx.save();
-    ctx.translate(642, 232);
-    ctx.fillStyle = "#78be3e"; ctx.strokeStyle = INK; ctx.lineWidth = 2.1;
-    // Tall curved pod booth
+    ctx.translate(812, 292);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.8;
+    // body
+    ctx.fillStyle = "#7fbe45";
     ctx.beginPath();
-    ctx.moveTo(-28, 72); ctx.lineTo(-24, -46); ctx.quadraticCurveTo(0, -78, 24, -46); ctx.lineTo(28, 72); ctx.closePath();
+    ctx.moveTo(-40, 118);
+    ctx.quadraticCurveTo(-46, 20, -36, -28);
+    ctx.quadraticCurveTo(-30, -62, 0, -70);
+    ctx.quadraticCurveTo(30, -62, 36, -28);
+    ctx.quadraticCurveTo(46, 20, 40, 118);
+    ctx.quadraticCurveTo(0, 130, -40, 118);
+    ctx.closePath();
     ctx.fill(); ctx.stroke();
-    // Two-eyed clock top
-    D.drawClock(ctx, -11, -50, 9, 0.5, -1.2, { face: "#ffffff" });
-    D.drawClock(ctx, 11, -50, 9, 0.5, -1.2, { face: "#ffffff" });
-    // Booth window + Bean Policeman (white peaked cap, blue/white striped shirt, waving white gloved hand!)
-    ctx.fillStyle = "#eaf5ff";
-    D.roundRect(ctx, -20, -28, 40, 44, 6); ctx.fill(); ctx.stroke();
-    D.drawPea(ctx, 0, -6, 13, { noLegs: true, noShadow: true, cap: true, capColor: "#ffffff", armL: -1.1 + Math.sin(t * 5) * 0.25, armR: -0.3 });
-    ctx.fillStyle = "#4874c4"; ctx.fillRect(-10, 6, 20, 10);
+    // ruffled leaf collar
+    ctx.fillStyle = "#6aaf36";
+    for (let i = 0; i < 8; i++) {
+      const a = Math.PI + 0.15 + i * (Math.PI - 0.3) / 7;
+      ctx.save();
+      ctx.translate(Math.cos(a) * 22, -28 + Math.sin(a) * 10);
+      ctx.rotate(a + Math.PI / 2);
+      ctx.beginPath();
+      ctx.moveTo(-7, 0);
+      ctx.quadraticCurveTo(-8, -16, 0, -22);
+      ctx.quadraticCurveTo(8, -16, 7, 0);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    // two big clock eyes
+    function clockEye(ex, ey, r, ha, ma) {
+      ctx.fillStyle = "#f8fbfd";
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath(); ctx.arc(ex, ey, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#3d6a3a";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + Math.cos(ha) * r * 0.55, ey + Math.sin(ha) * r * 0.55); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + Math.cos(ma) * r * 0.75, ey + Math.sin(ma) * r * 0.75); ctx.stroke();
+      ctx.fillStyle = ink;
+      ctx.beginPath(); ctx.arc(ex, ey, 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+    // stalks
+    ctx.strokeStyle = "#5e9a34";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-16, -62); ctx.lineTo(-20, -86); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(16, -62); ctx.lineTo(22, -88); ctx.stroke();
+    clockEye(-20, -96, 22, -2.2, 0.6);
+    clockEye(22, -98, 22, -1.2, 1.1);
+    // arched doorway
+    ctx.fillStyle = "#e7f4dc";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(-22, 108);
+    ctx.lineTo(-22, 28);
+    ctx.quadraticCurveTo(0, 2, 22, 28);
+    ctx.lineTo(22, 108);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // policeman
+    ctx.fillStyle = "#78b83c";
+    ctx.beginPath(); ctx.ellipse(0, 62, 16, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // stripes
+    ctx.strokeStyle = "#f4f8e8";
+    ctx.lineWidth = 2.2;
+    for (let s = -2; s <= 2; s++) {
+      ctx.beginPath(); ctx.moveTo(s * 5, 46); ctx.lineTo(s * 5, 78); ctx.stroke();
+    }
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.arc(-5, 50, 1.6, 0, Math.PI * 2); ctx.arc(5, 50, 1.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 56, 3.2, 0.2, Math.PI - 0.2); ctx.stroke();
+    // white police cap
+    ctx.fillStyle = "#f7fafc";
+    ctx.beginPath();
+    ctx.ellipse(0, 40, 15, 6, 0, Math.PI, 0);
+    ctx.lineTo(12, 36);
+    ctx.quadraticCurveTo(0, 28, -12, 36);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-16, 40); ctx.quadraticCurveTo(0, 46, 16, 40);
+    ctx.stroke();
+    // waving arm
+    const pw = Math.sin(t * 5.5) * 5;
+    ctx.strokeStyle = "#6aaa34";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(14, 58); ctx.quadraticCurveTo(26, 46 + pw, 30, 34 + pw); ctx.stroke();
+    dotHand(31, 32 + pw, 3, "#8fca45");
+    ctx.beginPath(); ctx.moveTo(-14, 62); ctx.lineTo(-24, 74); ctx.stroke();
+    // legs
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-6, 82); ctx.lineTo(-8, 100); ctx.moveTo(6, 82); ctx.lineTo(8, 100); ctx.stroke();
     ctx.restore();
 
-    // On the white scalloped sidewalk: ALL 5 little green beans in blue caps & bags marching neatly in single file!
+    // 5 little green beans marching up-right
+    const march = [
+      [168, 575], [236, 556], [304, 536], [372, 516], [440, 496]
+    ];
+    for (let i = 0; i < march.length; i++) {
+      const step = Math.sin(t * 7 + i * 0.8);
+      const x = march[i][0] + (p - 0.45) * 18;
+      const y = march[i][1] - (p - 0.45) * 6 - Math.abs(step) * 3;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(-0.15);
+      // legs
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-5, 16); ctx.lineTo(-8 + step * 5, 30); ctx.lineTo(-3 + step * 5, 31);
+      ctx.moveTo(5, 16); ctx.lineTo(8 - step * 5, 30); ctx.lineTo(13 - step * 5, 30);
+      ctx.stroke();
+      // arms swing
+      ctx.beginPath();
+      ctx.moveTo(-12, 2); ctx.lineTo(-20, 8 + step * 4);
+      ctx.moveTo(12, 2); ctx.lineTo(20, 8 - step * 4);
+      ctx.stroke();
+      dotHand(-21, 9 + step * 4, 3.1, "#8fca45");
+      dotHand(21, 9 - step * 4, 3.1, "#8fca45");
+      // body
+      ctx.fillStyle = "#8fca45";
+      ctx.beginPath(); ctx.ellipse(0, 2, 15, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      face(1, 2, 0.85, {});
+      // satchel strap
+      ctx.strokeStyle = "#4e78b0";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-8, -10); ctx.lineTo(8, 12); ctx.stroke();
+      // blue student cap
+      ctx.fillStyle = "#5b8ec4";
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(0, -14, 13, 7, 0, Math.PI, 0);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(16, -13); ctx.stroke();
+      ctx.fillStyle = "#5b8ec4";
+      ctx.beginPath(); ctx.arc(1, -22, 2.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Mr Eggplant walking left
+    ctx.save();
+    ctx.translate(690, 392 + bob(1.2, 2));
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.7;
+    // blue jeans
+    ctx.fillStyle = "#4f7fbe";
+    ctx.beginPath();
+    ctx.moveTo(-12, 28); ctx.lineTo(-16, 62); ctx.lineTo(-4, 64); ctx.lineTo(-2, 36);
+    ctx.lineTo(4, 64); ctx.lineTo(16, 62); ctx.lineTo(12, 28);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // feet
+    ctx.fillStyle = "#3e679e";
+    ctx.beginPath(); ctx.ellipse(-12, 66, 8, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(12, 66, 8, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // purple body
+    ctx.fillStyle = "#8d62b5";
+    ctx.beginPath();
+    ctx.moveTo(0, -78);
+    ctx.bezierCurveTo(-28, -70, -30, -10, -18, 30);
+    ctx.quadraticCurveTo(0, 40, 18, 30);
+    ctx.bezierCurveTo(30, -8, 26, -68, 0, -78);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // dark calyx cap
+    ctx.fillStyle = "#5c3d86";
+    ctx.beginPath();
+    ctx.moveTo(-16, -62);
+    ctx.quadraticCurveTo(-22, -86, -6, -78);
+    ctx.quadraticCurveTo(0, -96, 8, -78);
+    ctx.quadraticCurveTo(24, -88, 16, -62);
+    ctx.quadraticCurveTo(0, -54, -16, -62);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // frown
+    ctx.fillStyle = "#f7f4fb";
+    ctx.beginPath(); ctx.arc(-7, -40, 3.2, 0, Math.PI * 2); ctx.arc(6, -40, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.arc(-7, -39, 1.5, 0, Math.PI * 2); ctx.arc(6, -39, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-12, -48); ctx.lineTo(-3, -44); ctx.moveTo(12, -48); ctx.lineTo(3, -44); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -26, 5, Math.PI + 0.3, -0.3); ctx.stroke();
+    // arms
+    ctx.strokeStyle = "#7a52a4";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(-18, -8); ctx.lineTo(-28, 10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(18, -6); ctx.lineTo(26, 12); ctx.stroke();
+    ctx.restore();
+
+    // Far right: two little beans walking right
+    function tinyWalker(x, y, col, ph) {
+      const step = Math.sin(t * 7 + ph);
+      ctx.save();
+      ctx.translate(x, y + Math.abs(step) * -2);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-4, 12); ctx.lineTo(-6 + step * 4, 24);
+      ctx.moveTo(4, 12); ctx.lineTo(7 - step * 4, 24);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-9, 0); ctx.lineTo(-15, 6 - step * 3);
+      ctx.moveTo(9, 0); ctx.lineTo(15, 5 + step * 3);
+      ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.ellipse(0, 0, 11, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      face(1, 0, 0.7, {});
+      ctx.fillStyle = "#5b8ec4";
+      ctx.beginPath(); ctx.ellipse(0, -11, 10, 5.5, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-11, -11); ctx.lineTo(12, -10); ctx.stroke();
+      ctx.restore();
+    }
+    tinyWalker(918, 392, "#c4844a", 0.4);
+    tinyWalker(962, 408, "#7fbe45", 1.6);
+
+    // ===== Foreground plaza =====
+    // Onion/garlic gentleman bottom-left
+    ctx.save();
+    ctx.translate(108, 628 + bob(0.3, 1.5));
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    // legs walking right
+    ctx.beginPath();
+    ctx.moveTo(-4, 28); ctx.lineTo(-16, 52); ctx.lineTo(-8, 54);
+    ctx.moveTo(4, 28); ctx.lineTo(16, 50); ctx.lineTo(24, 50);
+    ctx.stroke();
+    // thin body
+    ctx.fillStyle = "#d5d8d4";
+    ctx.beginPath();
+    ctx.moveTo(-7, 8); ctx.lineTo(-8, 30); ctx.lineTo(8, 30); ctx.lineTo(7, 8);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // arms
+    ctx.beginPath(); ctx.moveTo(-7, 14); ctx.lineTo(-16, 26); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(7, 14); ctx.lineTo(16, 22); ctx.stroke();
+    // bulbous head
+    ctx.fillStyle = "#e7e8e4";
+    ctx.beginPath();
+    ctx.moveTo(0, -46);
+    ctx.bezierCurveTo(-26, -42, -28, -6, -16, 8);
+    ctx.quadraticCurveTo(0, 16, 16, 8);
+    ctx.bezierCurveTo(28, -6, 26, -42, 0, -46);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // vertical lines
+    ctx.strokeStyle = "#b7c0c4";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-8, -40); ctx.quadraticCurveTo(-12, -16, -7, 6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -44); ctx.quadraticCurveTo(-1, -16, 0, 10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(8, -40); ctx.quadraticCurveTo(12, -16, 7, 6); ctx.stroke();
+    // tiny sprout
+    ctx.strokeStyle = "#8aa0a4";
+    ctx.beginPath(); ctx.moveTo(0, -46); ctx.quadraticCurveTo(2, -54, -2, -58); ctx.stroke();
+    face(2, -16, 0.9, { serious: true });
+    // briefcase under arm
+    ctx.fillStyle = "#f7f8f6";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.save();
+    ctx.translate(18, 18);
+    ctx.rotate(-0.15);
+    ctx.fillRect(-2, -8, 20, 16);
+    ctx.strokeRect(-2, -8, 20, 16);
+    ctx.restore();
+    ctx.restore();
+
+    // cricket on beaded leash, left of bench
+    ctx.save();
+    ctx.translate(214, 668);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.3;
+    ctx.fillStyle = "#8fca45";
+    ctx.beginPath(); ctx.ellipse(0, 0, 12, 6, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(12, -3, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.arc(14, -4, 1.2, 0, Math.PI * 2); ctx.fill();
+    // legs
+    ctx.strokeStyle = ink;
+    ctx.beginPath();
+    ctx.moveTo(-4, 4); ctx.lineTo(-8, 12);
+    ctx.moveTo(2, 5); ctx.lineTo(2, 13);
+    ctx.moveTo(6, 4); ctx.lineTo(10, 12);
+    ctx.stroke();
+    // antenna
+    ctx.beginPath(); ctx.moveTo(14, -7); ctx.quadraticCurveTo(18, -16, 24, -14); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(12, -7); ctx.quadraticCurveTo(10, -16, 6, -15); ctx.stroke();
+    ctx.restore();
+    // beaded leash to bench
+    ctx.strokeStyle = "#7f93a4";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(228, 662);
+    ctx.quadraticCurveTo(250, 648, 268, 640);
+    ctx.stroke();
     for (let i = 0; i < 5; i++) {
-      const f = 0.2 + i * 0.1 + p * 0.06;
-      const px = f * 920;
-      const py = 618 - f * 265 - Math.abs(Math.sin(t * 6.5 + i * 0.7)) * 6;
-      D.drawPea(ctx, px, py, 16, {
-        cap: true, capColor: "#5488c4", bag: true, bagColor: "#5488c4",
-        legL: Math.sin(t * 6.5 + i) * 0.5, legR: -Math.sin(t * 6.5 + i) * 0.5
-      });
+      const f = i / 4;
+      const bx = 228 + f * 40;
+      const by = 662 - f * 22;
+      ctx.fillStyle = "#d5e2ea";
+      ctx.beginPath(); ctx.arc(bx, by, 2.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
-    // Tall purple eggplant pedestrian in blue pants on sidewalk
+
+    // Winged green leaf bench + newspaper reader
     ctx.save();
-    ctx.translate(778, 370);
-    ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.fillStyle = "#5484c8";
-    ctx.fillRect(-10, 10, 8, 22); ctx.strokeRect(-10, 10, 8, 22);
-    ctx.fillRect(2, 10, 8, 22); ctx.strokeRect(2, 10, 8, 22);
-    ctx.fillStyle = "#7b52a4";
-    ctx.beginPath(); ctx.ellipse(0, -14, 16, 28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#62aa36";
-    ctx.beginPath(); ctx.moveTo(-12, -38); ctx.quadraticCurveTo(0, -52, 12, -38); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(-5, -20, 3, 0, Math.PI * 2); ctx.arc(5, -20, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(-5, -20, 1.5, 0, Math.PI * 2); ctx.arc(5, -20, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(318, 628);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.7;
+    // wing leaves
+    ctx.fillStyle = "#86c244";
+    ctx.beginPath();
+    ctx.moveTo(-48, 6);
+    ctx.quadraticCurveTo(-86, -28, -70, -48);
+    ctx.quadraticCurveTo(-52, -28, -36, -8);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(46, 4);
+    ctx.quadraticCurveTo(88, -26, 74, -50);
+    ctx.quadraticCurveTo(54, -26, 34, -6);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // seat
+    ctx.fillStyle = "#7dbe40";
+    ctx.beginPath();
+    ctx.moveTo(-52, 8);
+    ctx.quadraticCurveTo(0, -6, 52, 8);
+    ctx.quadraticCurveTo(40, 22, 0, 24);
+    ctx.quadraticCurveTo(-40, 22, -52, 8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // legs
+    ctx.strokeStyle = "#5e8e38";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-28, 20); ctx.lineTo(-30, 36); ctx.moveTo(28, 20); ctx.lineTo(30, 36); ctx.stroke();
+    // pale yellow bean sitting, holding newspaper
+    ctx.fillStyle = "#f0e3a0";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(2, -28, 16, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // newspaper open
+    ctx.fillStyle = "#fbfcf8";
+    ctx.beginPath();
+    ctx.moveTo(-34, -36);
+    ctx.lineTo(-2, -28);
+    ctx.lineTo(32, -38);
+    ctx.lineTo(36, -4);
+    ctx.lineTo(-2, 4);
+    ctx.lineTo(-38, -6);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-2, -28); ctx.lineTo(-2, 4); ctx.stroke();
+    ctx.strokeStyle = "#8aa0ae";
+    ctx.lineWidth = 1;
+    for (let r = 0; r < 4; r++) {
+      ctx.beginPath(); ctx.moveTo(-30, -28 + r * 6); ctx.lineTo(-8, -24 + r * 6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(4, -24 + r * 6); ctx.lineTo(28, -28 + r * 6); ctx.stroke();
+    }
+    // hands holding paper
+    dotHand(-36, -16, 3.4, "#f0e3a0");
+    dotHand(36, -16, 3.4, "#f0e3a0");
+    // little feet
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-8, -8); ctx.lineTo(-10, 8); ctx.moveTo(10, -6); ctx.lineTo(12, 8); ctx.stroke();
     ctx.restore();
 
-    // === BOTTOM FOREGROUND PLAZA ===
-    // 1. White onion pedestrian with briefcase (bottom-left)
+    // Ornate verdigris statue
     ctx.save();
-    ctx.translate(105, 625);
-    ctx.fillStyle = "#f8f4e8"; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
-    ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#7ec440";
-    ctx.beginPath(); ctx.moveTo(-4, -18); ctx.lineTo(-8, -32); ctx.moveTo(4, -18); ctx.lineTo(8, -32); ctx.stroke();
-    ctx.fillStyle = "#485260"; ctx.fillRect(16, 2, 18, 13); ctx.strokeRect(16, 2, 18, 13);
+    ctx.translate(530, 575);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    // circular chain fence behind/around
+    ctx.strokeStyle = "#8aa0b0";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 78, 92, 28, 0, 0.15, Math.PI - 0.05);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, 62, 78, 22, 0, Math.PI + 0.2, Math.PI * 2 - 0.2);
+    ctx.stroke();
+    const posts = [];
+    for (let i = 0; i <= 8; i++) {
+      const a = Math.PI * 0.08 + (i / 8) * Math.PI * 0.84;
+      posts.push([Math.cos(a) * 92, 78 + Math.sin(a) * 28]);
+    }
+    for (let i = 0; i <= 4; i++) {
+      const a = Math.PI + 0.35 + (i / 4) * (Math.PI - 0.7);
+      posts.push([Math.cos(a) * 78, 62 + Math.sin(a) * 22]);
+    }
+    // beads along front chain
+    ctx.strokeStyle = "#8aa0b0";
+    for (let i = 0; i < 14; i++) {
+      const a = 0.25 + (i / 13) * (Math.PI - 0.5);
+      const bx = Math.cos(a) * 92;
+      const by = 78 + Math.sin(a) * 28;
+      ctx.fillStyle = "#c5d4de";
+      ctx.beginPath(); ctx.arc(bx, by, 2.4, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const [px, py] of posts) {
+      ctx.fillStyle = "#7fb56a";
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(px, py, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.35)";
+      ctx.beginPath(); ctx.arc(px - 1.6, py - 1.8, 2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // tiered fluted pedestal
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.fillStyle = "#8fbf9a";
+    ctx.beginPath();
+    ctx.ellipse(0, 70, 46, 14, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#7eb08c";
+    ctx.beginPath();
+    ctx.moveTo(-34, 66);
+    ctx.quadraticCurveTo(-28, 28, -22, 18);
+    ctx.lineTo(22, 18);
+    ctx.quadraticCurveTo(28, 28, 34, 66);
+    ctx.quadraticCurveTo(0, 76, -34, 66);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // flutes
+    ctx.strokeStyle = "#5e8e72";
+    ctx.lineWidth = 1.2;
+    for (let i = -3; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * 7, 22);
+      ctx.quadraticCurveTo(i * 8, 44, i * 9, 66);
+      ctx.stroke();
+    }
+    // middle tier leafy bowl
+    ctx.fillStyle = "#74a888";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-30, 16);
+    ctx.quadraticCurveTo(-36, 4, -22, -2);
+    ctx.lineTo(22, -2);
+    ctx.quadraticCurveTo(36, 4, 30, 16);
+    ctx.quadraticCurveTo(0, 26, -30, 16);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // leafy skirt
+    ctx.fillStyle = "#6aa37c";
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * 12 - 8, -2);
+      ctx.quadraticCurveTo(i * 14, 16, i * 12 + 2, -4);
+      ctx.quadraticCurveTo(i * 12, 6, i * 12 - 8, -2);
+      ctx.fill(); ctx.stroke();
+    }
+    // sculpted leafy figure
+    ctx.fillStyle = "#7fb392";
+    ctx.beginPath();
+    ctx.ellipse(0, -28, 18, 22, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // face serious
+    ctx.fillStyle = "#6a9e80";
+    ctx.beginPath(); ctx.ellipse(0, -30, 12, 13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.arc(-4, -32, 1.5, 0, Math.PI * 2); ctx.arc(4, -32, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(-7, -37); ctx.lineTo(-2, -35); ctx.moveTo(7, -37); ctx.lineTo(2, -35); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-3, -24); ctx.lineTo(3, -24); ctx.stroke();
+    // leafy collar
+    ctx.fillStyle = "#8fc49a";
+    ctx.strokeStyle = ink;
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI * 0.15 + i * 0.45;
+      ctx.beginPath();
+      ctx.ellipse(Math.cos(a) * 16, -12 + Math.sin(a) * 6, 9, 5, a, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+    // curving leafy branches / crest
+    ctx.fillStyle = "#78b08a";
+    const crest = [-1.2, -0.7, -0.25, 0.2, 0.65, 1.15];
+    for (let i = 0; i < crest.length; i++) {
+      ctx.save();
+      ctx.translate(0, -46);
+      ctx.rotate(crest[i]);
+      const len = 36 + (i % 2) * 12;
+      ctx.beginPath();
+      ctx.moveTo(-8, 0);
+      ctx.quadraticCurveTo(-14, -len * 0.55, 0, -len);
+      ctx.quadraticCurveTo(12, -len * 0.5, 8, 0);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    // side curling leaves
+    ctx.beginPath();
+    ctx.moveTo(-16, -30);
+    ctx.quadraticCurveTo(-42, -40, -36, -18);
+    ctx.quadraticCurveTo(-24, -22, -16, -22);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(16, -30);
+    ctx.quadraticCurveTo(44, -42, 38, -16);
+    ctx.quadraticCurveTo(26, -22, 16, -22);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore();
 
-    // 2. Yellow bean sitting on green leafy bench reading newspaper + tiny green bug on leash!
+    // Tall slim green pea-lady
     ctx.save();
-    ctx.translate(270, 622);
-    ctx.fillStyle = "#7ec440"; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
-    D.roundRect(ctx, -46, 0, 92, 16, 6); ctx.fill(); ctx.stroke();
-    D.roundRect(ctx, -42, -20, 84, 14, 5); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-36, 16); ctx.lineTo(-36, 30); ctx.moveTo(36, 16); ctx.lineTo(36, 30); ctx.stroke();
-    D.drawPea(ctx, -8, -8, 15, { color: "#f6d84e", noShadow: true, noLegs: true, armL: 0.2, armR: 0.2 });
-    // Open newspaper
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.moveTo(-22, -6); ctx.lineTo(-8, -12); ctx.lineTo(6, -6); ctx.lineTo(6, 10); ctx.lineTo(-8, 6); ctx.lineTo(-22, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Little green bug on leash
-    ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.moveTo(14, 8); ctx.quadraticCurveTo(34, 24, 52, 22); ctx.stroke();
-    ctx.fillStyle = "#7ec43c";
-    ctx.beginPath(); ctx.ellipse(58, 22, 8, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.translate(700, 612 + bob(2.1, 1.6));
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    // legs walking left
+    ctx.beginPath();
+    ctx.moveTo(-4, 46); ctx.lineTo(-14, 72); ctx.lineTo(-22, 72);
+    ctx.moveTo(5, 46); ctx.lineTo(8, 74); ctx.lineTo(2, 76);
+    ctx.stroke();
+    // zigzag skirt
+    ctx.fillStyle = "#8fca55";
+    ctx.beginPath();
+    ctx.moveTo(-16, 8);
+    ctx.lineTo(-24, 48);
+    ctx.lineTo(24, 48);
+    ctx.lineTo(16, 8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f7fbf4";
+    ctx.beginPath();
+    ctx.moveTo(-22, 40);
+    ctx.lineTo(-16, 30); ctx.lineTo(-10, 40); ctx.lineTo(-4, 30); ctx.lineTo(2, 40);
+    ctx.lineTo(8, 30); ctx.lineTo(14, 40); ctx.lineTo(20, 30); ctx.lineTo(23, 40);
+    ctx.lineTo(24, 48); ctx.lineTo(-24, 48);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#6aa83a";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-20, 36); ctx.lineTo(-14, 28); ctx.lineTo(-8, 36); ctx.lineTo(-2, 28); ctx.lineTo(4, 36); ctx.lineTo(10, 28); ctx.lineTo(16, 36); ctx.lineTo(21, 29);
+    ctx.stroke();
+    // slim body
+    ctx.fillStyle = "#86c448";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(0, -16, 15, 28, 0.04, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    face(-2, -18, 0.9, {});
+    // arm and lavender handbag
+    ctx.strokeStyle = ink;
+    ctx.beginPath(); ctx.moveTo(-12, -8); ctx.lineTo(-22, 10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(12, -6); ctx.lineTo(22, 8); ctx.stroke();
+    ctx.fillStyle = "#c9b6dc";
+    D.roundRect(ctx, 16, 8, 16, 14, 3); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(24, 8, 5, Math.PI, 0); ctx.stroke();
+    // yellow sunhat
+    ctx.fillStyle = "#f2d24a";
+    ctx.beginPath(); ctx.ellipse(-1, -42, 26, 7, -0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(-1, -46, 13, 10, 0, Math.PI, 0);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore();
 
-    // 3. Ornate green leafy bronze statue on pedestal surrounded by green-orb chain fence
+    // White strawberry character with clover umbrella and pink camera
     ctx.save();
-    ctx.translate(485, 588);
-    ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
-    // Pedestal
-    ctx.fillStyle = "#d8e4ec";
-    D.roundRect(ctx, -28, 6, 56, 34, 4); ctx.fill(); ctx.stroke();
-    // Leafy bronze statue
-    ctx.fillStyle = "#5a9a48";
-    ctx.beginPath(); ctx.ellipse(0, -18, 18, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(-18, -24, 10, 5, -0.5, 0, Math.PI * 2); ctx.ellipse(18, -24, 10, 5, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Green-orb chain fence around pedestal
-    ctx.strokeStyle = "#488636"; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(-48, 36); ctx.quadraticCurveTo(0, 48, 48, 36); ctx.stroke();
-    ctx.fillStyle = "#7ec440";
-    for (const fx of [-48, -16, 16, 48]) {
-      ctx.beginPath(); ctx.arc(fx, 36, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.translate(828, 640 + bob(0.8, 1.4));
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    // legs
+    ctx.beginPath();
+    ctx.moveTo(-6, 28); ctx.lineTo(-14, 48); ctx.lineTo(-20, 48);
+    ctx.moveTo(6, 28); ctx.lineTo(12, 50); ctx.lineTo(18, 49);
+    ctx.stroke();
+    // little skirt
+    ctx.fillStyle = "#f4f7f2";
+    ctx.beginPath();
+    ctx.moveTo(-14, 16); ctx.lineTo(-18, 32); ctx.lineTo(18, 32); ctx.lineTo(14, 16);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // body
+    ctx.fillStyle = "#fbfcf8";
+    ctx.beginPath();
+    ctx.moveTo(0, -28);
+    ctx.bezierCurveTo(-22, -24, -24, 8, -12, 20);
+    ctx.quadraticCurveTo(0, 26, 12, 20);
+    ctx.bezierCurveTo(24, 8, 22, -24, 0, -28);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // pale green seed dots
+    ctx.fillStyle = "#c5ddb0";
+    for (const [dx, dy] of [[-8, -8], [6, -10], [-2, 2], [9, 4], [-10, 6], [2, 12]]) {
+      ctx.beginPath(); ctx.ellipse(dx, dy, 1.6, 2.3, 0.4, 0, Math.PI * 2); ctx.fill();
+    }
+    face(0, -6, 0.85, {});
+    // leafy crown
+    ctx.fillStyle = "#7dbe45";
+    ctx.strokeStyle = ink;
+    for (const a of [-0.9, -0.35, 0.2, 0.75]) {
+      ctx.save();
+      ctx.translate(0, -26);
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.moveTo(-4, 0); ctx.quadraticCurveTo(0, -16, 5, 0);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    // umbrella stem and clover
+    ctx.strokeStyle = "#5e8a3a";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(10, -8); ctx.lineTo(18, -62); ctx.stroke();
+    ctx.fillStyle = "#7cbc42";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.save();
+    ctx.translate(16, -78);
+    for (const a of [-0.6, 0.5, 1.7, 2.8]) {
+      ctx.save();
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.ellipse(0, -16, 13, 16, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
     }
     ctx.restore();
-
-    // 4. Green lady bean in yellow sunhat & skirt with purse
-    ctx.save();
-    ctx.translate(652, 595);
-    ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
-    ctx.fillStyle = "#f4d24a";
-    ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-22, 34); ctx.lineTo(22, 34); ctx.lineTo(14, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-    D.drawPea(ctx, 0, -10, 15, { noLegs: true, noShadow: true });
-    // Yellow sunhat
-    ctx.fillStyle = "#f4d24a";
-    ctx.beginPath(); ctx.ellipse(0, -24, 24, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, -26, 11, Math.PI, 0); ctx.fill(); ctx.stroke();
-    // Pink purse
-    ctx.fillStyle = "#e8788c"; D.roundRect(ctx, 18, 6, 14, 12, 3); ctx.fill(); ctx.stroke();
+    // pink camera
+    ctx.fillStyle = "#f0a0b4";
+    ctx.strokeStyle = ink;
+    D.roundRect(ctx, -8, 2, 18, 13, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f7d0da";
+    ctx.beginPath(); ctx.arc(1, 8, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#d08098";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-10, 0); ctx.quadraticCurveTo(0, -10, 12, 2); ctx.stroke();
     ctx.restore();
 
-    // 5. White strawberry-dotted bean with green leaf umbrella & pink camera
+    // Left half of fountain at far bottom-right
     ctx.save();
-    ctx.translate(760, 565);
-    D.drawPea(ctx, 0, 18, 16, { color: "#fff8f0", noShadow: true });
-    ctx.fillStyle = "#e85c6c";
-    for (const [dx, dy] of [[-6, 14], [5, 16], [0, 24]]) {
-      ctx.beginPath(); ctx.arc(dx, dy, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.rect(860, 500, 140, 220);
+    ctx.clip();
+    ctx.translate(1008, 640);
+    const sp = Math.sin(t * 5.5) * 3;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    // scalloped stone basin
+    ctx.fillStyle = "#e7eef2";
+    ctx.beginPath();
+    ctx.ellipse(0, 28, 78, 30, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f7fbfd";
+    for (let i = 0; i < 12; i++) {
+      const a = Math.PI * 0.7 + i * 0.28;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * 74, 28 + Math.sin(a) * 26, 9, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
     }
-    // Green leaf umbrella
-    ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(14, 14); ctx.lineTo(14, -22); ctx.stroke();
-    ctx.fillStyle = "#7cc440";
-    ctx.beginPath(); ctx.arc(14, -22, 26, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Pink camera
-    ctx.fillStyle = "#f28ca4"; D.roundRect(ctx, -20, 16, 14, 10, 2); ctx.fill(); ctx.stroke();
+    // water
+    ctx.fillStyle = "#8ec4ea";
+    ctx.beginPath(); ctx.ellipse(0, 24, 58, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#5aa0d0";
+    ctx.lineWidth = 1.3;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.ellipse(-6, 24, 16 + i * 10, 5 + i * 3.2, 0, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+    }
+    // spout
+    ctx.fillStyle = "#f4f8fb";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-10, 22); ctx.lineTo(-7, -8); ctx.lineTo(7, -8); ctx.lineTo(10, 22);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // splashes
+    ctx.strokeStyle = "#6eb0e0";
+    ctx.lineWidth = 2;
+    for (const dir of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.quadraticCurveTo(dir * 18, -42 + sp, dir * 34, 10);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.quadraticCurveTo(dir * 8, -34 - sp, dir * 16, 8);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#8ec8f0";
+    for (const [dx, dy] of [[-28, -36], [22, -40], [-40, -18], [30, -22], [-12, -52], [8, -48]]) {
+      ctx.beginPath();
+      ctx.ellipse(dx, dy + sp * 0.4, 2.4, 3.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
-
-    // 6. Splashing blue-and-white fountain at bottom-right
-    drawFountain(ctx, 892, 608, 1.05, t);
 
     D.drawCaption(ctx, text, W);
+    ctx.restore();
   };
+
 
   // p08: 幼儿园，我来啦。
   SCENES.p08 = function (ctx, t, p, W, H, text) {
-    D.fillPaper(ctx, W, H, "#f8fafd", "#dfeafa");
-
-    // Bird's-eye diagonal intersection (soft sky-blue roads)
+    const ink = "#3a4d60";
+    const bob = (ph, amp) => Math.sin(t * 5.4 + ph) * amp;
     ctx.save();
-    ctx.fillStyle = "#c8def6";
-    // Main diagonal road (lower-left to upper-right)
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    D.fillPaper(ctx, W, H, "#f6f7f4", "#eef3f6");
+
+    function wheel(x, y, r, fill, rim) {
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = rim || "#f7fbfe";
+      ctx.beginPath(); ctx.arc(x, y, r * 0.4, 0, Math.PI * 2); ctx.fill();
+    }
+    function hand(x, y, r, col) {
+      ctx.fillStyle = col;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    function face(x, y, s, opt) {
+      const o = opt || {};
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.arc(x - 3.6 * s, y, 1.5 * s, 0, Math.PI * 2);
+      ctx.arc(x + 3.6 * s, y, 1.5 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.3 * s;
+      if (o.frown) {
+        ctx.beginPath(); ctx.arc(x, y + 6.2 * s, 3 * s, Math.PI + 0.3, -0.3); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(x, y + 1.8 * s, 3.2 * s, 0.25, Math.PI - 0.25); ctx.stroke();
+      }
+    }
+    function capBean(x, y, r, col, opt) {
+      const o = opt || {};
+      const step = Math.sin(t * 7 + (o.ph || 0));
+      ctx.save();
+      ctx.translate(x, y - Math.abs(step) * 2.2);
+      if (o.rot) ctx.rotate(o.rot);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      if (!o.noLegs) {
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.28, r * 0.75); ctx.lineTo(-r * 0.4 + step * r * 0.35, r * 1.45);
+        ctx.moveTo(r * 0.28, r * 0.75); ctx.lineTo(r * 0.45 - step * r * 0.35, r * 1.45);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.85, 0); ctx.lineTo(-r * 1.25, r * 0.35 + step * 2);
+      ctx.moveTo(r * 0.85, 0); ctx.lineTo(r * 1.25, r * 0.3 - step * 2);
+      ctx.stroke();
+      hand(-r * 1.28, r * 0.38 + step * 2, r * 0.22, col);
+      hand(r * 1.28, r * 0.32 - step * 2, r * 0.22, col);
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 0.92, r, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      face(o.dir === -1 ? -1 : 1, 0, r / 14, {});
+      if (o.cap !== false) {
+        ctx.fillStyle = o.capColor || "#5b8ec4";
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.78, r * 0.78, r * 0.42, 0, Math.PI, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-r * 0.85, -r * 0.78); ctx.lineTo(r * 0.95, -r * 0.72); ctx.stroke();
+      }
+      if (o.strap) {
+        ctx.strokeStyle = o.strap;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(-r * 0.45, -r * 0.45); ctx.lineTo(r * 0.4, r * 0.55); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // pale sidewalk base, roads painted over as X
+    ctx.fillStyle = "#f7f8f6";
+    ctx.fillRect(0, 0, W, H);
+
+    // Road A: upper-left to lower-right
+    ctx.fillStyle = "#c3d4e0";
     ctx.beginPath();
-    ctx.moveTo(0, 260); ctx.lineTo(680, 0); ctx.lineTo(1000, 0); ctx.lineTo(1000, 160);
-    ctx.lineTo(260, 720); ctx.lineTo(0, 720); ctx.closePath();
-    ctx.fill();
-    // Cross road (upper-left to lower-right)
-    ctx.beginPath();
-    ctx.moveTo(0, 120); ctx.lineTo(1000, 560); ctx.lineTo(1000, 720); ctx.lineTo(620, 720);
-    ctx.lineTo(0, 320); ctx.closePath();
+    ctx.moveTo(0, 150);
+    ctx.lineTo(250, 78);
+    ctx.lineTo(1000, 560);
+    ctx.lineTo(1000, 720);
+    ctx.lineTo(860, 720);
+    ctx.lineTo(0, 300);
+    ctx.closePath();
     ctx.fill();
 
-    // Zebra crosswalk leading toward Kindergarten gate (top-right)
-    ctx.fillStyle = "#ffffff";
-    for (let i = 0; i < 6; i++) {
+    // Road B: lower-left / left-middle to upper-right? X intersection
+    // second diagonal from bottom-left toward top, and from left toward right-down
+    ctx.beginPath();
+    ctx.moveTo(0, 430);
+    ctx.lineTo(430, 150);
+    ctx.lineTo(760, 0);
+    ctx.lineTo(1000, 0);
+    ctx.lineTo(1000, 210);
+    ctx.lineTo(620, 430);
+    ctx.lineTo(250, 720);
+    ctx.lineTo(40, 720);
+    ctx.closePath();
+    ctx.fill();
+
+    // sidewalks: white corner wedges with scallops, drawn as regions not covered? 
+    // Easier: overlay white sidewalk polygons on the four corners.
+    function sidewalk(pts) {
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      ctx.fillStyle = "#f8f9f7";
+      ctx.fill();
+      ctx.strokeStyle = "#8eabc0";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
       ctx.save();
-      ctx.translate(455 + i * 22, 315 + i * 16);
-      ctx.rotate(-0.58);
-      ctx.fillRect(-18, -5, 36, 10);
+      ctx.clip();
+      ctx.strokeStyle = "#b7cfe0";
+      ctx.lineWidth = 1.5;
+      // scatter arcs across the polygon bounds
+      let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
+      for (const q of pts) { minx = Math.min(minx, q[0]); miny = Math.min(miny, q[1]); maxx = Math.max(maxx, q[0]); maxy = Math.max(maxy, q[1]); }
+      ctx.strokeStyle = "#b7cfe0";
+      ctx.lineWidth = 1.6;
+      for (let y = miny + 8; y < maxy + 30; y += 52) {
+        for (let x = minx + 6; x < maxx + 30; x += 64) {
+          ctx.beginPath();
+          ctx.arc(x, y, 30, Math.PI * 1.05, Math.PI * 1.95);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // bottom-left plaza / sidewalk
+    sidewalk([[0, 430], [250, 560], [470, 720], [0, 720]]);
+    // upper sidewalk in front of kindergarten (top area right of upper road)
+    sidewalk([[430, 150], [700, 0], [1000, 0], [1000, 250], [860, 330], [620, 250]]);
+    // right sidewalk
+    sidewalk([[860, 330], [1000, 250], [1000, 560], [900, 500]]);
+    // left-middle sidewalk strip? left edge between roads
+    sidewalk([[0, 300], [180, 390], [0, 470]]);
+
+    // curved-scallop crosswalk from lower-left-center up-right
+    ctx.save();
+    ctx.translate(455, 355);
+    ctx.rotate(-0.72);
+    ctx.strokeStyle = "#f7fbfe";
+    ctx.lineWidth = 8;
+    ctx.lineCap = "round";
+    for (let i = -3; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.arc(0, i * 20, 34, Math.PI * 1.12, Math.PI * 1.88);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "#c5d8e6";
+    ctx.lineWidth = 1.4;
+    for (let i = -3; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.arc(0, i * 20, 34, Math.PI * 1.12, Math.PI * 1.88);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // ===== Kindergarten building top-right =====
+    ctx.save();
+    ctx.strokeStyle = "#6d84a8";
+    ctx.lineWidth = 1.8;
+    ctx.fillStyle = "#fbfcfe";
+    ctx.beginPath();
+    ctx.moveTo(690, 78);
+    ctx.lineTo(1000, 8);
+    ctx.lineTo(1000, 168);
+    ctx.lineTo(735, 228);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // two small rectangular windows on the left
+    ctx.fillStyle = "#e7f1f8";
+    ctx.strokeStyle = "#7f98bc";
+    for (const [x, y] of [[712, 92], [752, 82]]) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(-0.22);
+      ctx.fillRect(0, 0, 22, 34);
+      ctx.strokeRect(0, 0, 22, 34);
+      ctx.restore();
+    }
+    // tall blue-framed glass windows with fern patterns
+    for (let i = 0; i < 3; i++) {
+      ctx.save();
+      ctx.translate(812 + i * 58, 62 - i * 13);
+      ctx.rotate(-0.22);
+      ctx.fillStyle = "#e8f3fb";
+      ctx.strokeStyle = "#6f8fbe";
+      ctx.lineWidth = 2.2;
+      ctx.fillRect(0, 0, 46, 92);
+      ctx.strokeRect(0, 0, 46, 92);
+      // fern
+      ctx.strokeStyle = "#8fb7c8";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(23, 84); ctx.quadraticCurveTo(20, 46, 24, 10); ctx.stroke();
+      for (let k = 0; k < 6; k++) {
+        const yy = 72 - k * 11;
+        ctx.beginPath(); ctx.moveTo(22, yy); ctx.quadraticCurveTo(10, yy - 6, 8, yy - 12); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(23, yy); ctx.quadraticCurveTo(36, yy - 6, 38, yy - 12); ctx.stroke();
+      }
       ctx.restore();
     }
     ctx.restore();
 
-    // Top-right: ORNATE KINDERGARTEN ENTRANCE (white arched building, curly blue-purple iron fence, green leafy vine archway gate, teacher welcoming!)
+    // wrought-iron fence with U-loops and inner spirals
     ctx.save();
-    // White kindergarten building
-    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    D.roundRect(ctx, 735, 30, 245, 195, 10); ctx.fill(); ctx.stroke();
-    // Colorful roof trim
-    ctx.fillStyle = "#7ec440";
-    ctx.beginPath(); ctx.moveTo(725, 42); ctx.lineTo(858, 8); ctx.lineTo(990, 42); ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Arched windows
-    ctx.fillStyle = "#dceeff";
-    for (const wx of [770, 840, 910]) {
-      ctx.beginPath(); ctx.arc(wx + 18, 95, 18, Math.PI, 0); ctx.lineTo(wx + 36, 138); ctx.lineTo(wx, 138); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#6a6eae";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(700, 250);
+    ctx.lineTo(980, 168);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(708, 292);
+    ctx.lineTo(990, 214);
+    ctx.stroke();
+    for (let i = 0; i < 6; i++) {
+      const x = 700 + i * 32;
+      const y = 286 - i * 9.6;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y - 28);
+      ctx.quadraticCurveTo(x, y - 46, x + 12, y - 46);
+      ctx.quadraticCurveTo(x + 24, y - 46, x + 24, y - 28);
+      ctx.lineTo(x + 24, y - 7);
+      ctx.stroke();
+      // inner spiral
+      ctx.beginPath();
+      ctx.arc(x + 12, y - 30, 5.5, 0.2, Math.PI * 1.7);
+      ctx.stroke();
     }
-    // Curly blue-purple iron fence around kindergarten
-    ctx.strokeStyle = "#5c76b4"; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(645, 225); ctx.lineTo(990, 365); ctx.moveTo(645, 265); ctx.lineTo(990, 405); ctx.stroke();
-    for (let i = 0; i < 7; i++) {
-      const fx = 665 + i * 48, fy = 232 + i * 19.5;
-      ctx.beginPath(); ctx.moveTo(fx, fy - 6); ctx.lineTo(fx, fy + 44); ctx.stroke();
-      ctx.beginPath(); ctx.arc(fx + 24, fy + 22, 11, 0, Math.PI * 2); ctx.stroke();
-    }
-    // Green leafy vine archway gate
-    ctx.strokeStyle = "#4d9632"; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(652, 265); ctx.lineTo(652, 172); ctx.arc(715, 172, 63, Math.PI, 0); ctx.lineTo(778, 265); ctx.stroke();
-    // Colorful kindergarten sign on arch
-    ctx.fillStyle = "#f4d24a"; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
-    D.roundRect(ctx, 672, 112, 86, 26, 8); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = INK; ctx.font = "bold 14px 'PingFang SC', sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("幼儿园", 715, 130);
-    // Welcoming yellow-green teacher at gate!
-    D.drawTeacher(ctx, 738, 212, 0.72, { color: "#c8dc5e", dir: -1, armL: -0.9 + Math.sin(t * 5) * 0.25 });
+    // decorative scroll at left end of fence
+    ctx.beginPath();
+    ctx.moveTo(700, 292);
+    ctx.quadraticCurveTo(678, 286, 682, 266);
+    ctx.quadraticCurveTo(686, 250, 700, 258);
+    ctx.stroke();
     ctx.restore();
 
-    // Tall green pea-pod traffic light pole (mid-left)
+    // yellow-green bean jumping behind fence
     ctx.save();
-    ctx.translate(232, 290);
-    ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.fillStyle = "#7cc440";
-    ctx.beginPath(); ctx.moveTo(-6, 75); ctx.lineTo(-5, -35); ctx.lineTo(5, -35); ctx.lineTo(6, 75); ctx.closePath(); ctx.fill(); ctx.stroke();
-    D.roundRect(ctx, -16, -92, 32, 62, 14); ctx.fill(); ctx.stroke();
-    const lightIdx = Math.floor(t) % 3;
-    const cols = ["#e8584a", "#f4cf44", "#58c448"];
-    for (let k = 0; k < 3; k++) {
-      ctx.fillStyle = cols[k];
-      ctx.globalAlpha = k === lightIdx ? 1 : 0.45;
-      ctx.beginPath(); ctx.arc(0, -76 + k * 18, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.translate(760, 150 + bob(0.5, 3));
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.fillStyle = "#c6d84e";
+    ctx.beginPath(); ctx.ellipse(0, 0, 16, 18, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    face(1, -1, 0.9, {});
+    ctx.beginPath(); ctx.moveTo(-12, -6); ctx.lineTo(-22, -18); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(12, -4); ctx.lineTo(24, -16); ctx.stroke();
+    hand(-23, -19, 3, "#c6d84e");
+    hand(25, -17, 3, "#c6d84e");
+    ctx.beginPath(); ctx.moveTo(-5, 16); ctx.lineTo(-10, 28); ctx.moveTo(6, 16); ctx.lineTo(12, 26); ctx.stroke();
+    ctx.restore();
+
+    // red/plum bean peeking through bars
+    ctx.save();
+    ctx.translate(868, 214);
+    ctx.fillStyle = "#c45d78";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(0, 0, 14, 16, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    face(0, 0, 0.85, {});
+    ctx.beginPath(); ctx.moveTo(-10, 8); ctx.lineTo(-16, 18); ctx.moveTo(10, 8); ctx.lineTo(16, 16); ctx.stroke();
+    ctx.restore();
+    // redraw a couple fence bars in front of plum bean
+    ctx.strokeStyle = "#6a6eae";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(856, 250); ctx.lineTo(856, 206); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(880, 244); ctx.lineTo(880, 200); ctx.stroke();
+
+    // vine-wrapped pole and ornate arch
+    ctx.save();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    // pole
+    ctx.fillStyle = "#7fbe48";
+    ctx.beginPath();
+    ctx.moveTo(742, 318);
+    ctx.quadraticCurveTo(736, 230, 746, 168);
+    ctx.lineTo(758, 168);
+    ctx.quadraticCurveTo(750, 232, 756, 318);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // vine spirals on pole
+    ctx.strokeStyle = "#4e8e32";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(744, 300);
+    ctx.bezierCurveTo(762, 286, 736, 270, 754, 254);
+    ctx.bezierCurveTo(768, 240, 738, 222, 754, 204);
+    ctx.bezierCurveTo(766, 190, 742, 178, 752, 166);
+    ctx.stroke();
+    // base leaves
+    ctx.fillStyle = "#6fb03a";
+    ctx.beginPath(); ctx.ellipse(736, 316, 10, 5, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(766, 314, 10, 5, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // arch sweeping right
+    ctx.fillStyle = "#f4f8ea";
+    ctx.strokeStyle = "#5ea338";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(748, 168);
+    ctx.bezierCurveTo(790, 128, 860, 112, 930, 128);
+    ctx.bezierCurveTo(970, 138, 992, 158, 1000, 176);
+    ctx.lineTo(1000, 206);
+    ctx.bezierCurveTo(978, 176, 940, 158, 890, 156);
+    ctx.bezierCurveTo(840, 154, 790, 168, 762, 192);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // leafy pattern on arch
+    ctx.strokeStyle = "#6aaa3c";
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 9; i++) {
+      const x = 790 + i * 22;
+      const y = 128 + Math.sin(i * 0.7) * 8;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 8, 4, -0.4, 0, Math.PI * 2);
+      ctx.stroke();
     }
-    ctx.globalAlpha = 1;
-    ctx.restore();
-
-    // Whimsical vegetable/bean vehicles on the diagonal roads!
-    const mv = p * 42;
-    // 1. White bubble car (top-left)
-    ctx.save(); ctx.translate(155 + mv, 198 - mv * 0.4); ctx.rotate(-0.36);
-    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(0, 0, 36, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    D.drawPea(ctx, 0, -4, 10, { color: "#f6d84e", cap: true, capColor: "#62aa36", noLegs: true, noShadow: true });
-    ctx.fillStyle = "#485868"; ctx.beginPath(); ctx.arc(-20, 16, 7, 0, Math.PI * 2); ctx.arc(20, 16, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    // 2. Round green pumpkin car with yellow flower on roof
-    ctx.save(); ctx.translate(385 + mv * 0.8, 132 - mv * 0.3); ctx.rotate(-0.36);
-    ctx.fillStyle = "#78be3e"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(0, 2, 34, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#f4cf46"; ctx.beginPath(); ctx.arc(0, -22, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#485868"; ctx.beginPath(); ctx.arc(-18, 20, 7, 0, Math.PI * 2); ctx.arc(18, 20, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    // 3. Long bumpy green pea-pod bus
-    ctx.save(); ctx.translate(335 + mv * 0.7, 452 - mv * 0.45); ctx.rotate(-0.55);
-    ctx.fillStyle = "#88cc44"; ctx.strokeStyle = INK; ctx.lineWidth = 2.1;
-    ctx.beginPath(); ctx.ellipse(0, 0, 68, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#e4f4ff";
-    for (const wx of [-36, -12, 12, 36]) {
-      ctx.beginPath(); ctx.arc(wx, -4, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // curly tendrils
+    ctx.beginPath();
+    ctx.moveTo(900, 112);
+    ctx.bezierCurveTo(920, 86, 950, 92, 942, 112);
+    ctx.bezierCurveTo(936, 124, 922, 116, 928, 106);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(820, 128);
+    ctx.bezierCurveTo(800, 104, 776, 116, 790, 132);
+    ctx.stroke();
+    // orange/yellow petal accents underneath
+    ctx.fillStyle = "#f0b24a";
+    for (const [x, y, a] of [[820, 162, 0.4], [860, 154, 0.1], [905, 158, -0.2], [948, 172, -0.5]]) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 6, 11, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
     }
-    ctx.fillStyle = "#485868";
-    ctx.beginPath(); ctx.arc(-40, 18, 8, 0, Math.PI * 2); ctx.arc(40, 18, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    // 4. White-and-green cabbage bus (lower-center-right)
-    ctx.save(); ctx.translate(648 - mv * 0.7, 502 - mv * 0.3); ctx.rotate(0.42);
-    ctx.fillStyle = "#eef8e6"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    D.roundRect(ctx, -46, -22, 92, 36, 14); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#84c442";
-    ctx.beginPath(); ctx.arc(-28, -22, 14, Math.PI, 0); ctx.arc(0, -22, 16, Math.PI, 0); ctx.arc(28, -22, 14, Math.PI, 0); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#485868"; ctx.beginPath(); ctx.arc(-28, 16, 8, 0, Math.PI * 2); ctx.arc(28, 16, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    // 5. Green motorcycle with helmeted bean rider
-    ctx.save(); ctx.translate(540 + mv, 598 + mv * 0.3); ctx.rotate(0.35);
-    ctx.fillStyle = "#6cb23c"; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
-    D.roundRect(ctx, -20, -4, 40, 14, 6); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#485868"; ctx.beginPath(); ctx.arc(-16, 12, 7, 0, Math.PI * 2); ctx.arc(16, 12, 7, 0, Math.PI * 2); ctx.fill();
-    D.drawPea(ctx, -2, -16, 11, { cap: true, capColor: "#ffffff", noLegs: true, noShadow: true });
-    ctx.restore();
-
-    // 6. White mushroom/bell car (bottom-right)
-    ctx.save(); ctx.translate(855 - mv * 0.6, 612 - mv * 0.25); ctx.rotate(0.4);
-    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(0, -6, 28, Math.PI, 0); ctx.lineTo(28, 12); ctx.lineTo(-28, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#f28ca4"; ctx.beginPath(); ctx.arc(-10, -16, 4, 0, Math.PI * 2); ctx.arc(8, -18, 4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#485868"; ctx.beginPath(); ctx.arc(-16, 15, 7, 0, Math.PI * 2); ctx.arc(16, 15, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    // Bottom-left splashing fountain
-    drawFountain(ctx, 118, 612, 1.0, t);
-
-    // Pedestrians & 5 little green beans + multicolored classmates in blue caps crossing toward Kindergarten!
-    const crossingBeans = [
-      [488, 342, "#89cc44"], [526, 315, "#89cc44"], [562, 290, "#89cc44"],
-      [598, 268, "#89cc44"], [632, 248, "#89cc44"],
-      [448, 372, "#f6d84e"], [568, 348, "#a8744c"], [612, 326, "#f6f2e8"]
-    ];
-    for (let i = 0; i < crossingBeans.length; i++) {
-      const [bx, by, col] = crossingBeans[i];
-      const step = Math.abs(Math.sin(t * 6.5 + i)) * 6;
-      D.drawPea(ctx, bx + p * 26, by - p * 18 - step, 14, {
-        color: col, cap: true, capColor: "#5488c4", bag: i < 5, bagColor: "#5488c4",
-        legL: Math.sin(t * 6.5 + i) * 0.5, legR: -Math.sin(t * 6.5 + i) * 0.5
-      });
+    ctx.fillStyle = "#f2d36a";
+    for (const [x, y] of [[840, 168], [884, 156], [928, 166]]) {
+      ctx.beginPath(); ctx.ellipse(x, y, 4, 8, 0.3, 0, Math.PI * 2); ctx.fill();
     }
-    // Grandpa bean with cane & blue hat (left sidewalk)
-    D.drawPea(ctx, 162, 468, 16, { color: "#e8e4d8", cap: true, capColor: "#5484c4" });
-    ctx.strokeStyle = "#8a5c32"; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(182, 468); ctx.lineTo(186, 495); ctx.stroke();
+    ctx.restore();
+
+    // teacher at gate
+    ctx.save();
+    ctx.translate(812, 236 + bob(1.1, 1.5));
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.fillStyle = "#b7d45a";
+    ctx.beginPath();
+    ctx.moveTo(0, -46);
+    ctx.bezierCurveTo(-20, -40, -22, 8, -14, 28);
+    ctx.quadraticCurveTo(0, 36, 14, 28);
+    ctx.bezierCurveTo(22, 6, 20, -40, 0, -46);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    face(1, -16, 1, {});
+    // legs
+    ctx.beginPath(); ctx.moveTo(-6, 30); ctx.lineTo(-8, 48); ctx.moveTo(6, 30); ctx.lineTo(10, 48); ctx.stroke();
+    // waving arm
+    const tw = Math.sin(t * 5) * 4;
+    ctx.strokeStyle = "#8fb844";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(14, -6); ctx.quadraticCurveTo(28, -16, 32, -30 + tw); ctx.stroke();
+    hand(33, -32 + tw, 3.4, "#b7d45a");
+    ctx.beginPath(); ctx.moveTo(-14, -2); ctx.lineTo(-24, 12); ctx.stroke();
+    ctx.restore();
+
+    // 3 little beans arriving at right gate
+    capBean(930, 214, 13, "#c4844a", { ph: 0.2 });
+    capBean(958, 268, 13, "#b7d45a", { ph: 1.1 });
+    capBean(918, 318, 13, "#5f9a38", { ph: 2.0 });
+
+    // ===== upper road vehicles =====
+    const mv = (p - 0.45) * 26;
+    // white teardrop/shell scooter with yellow bean green hat
+    ctx.save();
+    ctx.translate(168 + mv, 168 - mv * 0.25);
+    ctx.rotate(-0.42);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.7;
+    ctx.fillStyle = "#f8fbfd";
+    ctx.beginPath();
+    ctx.moveTo(-52, 8);
+    ctx.quadraticCurveTo(-40, -28, 6, -32);
+    ctx.quadraticCurveTo(48, -28, 62, 2);
+    ctx.quadraticCurveTo(40, 8, 18, 16);
+    ctx.quadraticCurveTo(-16, 24, -52, 8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // shell ridges
+    ctx.strokeStyle = "#c5d4de";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-10, -26); ctx.quadraticCurveTo(-6, -4, -16, 16); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(16, -26); ctx.quadraticCurveTo(18, -2, 10, 14); ctx.stroke();
+    // yellow bean
+    ctx.fillStyle = "#f0dc6a";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(-2, -8, 13, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    face(-1, -8, 0.8, {});
+    ctx.fillStyle = "#6fb536";
+    ctx.beginPath();
+    ctx.ellipse(-2, -22, 14, 6, -0.1, Math.PI, 0);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4, -22); ctx.quadraticCurveTo(16, -20, 18, -16); ctx.stroke();
+    wheel(-28, 20, 8, "#f4f8fb", "#d5e2ec");
+    wheel(28, 16, 8, "#f4f8fb", "#d5e2ec");
+    ctx.restore();
+
+    // round green persimmon car on left edge
+    ctx.save();
+    ctx.translate(78 + mv * 0.4, 292);
+    ctx.rotate(-0.15);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.8;
+    ctx.fillStyle = "#7fbe42";
+    ctx.beginPath(); ctx.ellipse(0, 4, 52, 40, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // flower/calyx lid
+    ctx.fillStyle = "#d5dc62";
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 3;
+      ctx.beginPath();
+      ctx.ellipse(Math.cos(a) * 12, -32 + Math.sin(a) * 8, 12, 7, a, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = "#e6e28a";
+    ctx.beginPath(); ctx.arc(0, -32, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // white windows
+    ctx.fillStyle = "#f7fbfe";
+    ctx.beginPath(); ctx.ellipse(-16, 6, 12, 9, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(16, 8, 11, 8, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    wheel(-28, 40, 9, "#f7fbfe", "#d7e3ec");
+    wheel(30, 38, 9, "#f7fbfe", "#d7e3ec");
+    ctx.restore();
+
+    // upper sidewalk pedestrians
+    // beige lady with wide white sunhat walking left
+    ctx.save();
+    ctx.translate(392, 128 + bob(0.4, 1.5));
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-4, 22); ctx.lineTo(-12, 40); ctx.lineTo(-18, 39);
+    ctx.moveTo(5, 22); ctx.lineTo(8, 42); ctx.lineTo(2, 43);
+    ctx.stroke();
+    ctx.fillStyle = "#e4d3b4";
+    ctx.beginPath(); ctx.ellipse(0, 4, 14, 20, 0.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    face(-2, 0, 0.85, {});
+    ctx.beginPath(); ctx.moveTo(-12, 6); ctx.lineTo(-20, 16); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(12, 6); ctx.lineTo(18, 16); ctx.stroke();
+    // wide white hat
+    ctx.fillStyle = "#fbfcfe";
+    ctx.beginPath(); ctx.ellipse(0, -16, 26, 7, -0.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, -20, 12, 9, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // tall green grandpa, blue hat, mustache, cane, small blue bag, walking right
+    ctx.save();
+    ctx.translate(500, 150 + bob(1.7, 1.4));
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-5, 30); ctx.lineTo(-8, 52);
+    ctx.moveTo(6, 30); ctx.lineTo(12, 52);
+    ctx.stroke();
+    ctx.fillStyle = "#86c448";
+    ctx.beginPath();
+    ctx.moveTo(0, -34);
+    ctx.bezierCurveTo(-16, -28, -16, 16, -10, 32);
+    ctx.quadraticCurveTo(0, 38, 12, 32);
+    ctx.bezierCurveTo(18, 14, 16, -28, 0, -34);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    face(2, -8, 0.9, {});
+    // mustache
+    ctx.strokeStyle = "#4e6a38";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-2, 2); ctx.quadraticCurveTo(-8, 6, -12, 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4, 2); ctx.quadraticCurveTo(10, 6, 14, 2); ctx.stroke();
+    // blue hat
+    ctx.fillStyle = "#5b8ec4";
+    ctx.strokeStyle = ink;
+    ctx.beginPath(); ctx.ellipse(0, -32, 16, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(1, -36, 10, 8, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // cane
+    ctx.strokeStyle = "#8a6840";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(16, 4); ctx.lineTo(22, 50); ctx.stroke();
+    ctx.beginPath(); ctx.arc(16, 2, 4, Math.PI, 0); ctx.stroke();
+    // small blue bag
+    ctx.fillStyle = "#6f9fd0";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.4;
+    D.roundRect(ctx, -26, 8, 12, 12, 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // dark-brown little bean running toward gate
+    ctx.save();
+    ctx.translate(690, 236 + bob(2.4, 2.5));
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-4, 12); ctx.lineTo(-12, 26);
+    ctx.moveTo(5, 12); ctx.lineTo(12, 24);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-10, 0); ctx.lineTo(-18, -8);
+    ctx.moveTo(10, 0); ctx.lineTo(18, -10);
+    ctx.stroke();
+    hand(-19, -9, 2.8, "#5a4638");
+    hand(19, -11, 2.8, "#5a4638");
+    ctx.fillStyle = "#5c463a";
+    ctx.beginPath(); ctx.ellipse(0, 0, 12, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f4f1ea";
+    ctx.beginPath(); ctx.arc(-3.5, -1, 1.5, 0, Math.PI * 2); ctx.arc(3.5, -1, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#f4f1ea";
+    ctx.beginPath(); ctx.arc(0, 3, 3, 0.2, Math.PI - 0.2); ctx.stroke();
+    ctx.fillStyle = "#5b8ec4";
+    ctx.strokeStyle = ink;
+    ctx.beginPath(); ctx.ellipse(0, -12, 10, 5, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // ===== pea-pod traffic light =====
+    ctx.save();
+    ctx.translate(318, 300);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    // stem
+    ctx.fillStyle = "#78b840";
+    ctx.beginPath();
+    ctx.moveTo(-5, 78);
+    ctx.quadraticCurveTo(-7, 10, -4, -46);
+    ctx.lineTo(5, -46);
+    ctx.quadraticCurveTo(7, 12, 5, 78);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // base leaves
+    ctx.fillStyle = "#6aaf36";
+    ctx.beginPath();
+    ctx.moveTo(-4, 70);
+    ctx.quadraticCurveTo(-28, 58, -22, 78);
+    ctx.quadraticCurveTo(-10, 76, -2, 74);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(4, 68);
+    ctx.quadraticCurveTo(28, 54, 24, 76);
+    ctx.quadraticCurveTo(12, 76, 3, 74);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // top leaves
+    ctx.beginPath();
+    ctx.moveTo(0, -48);
+    ctx.quadraticCurveTo(-16, -78, -4, -86);
+    ctx.quadraticCurveTo(2, -68, 2, -50);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(2, -50);
+    ctx.quadraticCurveTo(18, -74, 10, -88);
+    ctx.quadraticCurveTo(4, -68, 0, -50);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // horizontal curved pea-pod lamp
+    ctx.fillStyle = "#8fca4e";
+    ctx.beginPath();
+    ctx.moveTo(-8, -40);
+    ctx.quadraticCurveTo(18, -62, 62, -52);
+    ctx.quadraticCurveTo(78, -46, 70, -34);
+    ctx.quadraticCurveTo(36, -22, 4, -28);
+    ctx.quadraticCurveTo(-12, -32, -8, -40);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    const peas = [[16, -42, "#ef8aa0"], [38, -44, "#f2d24e"], [58, -42, "#6eb7d8"]];
+    for (const [px, py, col] of peas) {
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(px, py, 7.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.beginPath(); ctx.arc(px - 2, py - 2, 2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // far left 3 little beans: two green, one white
+    capBean(46, 392, 12, "#7fbe45", { ph: 0.3 });
+    capBean(86, 414, 12, "#86c448", { ph: 1.2 });
+    capBean(128, 438, 12, "#f4f1e6", { ph: 2.1 });
+
+    // on crosswalk: white little bean, orange-brown little bean, tall pale-blue speckled bean
+    capBean(392, 392, 13, "#f6f3ea", { ph: 0.6 });
+    capBean(448, 352, 13, "#c4844a", { ph: 1.5 });
+
+    ctx.save();
+    ctx.translate(530, 318 + bob(0.9, 1.6));
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-6, 26); ctx.lineTo(-10, 48);
+    ctx.moveTo(7, 26); ctx.lineTo(12, 48);
+    ctx.stroke();
+    ctx.fillStyle = "#d5e4ea";
+    ctx.beginPath();
+    ctx.moveTo(-2, -36);
+    ctx.bezierCurveTo(-20, -30, -20, 12, -12, 28);
+    ctx.quadraticCurveTo(0, 34, 14, 28);
+    ctx.bezierCurveTo(22, 10, 18, -30, -2, -36);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // speckles
+    ctx.fillStyle = "#9eb4c0";
+    for (const [dx, dy] of [[-6, -16], [6, -10], [-4, 4], [8, 8], [0, -24], [-8, 14]]) {
+      ctx.beginPath(); ctx.arc(dx, dy, 1.5, 0, Math.PI * 2); ctx.fill();
+    }
+    face(1, -8, 0.95, {});
+    // green bag
+    ctx.fillStyle = "#7fbe48";
+    D.roundRect(ctx, 14, 2, 16, 18, 3); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-22, 12); ctx.stroke();
+    ctx.restore();
+
+    // ===== main diagonal road vehicles =====
+    // 1. long green pea-pod car, leafy star-stem nose front-left
+    ctx.save();
+    ctx.translate(430 - mv * 0.5, 500 + mv * 0.15);
+    ctx.rotate(0.48);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.8;
+    ctx.fillStyle = "#86c440";
+    ctx.beginPath();
+    ctx.moveTo(-108, 4);
+    ctx.quadraticCurveTo(-96, -28, -50, -34);
+    ctx.quadraticCurveTo(-20, -46, 10, -34);
+    ctx.quadraticCurveTo(40, -46, 70, -28);
+    ctx.quadraticCurveTo(108, -16, 112, 8);
+    ctx.quadraticCurveTo(80, 26, 20, 28);
+    ctx.quadraticCurveTo(-40, 30, -90, 18);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // bumpy highlights
+    ctx.strokeStyle = "#6aaa32";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(-40, -30); ctx.quadraticCurveTo(-20, -18, -8, -32); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(20, -32); ctx.quadraticCurveTo(40, -18, 54, -28); ctx.stroke();
+    // leafy star-stem nose front-left
+    ctx.fillStyle = "#6fb536";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-100, -6);
+    ctx.lineTo(-128, -22);
+    ctx.lineTo(-112, -4);
+    ctx.lineTo(-136, 2);
+    ctx.lineTo(-112, 8);
+    ctx.lineTo(-124, 24);
+    ctx.lineTo(-98, 10);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // pointed tail right
+    ctx.beginPath();
+    ctx.moveTo(104, 2);
+    ctx.quadraticCurveTo(128, -8, 118, 12);
+    ctx.stroke();
+    // 3 white oval windows
+    ctx.fillStyle = "#f4faf6";
+    ctx.strokeStyle = ink;
+    for (const wx of [-52, -8, 36]) {
+      ctx.beginPath(); ctx.ellipse(wx, -8, 16, 11, 0.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    wheel(-58, 26, 11, "#f7fbfe", "#d5e2ec");
+    wheel(52, 24, 11, "#f7fbfe", "#d5e2ec");
+    ctx.restore();
+
+    // 2. cabbage bus
+    ctx.save();
+    ctx.translate(620 + mv * 0.3, 430 - mv * 0.1);
+    ctx.rotate(0.42);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.8;
+    ctx.fillStyle = "#f4f7ee";
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 62, 42, -0.05, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // green side wash
+    ctx.fillStyle = "rgba(150, 196, 110, 0.35)";
+    ctx.beginPath(); ctx.ellipse(8, 16, 48, 22, 0, 0, Math.PI); ctx.fill();
+    // frilly green leafy top
+    ctx.fillStyle = "#9dcc6a";
+    ctx.strokeStyle = ink;
+    ctx.beginPath();
+    ctx.moveTo(-48, -18);
+    ctx.quadraticCurveTo(-40, -48, -16, -36);
+    ctx.quadraticCurveTo(-4, -58, 16, -38);
+    ctx.quadraticCurveTo(36, -56, 48, -28);
+    ctx.quadraticCurveTo(30, -16, 0, -20);
+    ctx.quadraticCurveTo(-24, -14, -48, -18);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#6fa344";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-20, -28); ctx.quadraticCurveTo(-8, -40, 4, -26); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(10, -30); ctx.quadraticCurveTo(22, -42, 32, -26); ctx.stroke();
+    // 3 round windows
+    ctx.fillStyle = "#f8fbfe";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    for (const wx of [-28, 0, 28]) {
+      ctx.beginPath(); ctx.ellipse(wx, 2, 11, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    // round front headlight on left/front
+    ctx.fillStyle = "#eef4f8";
+    ctx.beginPath(); ctx.arc(-52, 16, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    wheel(-30, 42, 10, "#f7fbfe", "#d5e2ec");
+    wheel(32, 40, 10, "#f7fbfe", "#d5e2ec");
+    ctx.restore();
+
+    // 3. green motorcycle
+    ctx.save();
+    ctx.translate(760 + mv * 0.4, 500);
+    ctx.rotate(0.35);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    // dark tires
+    wheel(-28, 16, 13, "#5c656c", "#8d969c");
+    wheel(30, 14, 13, "#5c656c", "#8d969c");
+    // sleek body
+    ctx.fillStyle = "#78b83c";
+    ctx.beginPath();
+    ctx.moveTo(-36, 6);
+    ctx.quadraticCurveTo(-10, -8, 16, -2);
+    ctx.quadraticCurveTo(40, 0, 46, 10);
+    ctx.quadraticCurveTo(10, 16, -30, 14);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(28, 0); ctx.lineTo(36, -16); ctx.stroke();
+    // rider
+    ctx.fillStyle = "#86c448";
+    ctx.beginPath(); ctx.ellipse(-2, -22, 14, 16, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    face(0, -22, 0.85, {});
+    // green helmet
+    ctx.fillStyle = "#6aaf36";
+    ctx.beginPath();
+    ctx.ellipse(-2, -34, 15, 9, 0, Math.PI, 0.1);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // 4. white mushroom/canopy car bottom-right
+    ctx.save();
+    ctx.translate(820 - mv * 0.3, 612);
+    ctx.rotate(0.15);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.7;
+    // body
+    ctx.fillStyle = "#f7fafc";
+    ctx.beginPath();
+    ctx.moveTo(-58, 16);
+    ctx.quadraticCurveTo(-62, 36, -30, 42);
+    ctx.quadraticCurveTo(10, 48, 52, 38);
+    ctx.quadraticCurveTo(68, 28, 56, 12);
+    ctx.quadraticCurveTo(10, 4, -58, 16);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // curved pillars
+    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = "#eef3f6";
+    ctx.beginPath(); ctx.moveTo(-34, 16); ctx.quadraticCurveTo(-40, -16, -28, -36); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(28, 12); ctx.quadraticCurveTo(36, -14, 24, -38); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-2, 10); ctx.quadraticCurveTo(0, -18, -4, -40); ctx.stroke();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-36, 16); ctx.quadraticCurveTo(-42, -16, -30, -36); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(30, 12); ctx.quadraticCurveTo(38, -14, 26, -38); ctx.stroke();
+    // puffy roof
+    ctx.fillStyle = "#fbfcfe";
+    ctx.beginPath();
+    ctx.moveTo(-48, -28);
+    ctx.quadraticCurveTo(-40, -58, 0, -62);
+    ctx.quadraticCurveTo(42, -56, 50, -28);
+    ctx.quadraticCurveTo(20, -18, -10, -20);
+    ctx.quadraticCurveTo(-32, -18, -48, -28);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    wheel(-28, 42, 11, "#c5ced4", "#eef2f4");
+    wheel(30, 40, 11, "#c5ced4", "#eef2f4");
+    ctx.restore();
+
+    // ===== bottom-left plaza =====
+    // right half of fountain
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 520, 150, 200);
+    ctx.clip();
+    ctx.translate(-8, 640);
+    const sp = Math.sin(t * 5.5) * 3;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.fillStyle = "#e7eef2";
+    ctx.beginPath(); ctx.ellipse(0, 28, 78, 30, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f7fbfd";
+    for (let i = 0; i < 12; i++) {
+      const a = -0.4 + i * 0.28;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * 74, 28 + Math.sin(a) * 26, 9, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = "#8ec4ea";
+    ctx.beginPath(); ctx.ellipse(0, 24, 58, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#5aa0d0";
+    ctx.lineWidth = 1.3;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.ellipse(4, 24, 16 + i * 10, 5 + i * 3.2, 0, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#f4f8fb";
+    ctx.strokeStyle = ink;
+    ctx.beginPath();
+    ctx.moveTo(-10, 22); ctx.lineTo(-7, -8); ctx.lineTo(7, -8); ctx.lineTo(10, 22);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#6eb0e0";
+    ctx.lineWidth = 2;
+    for (const dir of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.quadraticCurveTo(dir * 18, -42 + sp, dir * 34, 10);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#8ec8f0";
+    for (const [dx, dy] of [[18, -36], [32, -20], [8, -50], [40, -8]]) {
+      ctx.beginPath(); ctx.ellipse(dx, dy + sp * 0.3, 2.4, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // tall white napa cabbage character
+    ctx.save();
+    ctx.translate(168, 575 + bob(1.3, 1.4));
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-5, 36); ctx.lineTo(-8, 58);
+    ctx.moveTo(6, 36); ctx.lineTo(10, 58);
+    ctx.stroke();
+    ctx.fillStyle = "#f7f8f2";
+    ctx.beginPath();
+    ctx.moveTo(-16, 36);
+    ctx.quadraticCurveTo(-20, 0, -12, -18);
+    ctx.lineTo(14, -18);
+    ctx.quadraticCurveTo(22, 2, 16, 36);
+    ctx.quadraticCurveTo(0, 44, -16, 36);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    face(0, 6, 0.9, {});
+    // frilly pale-green top
+    ctx.fillStyle = "#d5e6b0";
+    ctx.beginPath();
+    ctx.moveTo(-18, -16);
+    ctx.quadraticCurveTo(-28, -48, -8, -42);
+    ctx.quadraticCurveTo(-4, -68, 8, -44);
+    ctx.quadraticCurveTo(26, -62, 20, -28);
+    ctx.quadraticCurveTo(8, -14, -18, -16);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#b7cc8c";
+    ctx.beginPath(); ctx.moveTo(-6, -24); ctx.quadraticCurveTo(-8, -46, -2, -56); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(6, -22); ctx.quadraticCurveTo(10, -44, 8, -52); ctx.stroke();
+    // small bag
+    ctx.fillStyle = "#efe6c8";
+    ctx.strokeStyle = ink;
+    D.roundRect(ctx, 14, 12, 12, 14, 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // round green bean orange cap running
+    ctx.save();
+    ctx.translate(300, 500 + bob(2.2, 2.4));
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-6, 16); ctx.lineTo(-16, 30);
+    ctx.moveTo(6, 16); ctx.lineTo(14, 28);
+    ctx.stroke();
+    ctx.fillStyle = "#86c448";
+    ctx.beginPath(); ctx.ellipse(0, 0, 18, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    face(2, -1, 0.95, {});
+    // orange cap
+    ctx.fillStyle = "#e8923e";
+    ctx.beginPath(); ctx.ellipse(0, -14, 16, 8, -0.1, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(6, -16); ctx.quadraticCurveTo(20, -12, 22, -8); ctx.stroke();
+    // brown scarf/pack
+    ctx.fillStyle = "#a56b3c";
+    ctx.beginPath(); ctx.ellipse(-16, 4, 7, 10, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // green bottle
+    ctx.fillStyle = "#7fbe48";
+    D.roundRect(ctx, 16, 2, 8, 16, 3); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // mom pushing stroller
+    ctx.save();
+    ctx.translate(292, 640);
+    // stroller left of mom
+    ctx.save();
+    ctx.translate(-62, 8);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.fillStyle = "#8fca55";
+    ctx.beginPath();
+    ctx.moveTo(-28, 0);
+    ctx.quadraticCurveTo(-36, -18, -10, -22);
+    ctx.quadraticCurveTo(18, -24, 26, -6);
+    ctx.quadraticCurveTo(16, 10, -8, 12);
+    ctx.quadraticCurveTo(-26, 10, -28, 0);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // leaf tip
+    ctx.beginPath();
+    ctx.moveTo(-26, -8);
+    ctx.quadraticCurveTo(-42, -16, -34, -26);
+    ctx.quadraticCurveTo(-24, -16, -18, -12);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // baby swaddle
+    ctx.fillStyle = "#fbfcfe";
+    ctx.beginPath(); ctx.ellipse(-2, -8, 12, 8, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.arc(-4, -9, 1.1, 0, Math.PI * 2); ctx.arc(2, -9, 1.1, 0, Math.PI * 2); ctx.fill();
+    // wheels
+    wheel(-16, 16, 6, "#d5e2c8", "#f7fbf4");
+    wheel(12, 16, 6, "#d5e2c8", "#f7fbf4");
+    // handle to mom
+    ctx.strokeStyle = ink;
+    ctx.beginPath(); ctx.moveTo(22, -8); ctx.lineTo(48, -16); ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    // skirt
+    ctx.fillStyle = "#f7fbf4";
+    ctx.beginPath();
+    ctx.moveTo(-16, 8); ctx.lineTo(-24, 42); ctx.lineTo(24, 42); ctx.lineTo(16, 8);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#8fca55";
+    for (const [dx, dy] of [[-12, 28], [0, 32], [12, 28], [-6, 20], [8, 20]]) {
+      ctx.beginPath(); ctx.arc(dx, dy, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = "#8fca55";
+    ctx.beginPath();
+    ctx.moveTo(-22, 40);
+    for (let i = 0; i < 5; i++) ctx.quadraticCurveTo(-18 + i * 9, 34, -12 + i * 9, 40);
+    ctx.stroke();
+    // pink top
+    ctx.fillStyle = "#f0a8bc";
+    ctx.strokeStyle = ink;
+    ctx.beginPath();
+    ctx.moveTo(-14, -18); ctx.lineTo(-16, 10); ctx.lineTo(16, 10); ctx.lineTo(14, -18);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // head
+    ctx.fillStyle = "#f6f1ea";
+    ctx.beginPath(); ctx.ellipse(0, -32, 14, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    face(-1, -32, 0.85, {});
+    // white headscarf with pink stripes
+    ctx.fillStyle = "#fbfcfe";
+    ctx.beginPath();
+    ctx.moveTo(-16, -34);
+    ctx.quadraticCurveTo(-18, -54, 0, -56);
+    ctx.quadraticCurveTo(18, -54, 16, -32);
+    ctx.quadraticCurveTo(8, -40, 0, -36);
+    ctx.quadraticCurveTo(-8, -40, -16, -34);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#f0a0b6";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-10, -48); ctx.quadraticCurveTo(0, -44, 10, -48); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-12, -42); ctx.quadraticCurveTo(0, -38, 12, -42); ctx.stroke();
+    // arm to stroller
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-12, -8); ctx.lineTo(-28, 0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-4, 42); ctx.lineTo(-6, 58); ctx.moveTo(6, 42); ctx.lineTo(8, 58); ctx.stroke();
+    ctx.restore();
+
+    // two kids bottom-center
+    // green bean with sprout, orange satchel
+    ctx.save();
+    ctx.translate(455, 640 + bob(0.6, 1.5));
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-5, 18); ctx.lineTo(-8, 34);
+    ctx.moveTo(5, 18); ctx.lineTo(8, 34);
+    ctx.stroke();
+    ctx.fillStyle = "#86c448";
+    ctx.beginPath(); ctx.ellipse(0, 0, 16, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    face(1, 0, 0.9, {});
+    // sprout
+    ctx.strokeStyle = "#5e9a34";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(0, -18); ctx.quadraticCurveTo(2, -28, 0, -32); ctx.stroke();
+    ctx.fillStyle = "#7fbe45";
+    ctx.beginPath(); ctx.ellipse(-6, -30, 6, 3.5, -0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(7, -31, 6, 3.5, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // orange satchel
+    ctx.fillStyle = "#e8923e";
+    ctx.strokeStyle = ink;
+    D.roundRect(ctx, -20, 2, 12, 12, 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#c87830";
+    ctx.beginPath(); ctx.moveTo(-8, -8); ctx.lineTo(-16, 4); ctx.stroke();
+    ctx.restore();
+
+    // pink/red bean with green sprout, orange backpack, green bottle
+    ctx.save();
+    ctx.translate(530, 652 + bob(1.8, 1.5));
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-5, 16); ctx.lineTo(-7, 32);
+    ctx.moveTo(5, 16); ctx.lineTo(8, 32);
+    ctx.stroke();
+    ctx.fillStyle = "#e58aa0";
+    ctx.beginPath(); ctx.ellipse(0, 0, 15, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    face(1, 0, 0.85, {});
+    ctx.strokeStyle = "#5e9a34";
+    ctx.beginPath(); ctx.moveTo(0, -16); ctx.quadraticCurveTo(-1, -26, 2, -30); ctx.stroke();
+    ctx.fillStyle = "#7fbe45";
+    ctx.beginPath(); ctx.ellipse(-6, -28, 6, 3.4, -0.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(7, -29, 6, 3.4, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // orange backpack
+    ctx.fillStyle = "#e8923e";
+    ctx.strokeStyle = ink;
+    D.roundRect(ctx, -22, -4, 12, 16, 3); ctx.fill(); ctx.stroke();
+    // green bottle
+    ctx.fillStyle = "#86c448";
+    D.roundRect(ctx, 14, 4, 7, 14, 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
 
     D.drawCaption(ctx, text, W);
+    ctx.restore();
   };
+
 
   // p09: 幼儿园里朋友多，
   SCENES.p09 = function (ctx, t, p, W, H, text) {
