@@ -1,17 +1,152 @@
 [
-  { "id": "scene-01", "file": "audio/scene-01.mp3", "text": "早上好！宝贝们，起床啦——听到妈妈的声音，小豆子们起床了。" },
-  { "id": "scene-02", "file": "audio/scene-02.mp3", "text": "先洗脸，后做操，再来帮忙做家务。" },
-  { "id": "scene-03", "file": "audio/scene-03.mp3", "text": "早饭香，要吃好，吃饱饭，上学校。" },
-  { "id": "scene-04", "file": "audio/scene-04.mp3", "text": "过马路，要小心，幼儿园，我来啦。" },
-  { "id": "scene-05", "file": "audio/scene-05.mp3", "text": "幼儿园里朋友多，老师漂亮又可爱。" },
-  { "id": "scene-06", "file": "audio/scene-06.mp3", "text": "高高兴兴吃午饭，" },
-  { "id": "scene-07", "file": "audio/scene-07.mp3", "text": "安安静静睡午觉。" },
-  { "id": "scene-08", "file": "audio/scene-08.mp3", "text": "睡醒觉，荡秋千，玩滑水……" },
-  { "id": "scene-09", "file": "audio/scene-09.mp3", "text": "傍晚到了，该放学啦。" },
-  { "id": "scene-10", "file": "audio/scene-10.mp3", "text": "爸爸来接小豆子们，路上要买好吃的，早餐面包样式多，你拿一袋，我拿一盒。" },
-  { "id": "scene-11", "file": "audio/scene-11.mp3", "text": "回到家，先洗澡，" },
-  { "id": "scene-12", "file": "audio/scene-12.mp3", "text": "洗干净，吃晚饭——晚饭真好吃，饭后聊聊天，开开心心玩一会儿……" },
-  { "id": "scene-13", "file": "audio/scene-13.mp3", "text": "时间到了，该上床睡觉啦。爸爸妈妈，晚安！" },
-  { "id": "scene-14", "file": "audio/scene-14.mp3", "text": "很快，小豆子们睡着了。" },
-  { "id": "scene-15", "file": "audio/scene-15.mp3", "text": "呼——呼——呼——呼——晚安，小豆子们，晚安。" }
+  {
+    "id": "cover",
+    "file": "audio/cover.mp3",
+    "display": "幼儿园好好玩 · 小豆子的一天",
+    "text": "幼儿园好好玩，小豆子的一天。"
+  },
+  {
+    "id": "p01",
+    "file": "audio/p01.mp3",
+    "display": "早上好！宝贝们，起床啦——",
+    "text": "早上好！宝贝们，起床啦——"
+  },
+  {
+    "id": "p02",
+    "file": "audio/p02.mp3",
+    "display": "听到妈妈的声音，小豆子们起床了。",
+    "text": "听到妈妈的声音，小豆子们起床了。"
+  },
+  {
+    "id": "p03",
+    "file": "audio/p03.mp3",
+    "display": "先洗脸，后做操，",
+    "text": "先洗脸，后做操，"
+  },
+  {
+    "id": "p04",
+    "file": "audio/p04.mp3",
+    "display": "再来帮忙做家务。",
+    "text": "再来帮忙做家务。"
+  },
+  {
+    "id": "p05",
+    "file": "audio/p05.mp3",
+    "display": "早饭香，要吃好，",
+    "text": "早饭香，要吃好，"
+  },
+  {
+    "id": "p06",
+    "file": "audio/p06.mp3",
+    "display": "吃饱饭，上学校。",
+    "text": "吃饱饭，上学校。"
+  },
+  {
+    "id": "p07",
+    "file": "audio/p07.mp3",
+    "display": "过马路，要小心，",
+    "text": "过马路，要小心，"
+  },
+  {
+    "id": "p08",
+    "file": "audio/p08.mp3",
+    "display": "幼儿园，我来啦。",
+    "text": "幼儿园，我来啦。"
+  },
+  {
+    "id": "p09",
+    "file": "audio/p09.mp3",
+    "display": "幼儿园里朋友多，",
+    "text": "幼儿园里朋友多，"
+  },
+  {
+    "id": "p10",
+    "file": "audio/p10.mp3",
+    "display": "老师漂亮又可爱。",
+    "text": "老师漂亮又可爱。"
+  },
+  {
+    "id": "p11",
+    "file": "audio/p11.mp3",
+    "display": "高高兴兴吃午饭，",
+    "text": "高高兴兴吃午饭，"
+  },
+  {
+    "id": "p12",
+    "file": "audio/p12.mp3",
+    "display": "安安静静睡午觉。",
+    "text": "安安静静睡午觉。"
+  },
+  {
+    "id": "p13",
+    "file": "audio/p13.mp3",
+    "display": "睡醒觉，荡秋千，玩滑水……",
+    "text": "睡醒觉，荡秋千，玩滑水……"
+  },
+  {
+    "id": "p14",
+    "file": "audio/p14.mp3",
+    "display": "傍晚到了，该放学啦。",
+    "text": "傍晚到了，该放学啦。"
+  },
+  {
+    "id": "p15",
+    "file": "audio/p15.mp3",
+    "display": "爸爸来接小豆子们，路上要买好吃的，",
+    "text": "爸爸来接小豆子们，路上要买好吃的，"
+  },
+  {
+    "id": "p16",
+    "file": "audio/p16.mp3",
+    "display": "早餐面包样式多，你拿一袋，我拿一盒。",
+    "text": "早餐面包样式多，你拿一袋，我拿一盒。"
+  },
+  {
+    "id": "p17",
+    "file": "audio/p17.mp3",
+    "display": "回到家，先洗澡，",
+    "text": "回到家，先洗澡，"
+  },
+  {
+    "id": "p18",
+    "file": "audio/p18.mp3",
+    "display": "洗干净，吃晚饭——",
+    "text": "洗干净，吃晚饭——"
+  },
+  {
+    "id": "p19",
+    "file": "audio/p19.mp3",
+    "display": "晚饭真好吃，饭后聊聊天，",
+    "text": "晚饭真好吃，饭后聊聊天，"
+  },
+  {
+    "id": "p20",
+    "file": "audio/p20.mp3",
+    "display": "开开心心玩一会儿……",
+    "text": "开开心心玩一会儿……"
+  },
+  {
+    "id": "p21",
+    "file": "audio/p21.mp3",
+    "display": "时间到了，该上床睡觉啦。",
+    "text": "时间到了，该上床睡觉啦。"
+  },
+  {
+    "id": "p22",
+    "file": "audio/p22.mp3",
+    "display": "爸爸妈妈，晚安！",
+    "text": "爸爸妈妈，晚安！"
+  },
+  {
+    "id": "p23",
+    "file": "audio/p23.mp3",
+    "display": "很快，小豆子们睡着了。",
+    "text": "很快，小豆子们睡着了。"
+  },
+  {
+    "id": "p24",
+    "file": "audio/p24.mp3",
+    "display": "呼——呼——呼——呼——",
+    "text": "呼——呼——呼——呼——小豆子们，晚安。"
+  }
 ]
